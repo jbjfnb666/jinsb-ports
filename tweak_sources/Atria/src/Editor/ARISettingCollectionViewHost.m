@@ -39,6 +39,12 @@
 }
 
 - (void)setupGradient {
+#ifdef RL_TWEAK_H
+    // jinsb: -[ARIFadeEffectView setupFade:] builds a local NSArray holding CGColorRefs of SpringBoard's colours, and
+    // objc_retain on those (they are not objects) crashed this app when the options view opened. Without the mask the
+    // collection view is simply shown without the edge fade.
+    return;
+#endif
     ARIFadeEffectView *fadeView = [ARIFadeEffectView new];
     [self addSubview:fadeView];
     fadeView.frame = self.frame;

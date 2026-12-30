@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 27, 3
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__literal8,8byte_literals

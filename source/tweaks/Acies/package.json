@@ -1,0 +1,18 @@
+{
+  "id": "com.ginsu.acies",
+  "name": "Acies",
+  "version": "1.0",
+  "author": "Ginsu (ported to jinsb)",
+  "section": "Lock Screen",
+  "description": "A new Lock Screen media player: artwork, title and artist, progress and transport controls on a card of its own. Ported from ginsu/Acies.",
+  "prefs": [
+    { "key": "showArtwork", "title": "Show the album artwork", "kind": "switch", "default": true },
+    { "key": "controls", "title": "Show previous, play and next buttons", "kind": "switch", "default": true },
+    { "key": "progress", "title": "Show the progress bar and times", "kind": "switch", "default": true },
+    { "key": "topBar", "title": "Show the top bar", "kind": "switch", "default": true },
+    { "key": "audioControls", "title": "Show the volume slider and audio route button", "kind": "switch", "default": true },
+    { "key": "background", "title": "Player background", "kind": "choice", "default": "Dark", "options": ["Dark", "Artwork", "Blur"] },
+    { "key": "hideArtworkBackground", "title": "Hide iOS's full-screen artwork behind the Lock Screen", "kind": "switch", "default": true },
+    { "kind": "note", "title": "Previous, play/pause and next use SpringBoard's media controls. Dragging the progress bar to seek is not available in this script port." }
+  ]
+}

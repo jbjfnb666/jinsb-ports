@@ -1,0 +1,19 @@
+{
+  "id": "com.ginsu.analog",
+  "name": "Analog",
+  "version": "1.0",
+  "author": "Ginsu (ported to jinsb)",
+  "section": "Lock Screen",
+  "description": "An analog clock on the Lock Screen in place of the digital one. Ported from ginsu/Analog and built from UIKit views and layers.",
+  "prefs": [
+    { "key": "show", "title": "Show the analog clock", "kind": "switch", "default": true },
+    { "key": "style", "title": "Clock face", "kind": "choice", "default": "Minimal", "options": ["Minimal", "Numbers", "Roman"] },
+    { "key": "size", "title": "Clock size (pt)", "kind": "slider", "default": 200, "min": 140, "max": 260, "step": 10 },
+    { "key": "seconds", "title": "Second hand", "kind": "switch", "default": true },
+    { "key": "color", "title": "Face and hands colour (hex)", "kind": "text", "default": "#FFFFFF" },
+    { "key": "border", "title": "Border width (pt)", "kind": "slider", "default": 0, "min": 0, "max": 4, "step": 0.5 },
+    { "key": "blur", "title": "Blur the wallpaper behind the face", "kind": "switch", "default": false },
+    { "key": "front", "title": "Keep the clock in front of the wallpaper subject", "kind": "switch", "default": false },
+    { "kind": "note", "title": "Minimal draws hour markers, Numbers 1-12, Roman I-XII. The second hand is hidden on the Always-On display. Changing the face, size, colour, border or blur rebuilds the clock." }
+  ]
+}

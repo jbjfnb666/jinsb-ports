@@ -4,9 +4,12 @@
 #import "Bridge.h"
 #import "Sources.h"
 #import "Script.h"
+#import "FlexExplorer.h"
+@import PhotosUI;
+@import UniformTypeIdentifiers;
 
 // ---------------- one tweak's settings ----------------
-@interface TweakPrefsViewController () <UITextFieldDelegate>
+@interface TweakPrefsViewController () <UITextFieldDelegate, UIDocumentPickerDelegate, PHPickerViewControllerDelegate>
 @property (nonatomic, copy) NSString *tweak;
 @end
 
@@ -27,12 +30,39 @@
 - (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return [self settings].count; }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s { return [self notes]; }
 static NSString *number_text(double v, double step) { return step >= 1 ? [NSString stringWithFormat:@"%.0f", v] : [NSString stringWithFormat:@"%.1f", v]; }
+static UIColor *pref_color_from_hex(NSString *hex) {
+    if (![hex isKindOfClass:NSString.class]) return nil;
+    NSString *s = [[hex stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] stringByReplacingOccurrencesOfString:@"#" withString:@""];
+    if (s.length != 6 && s.length != 8) return nil;
+    unsigned int v = 0; if (![[NSScanner scannerWithString:s] scanHexInt:&v]) return nil;
+    if (s.length == 8) return [UIColor colorWithRed:((v >> 24) & 0xFF) / 255.0 green:((v >> 16) & 0xFF) / 255.0 blue:((v >> 8) & 0xFF) / 255.0 alpha:(v & 0xFF) / 255.0];
+    return [UIColor colorWithRed:((v >> 16) & 0xFF) / 255.0 green:((v >> 8) & 0xFF) / 255.0 blue:(v & 0xFF) / 255.0 alpha:1.0];
+}
+static NSString *pref_hex_from_color(UIColor *color) {
+    if (!color) return nil;
+    CGFloat r = 1, g = 1, b = 1, a = 1;
+    UIColor *c = [color resolvedColorWithTraitCollection:[UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark]];
+    if (![c getRed:&r green:&g blue:&b alpha:&a]) {
+        CGColorRef cg = c.CGColor; size_t n = CGColorGetNumberOfComponents(cg); const CGFloat *comp = n ? CGColorGetComponents(cg) : NULL;
+        if (comp && n >= 3) { if (n == 4) { r = comp[0]; g = comp[1]; b = comp[2]; } else { r = comp[0]; g = comp[0]; b = comp[0]; } }
+    }
+    return [NSString stringWithFormat:@"#%02X%02X%02X", (unsigned)lround(fmax(0, fmin(1, r)) * 255.0), (unsigned)lround(fmax(0, fmin(1, g)) * 255.0), (unsigned)lround(fmax(0, fmin(1, b)) * 255.0)];
+}
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     NSDictionary *r = [self settings][ip.row]; NSString *key = r[@"key"]; PrefKind kind = [r[@"kind"] integerValue]; id value = prefs_get(_tweak, key);
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:kind == PrefAction ? UITableViewCellStyleSubtitle : UITableViewCellStyleDefault reuseIdentifier:nil];
     cell.selectionStyle = UITableViewCellSelectionStyleNone; cell.textLabel.text = T(r[@"title"]); cell.textLabel.numberOfLines = 0;
     __weak typeof(self) me = self; NSString *tweak = _tweak;
-    if (kind == PrefSwitch) {
+    if (kind == PrefAction) {
+        cell.selectionStyle = UITableViewCellSelectionStyleDefault; cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        NSString *rel = prefs_get(@"LiveWP", @"videoPath"); if (![rel isKindOfClass:NSString.class]) rel = @"";
+        if ([key isEqualToString:@"pickPhoto"]) cell.detailTextLabel.text = rel.length ? rel.lastPathComponent : T(@"No video selected");
+        if ([key isEqualToString:@"clearVideo"]) {
+            cell.textLabel.textColor = rel.length ? UIColor.systemRedColor : UIColor.secondaryLabelColor;
+            cell.selectionStyle = rel.length ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+            cell.accessoryType = rel.length ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
+        }
+    } else if (kind == PrefSwitch) {
         UISwitch *sw = [UISwitch new]; sw.on = [value boolValue];
         [sw addAction:[UIAction actionWithHandler:^(UIAction *a) { prefs_set(tweak, key, @(((UISwitch *)a.sender).on)); }] forControlEvents:UIControlEventValueChanged];
         cell.accessoryView = sw;
@@ -54,6 +84,18 @@ static NSString *number_text(double v, double step) { return step >= 1 ? [NSStri
         [cell.contentView addSubview:all]; UILayoutGuide *g = cell.contentView.layoutMarginsGuide;
         [NSLayoutConstraint activateConstraints:@[[all.topAnchor constraintEqualToAnchor:g.topAnchor constant:2], [all.bottomAnchor constraintEqualToAnchor:g.bottomAnchor constant:-2],
             [all.leadingAnchor constraintEqualToAnchor:g.leadingAnchor], [all.trailingAnchor constraintEqualToAnchor:g.trailingAnchor]]];
+    } else if (kind == PrefColor) {
+        // native iOS colour well: tapping opens the system colour picker (UIColorPickerViewController)
+        UIColorWell *well = [[UIColorWell alloc] initWithFrame:CGRectMake(0, 0, 32, 32)];
+        well.supportsAlpha = NO;
+        well.title = T(r[@"title"]);
+        well.selectedColor = pref_color_from_hex([value description]) ?: UIColor.whiteColor;
+        [well addAction:[UIAction actionWithHandler:^(UIAction *act) {
+            UIColorWell *w = (UIColorWell *)act.sender;
+            NSString *hex = pref_hex_from_color(w.selectedColor);
+            if (hex.length) prefs_set(tweak, key, hex);
+        }] forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = well;
     } else if (kind == PrefText) {
         UITextField *field = [[UITextField alloc] initWithFrame:CGRectMake(0, 0, 190, 34)]; field.text = [value description]; field.placeholder = [r[@"default"] description];
         field.textAlignment = NSTextAlignmentRight; field.autocorrectionType = UITextAutocorrectionTypeNo; field.autocapitalizationType = UITextAutocapitalizationTypeNone; field.spellCheckingType = UITextSpellCheckingTypeNo;
@@ -74,6 +116,89 @@ static NSString *number_text(double v, double step) { return step >= 1 ? [NSStri
     return cell;
 }
 - (BOOL)textFieldShouldReturn:(UITextField *)field { [field resignFirstResponder]; return YES; }
+- (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
+    [tv deselectRowAtIndexPath:ip animated:YES];
+    NSArray *rows = [self settings]; if (ip.row >= (NSInteger)rows.count) return;
+    NSDictionary *r = rows[ip.row]; if ([r[@"kind"] integerValue] != PrefAction) return;
+    NSString *key = r[@"key"];
+    if ([key isEqualToString:@"pickPhoto"]) {
+        PHPickerConfiguration *cfg = [[PHPickerConfiguration alloc] init];
+        cfg.filter = [PHPickerFilter videosFilter];
+        cfg.selectionLimit = 1;
+        PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:cfg];
+        picker.delegate = self;
+        [self presentViewController:picker animated:YES completion:nil];
+    } else if ([key isEqualToString:@"pickFile"]) {
+        UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeMovie] asCopy:YES];
+        picker.delegate = self; picker.allowsMultipleSelection = NO;
+        [self presentViewController:picker animated:YES completion:nil];
+    } else if ([key isEqualToString:@"clearVideo"]) {
+        NSString *rel = prefs_get(@"LiveWP", @"videoPath");
+        if (![rel isKindOfClass:NSString.class] || rel.length == 0) return;
+        prefs_set(@"LiveWP", @"videoPath", @"");
+        [tv reloadData];
+    } else if ([key isEqualToString:@"openFlex"]) {
+        [self.navigationController pushViewController:[FlexViewController new] animated:YES];
+    } else if ([key isEqualToString:@"shake"]) {
+        prefs_set(@"Gravity", @"shake", @([[NSDate date] timeIntervalSince1970]));
+    } else if ([key isEqualToString:@"testAlert"]) {
+        prefs_set(@"Alpine", @"testToken", @([[NSDate date] timeIntervalSince1970]));
+    } else if ([key isEqualToString:@"testBanner"]) {
+        prefs_set(@"Velvet2", @"testToken", @([[NSDate date] timeIntervalSince1970]));
+    } else if ([key isEqualToString:@"showPanelToggle"]) {
+        BOOL cur = [prefs_get(@"Flexing", @"showPanel") boolValue];
+        prefs_set(@"Flexing", @"showPanel", @(!cur));
+        [tv reloadData];
+    }
+}
+// ---- LiveWP video import (Photos library or Files) ----
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results {
+    [picker dismissViewControllerAnimated:YES completion:nil];
+    PHPickerResult *res = results.firstObject; if (!res) return;
+    NSItemProvider *provider = res.itemProvider;
+    if (![provider hasItemConformingToTypeIdentifier:UTTypeMovie.identifier]) { [self showImportError:T(@"Choose an MP4, MOV or M4V video.")]; return; }
+    __weak typeof(self) me = self;
+    [provider loadFileRepresentationForTypeIdentifier:UTTypeMovie.identifier completionHandler:^(NSURL *url, NSError *error) {
+        if (!url) { dispatch_async(dispatch_get_main_queue(), ^{ [me showImportError:error.localizedDescription ?: T(@"Could not copy the video.")]; }); return; }
+        NSString *err = nil; BOOL ok = [me importLiveVideoAtURL:url error:&err];
+        dispatch_async(dispatch_get_main_queue(), ^{ if (!ok) [me showImportError:err]; else [me.tableView reloadData]; });
+    }];
+}
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    NSURL *url = urls.firstObject; if (!url) return;
+    NSString *err = nil;
+    if ([self importLiveVideoAtURL:url error:&err]) [self.tableView reloadData]; else [self showImportError:err];
+}
+- (BOOL)importLiveVideoAtURL:(NSURL *)url error:(NSString **)errorText {
+    NSString *msg = nil;
+    BOOL scoped = [url startAccessingSecurityScopedResource];
+    NSString *ext = url.pathExtension.length ? url.pathExtension.lowercaseString : @"mov";
+    NSSet *allowed = [NSSet setWithObjects:@"mp4", @"mov", @"m4v", nil];
+    if (![allowed containsObject:ext]) msg = T(@"Choose an MP4, MOV or M4V video.");
+    else {
+        NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [docs stringByAppendingPathComponent:@"LiveWP"];
+        NSFileManager *fm = NSFileManager.defaultManager; NSError *err = nil;
+        if (![fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:&err]) msg = err.localizedDescription ?: T(@"Could not create the LiveWP folder.");
+        else {
+            NSString *base = url.URLByDeletingPathExtension.lastPathComponent;
+            NSCharacterSet *bad = [NSCharacterSet.alphanumericCharacterSet invertedSet];
+            NSString *safe = base.length ? [[base componentsSeparatedByCharactersInSet:bad] componentsJoinedByString:@"-"] : @"LiveWP"; if (!safe.length) safe = @"LiveWP";
+            NSString *name = [NSString stringWithFormat:@"%@-%llu.%@", safe, (unsigned long long)(NSDate.date.timeIntervalSince1970 * 1000.0), ext];
+            NSString *dest = [dir stringByAppendingPathComponent:name];
+            if (![fm copyItemAtURL:url toURL:[NSURL fileURLWithPath:dest] error:&err]) msg = err.localizedDescription ?: T(@"Could not copy the video.");
+            else prefs_set(@"LiveWP", @"videoPath", [@"LiveWP" stringByAppendingPathComponent:name]);
+        }
+    }
+    if (scoped) [url stopAccessingSecurityScopedResource];
+    if (msg) { if (errorText) *errorText = msg; return NO; }
+    return YES;
+}
+- (void)showImportError:(NSString *)message {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:T(@"LiveWP") message:message ?: T(@"Could not copy the video.") preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:T(@"OK") style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
 @end
 
 // ---------------- the list of tweaks ----------------

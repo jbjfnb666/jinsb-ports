@@ -83,6 +83,13 @@ NSArray *rl_find_views(const char *class_name);               // the views of th
 #define method_copyArgumentType(m, index) rl_method_copyArgumentType(m, index)
 #define method_copyReturnType(m) rl_method_copyReturnType(m)
 #define method_getNumberOfArguments(m) rl_method_getNumberOfArguments(m)
+BOOL rl_method_getReturnType(Method m, char *buf, size_t size);
+BOOL rl_method_getArgumentType(Method m, unsigned int index, char *buf, size_t size);
+Method rl_class_getOwnInstanceMethod(Class cls, SEL sel);
+void rl_object_setIvar(id obj, Ivar ivar, id value);
+#define method_getReturnType(m, buf, size) rl_method_getReturnType(m, buf, size)
+#define method_getArgumentType(m, index, buf, size) rl_method_getArgumentType(m, index, buf, size)
+#define object_setIvar(obj, ivar, value) rl_object_setIvar(obj, ivar, value)
 #define UIImagePNGRepresentation(image) rl_UIImagePNGRepresentation(image)
 #define UIImageJPEGRepresentation(image, quality) rl_UIImageJPEGRepresentation(image, quality)
 #define NSLog(...) rl_log(__VA_ARGS__)                  // the tweak's log lines go to this app's log

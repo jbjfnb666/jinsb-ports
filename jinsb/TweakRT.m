@@ -46,7 +46,7 @@ void rl_when_app_gone(id target, SEL sel, NSUInteger arg) {
 // switch only the tweaks named here are on: the others are made for one device (DuoMirror, Dock5) or change more
 // than they add (Atria, Cylinder), so the user turns them on.
 typedef struct { const char *name; void *fn; } tw_ctor;
-static NSString *const kTweaksOnByDefault = @" 2nd NetHUD MilkyWay ";
+static NSString *const kTweaksOnByDefault = @" 2nd NetHUD MilkyWay KeepAliveDot ";
 // Tweaks made for one kind of device. "duo": the two-display iPhone (iPhone19,4); "bar": every other device.
 static NSString *const kTweaksForDuo = @" DuoMirror Dock5 ", *const kTweaksForBar = @" ";
 int rl_device_is_duo(void) {
@@ -228,6 +228,32 @@ char *rl_method_copyReturnType(Method m) { return meth_of(m) ? meth_type(m, -1) 
 unsigned int rl_method_getNumberOfArguments(Method m) {
     rl_meth *t = meth_of(m); if (!t) return m ? method_getNumberOfArguments(m) : 0;
     @try { return (unsigned int)[NSMethodSignature signatureWithObjCTypes:t->types].numberOfArguments; } @catch (id e) { return 0; }
+}
+
+// Type strings of a remote method into a caller buffer (method_getReturnType / method_getArgumentType of the
+// system runtime would read a synthetic rl_meth or a SpringBoard pointer as if it were a local Method).
+BOOL rl_method_getReturnType(Method m, char *buf, size_t size) {
+    if (!buf || !size) return NO; buf[0] = 0; if (!m) return NO;
+    char *t = rl_method_copyReturnType(m); if (!t) return NO; strlcpy(buf, t, size); free(t); return YES;
+}
+BOOL rl_method_getArgumentType(Method m, unsigned int index, char *buf, size_t size) {
+    if (!buf || !size) return NO; buf[0] = 0; if (!m) return NO;
+    char *t = rl_method_copyArgumentType(m, index); if (!t) return NO; strlcpy(buf, t, size); free(t); return YES;
+}
+// The method only if cls itself implements it (not one inherited from its superclass). NULL otherwise.
+Method rl_class_getOwnInstanceMethod(Class c, SEL sel) {
+    RLProxy *p = rl_as_proxy((id)c); if (!p) { if (!c || !sel) return NULL; Method m = class_getInstanceMethod(c, sel); return m && m != class_getInstanceMethod(class_getSuperclass(c), sel) ? m : NULL; }
+    uint64_t rc = p.remote; if (!rc || !sel) return NULL; uint64_t rsel = rl_sel(sel_getName(sel));
+    uint64_t m = rl_c("class_getInstanceMethod", 2, rc, rsel), sup = rl_c("class_getSuperclass", 1, rc);
+    uint64_t sm = sup ? rl_c("class_getInstanceMethod", 2, sup, rsel) : 0;
+    return m && m != sm ? rl_class_getInstanceMethod(c, sel) : NULL;
+}
+void rl_object_setIvar(id o, Ivar ivar, id value) {
+    rl_ivar *t = tok_of(ivar); RLProxy *p = rl_as_proxy(o);
+    if (!t || !p) { if (o && ivar) object_setIvar(o, ivar, value); return; }
+    NSMutableArray *owned = [NSMutableArray array]; uint64_t rv = value ? rl_export(value, owned) : 0;
+    rl_c("object_setIvar", 3, p.remote, t->riv, rv);     // object_setIvar retains the new value in SpringBoard
+    rl_release_owned(owned);
 }
 
 // ---------------- UIKit's C functions on an image of SpringBoard ----------------
