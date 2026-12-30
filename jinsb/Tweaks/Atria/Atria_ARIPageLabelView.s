@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -85,7 +85,6 @@ Lloh13:
 ; %bb.1:
 	mov	x0, x21
 	bl	_objc_retain
-	mov	x22, x21
 	b	LBB1_3
 LBB1_2:
 Lloh14:
@@ -113,8 +112,8 @@ Lloh21:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
 LBB1_3:
+	mov	x22, x0
 	mov	x0, x21
 	bl	_objc_release
 	mov	x0, x20
@@ -149,27 +148,8 @@ Ltmp0:
 "-[ARIPageLabelView processRawText:isScheduledUpdate:]": ; @"\01-[ARIPageLabelView processRawText:isScheduledUpdate:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
 	mov	x0, x2
-	bl	_objc_retain
-	mov	x0, x19
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp1
-	brk	#0xc471
-Ltmp1:
-	b	_objc_autoreleaseReturnValue
+	b	_objc_retainAutoreleaseReturnValue
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[ARIPageLabelView saveTextValue:]
@@ -188,33 +168,33 @@ Ltmp1:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
-	mov	x20, x0
+	mov	x19, x0
 Lloh22:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
 Lloh23:
-	ldr	x21, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
+	ldr	x20, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
 Lloh24:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
 Lloh25:
-	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
+	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
 	mov	x0, x2
 	bl	_objc_retain
-	mov	x0, x21
-	mov	x1, x22
+	mov	x22, x0
+	mov	x0, x20
+	mov	x1, x21
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x21, x0
+	mov	x20, x0
 Lloh26:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
 Lloh27:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x20, x0
+	mov	x19, x0
 Lloh28:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.19@PAGE
 Lloh29:
@@ -223,23 +203,23 @@ Lloh30:
 	adrp	x3, l__unnamed_cfstring_.7@PAGE
 Lloh31:
 	add	x3, x3, l__unnamed_cfstring_.7@PAGEOFF
-	mov	x0, x21
-	mov	x2, x19
-	mov	x4, x20
+	mov	x0, x20
+	mov	x2, x22
+	mov	x4, x19
 	bl	_objc_msgSend
+	mov	x0, x22
+	bl	_objc_release
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
-	bl	_objc_release
-	mov	x0, x21
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp2
+	tbz	x16, #62, Ltmp1
 	brk	#0xc471
-Ltmp2:
+Ltmp1:
 	b	_objc_release
 	.loh AdrpAdd	Lloh30, Lloh31
 	.loh AdrpLdr	Lloh28, Lloh29
@@ -464,6 +444,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

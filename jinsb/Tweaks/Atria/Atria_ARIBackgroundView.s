@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -1738,8 +1738,8 @@ _OBJC_METACLASS_$_ARIBackgroundView:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARIBackgroundView@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.97:                  ; @OBJC_CLASS_NAME_.97
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\005"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -1747,29 +1747,29 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.98:               ; @OBJC_METH_VAR_NAME_.98
+l_OBJC_METH_VAR_NAME_.97:               ; @OBJC_METH_VAR_NAME_.97
 	.asciz	"updateView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.99:               ; @OBJC_METH_VAR_TYPE_.99
+l_OBJC_METH_VAR_TYPE_.98:               ; @OBJC_METH_VAR_TYPE_.98
 	.asciz	"v16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.100:              ; @OBJC_METH_VAR_TYPE_.100
+l_OBJC_METH_VAR_TYPE_.99:               ; @OBJC_METH_VAR_TYPE_.99
 	.asciz	"{UIEdgeInsets=dddd}16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.101:              ; @OBJC_METH_VAR_NAME_.101
+l_OBJC_METH_VAR_NAME_.100:              ; @OBJC_METH_VAR_NAME_.100
 	.asciz	"setPortraitLayoutGuide:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.102:              ; @OBJC_METH_VAR_TYPE_.102
+l_OBJC_METH_VAR_TYPE_.101:              ; @OBJC_METH_VAR_TYPE_.101
 	.asciz	"v48@0:8{UIEdgeInsets=dddd}16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.103:              ; @OBJC_METH_VAR_NAME_.103
+l_OBJC_METH_VAR_NAME_.102:              ; @OBJC_METH_VAR_NAME_.102
 	.asciz	"setLandscapeLayoutGuide:"
 
-l_OBJC_METH_VAR_NAME_.104:              ; @OBJC_METH_VAR_NAME_.104
+l_OBJC_METH_VAR_NAME_.103:              ; @OBJC_METH_VAR_NAME_.103
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -1780,66 +1780,66 @@ __OBJC_$_INSTANCE_METHODS_ARIBackgroundView:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARIBackgroundView init]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.98
-	.quad	l_OBJC_METH_VAR_TYPE_.99
+	.quad	l_OBJC_METH_VAR_NAME_.97
+	.quad	l_OBJC_METH_VAR_TYPE_.98
 	.quad	"-[ARIBackgroundView updateView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.65
-	.quad	l_OBJC_METH_VAR_TYPE_.99
+	.quad	l_OBJC_METH_VAR_TYPE_.98
 	.quad	"-[ARIBackgroundView updateAnchors]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.87
-	.quad	l_OBJC_METH_VAR_TYPE_.99
+	.quad	l_OBJC_METH_VAR_TYPE_.98
 	.quad	"-[ARIBackgroundView didMoveToSuperview]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.81
-	.quad	l_OBJC_METH_VAR_TYPE_.100
+	.quad	l_OBJC_METH_VAR_TYPE_.99
 	.quad	"-[ARIBackgroundView portraitLayoutGuide]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.101
-	.quad	l_OBJC_METH_VAR_TYPE_.102
+	.quad	l_OBJC_METH_VAR_NAME_.100
+	.quad	l_OBJC_METH_VAR_TYPE_.101
 	.quad	"-[ARIBackgroundView setPortraitLayoutGuide:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.83
-	.quad	l_OBJC_METH_VAR_TYPE_.100
-	.quad	"-[ARIBackgroundView landscapeLayoutGuide]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.103
-	.quad	l_OBJC_METH_VAR_TYPE_.102
-	.quad	"-[ARIBackgroundView setLandscapeLayoutGuide:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.104
 	.quad	l_OBJC_METH_VAR_TYPE_.99
+	.quad	"-[ARIBackgroundView landscapeLayoutGuide]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.102
+	.quad	l_OBJC_METH_VAR_TYPE_.101
+	.quad	"-[ARIBackgroundView setLandscapeLayoutGuide:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.103
+	.quad	l_OBJC_METH_VAR_TYPE_.98
 	.quad	"-[ARIBackgroundView .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.105:              ; @OBJC_METH_VAR_NAME_.105
+l_OBJC_METH_VAR_NAME_.104:              ; @OBJC_METH_VAR_NAME_.104
 	.asciz	"_viewTopAnchor"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.106:              ; @OBJC_METH_VAR_TYPE_.106
+l_OBJC_METH_VAR_TYPE_.105:              ; @OBJC_METH_VAR_TYPE_.105
 	.asciz	"@\"NSLayoutConstraint\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.107:              ; @OBJC_METH_VAR_NAME_.107
+l_OBJC_METH_VAR_NAME_.106:              ; @OBJC_METH_VAR_NAME_.106
 	.asciz	"_viewBottomAnchor"
 
-l_OBJC_METH_VAR_NAME_.108:              ; @OBJC_METH_VAR_NAME_.108
+l_OBJC_METH_VAR_NAME_.107:              ; @OBJC_METH_VAR_NAME_.107
 	.asciz	"_viewLeadingAnchor"
 
-l_OBJC_METH_VAR_NAME_.109:              ; @OBJC_METH_VAR_NAME_.109
+l_OBJC_METH_VAR_NAME_.108:              ; @OBJC_METH_VAR_NAME_.108
 	.asciz	"_viewTrailingAnchor"
 
-l_OBJC_METH_VAR_NAME_.110:              ; @OBJC_METH_VAR_NAME_.110
+l_OBJC_METH_VAR_NAME_.109:              ; @OBJC_METH_VAR_NAME_.109
 	.asciz	"_effectView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.111:              ; @OBJC_METH_VAR_TYPE_.111
+l_OBJC_METH_VAR_TYPE_.110:              ; @OBJC_METH_VAR_TYPE_.110
 	.asciz	"@\"UIVisualEffectView\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.112:              ; @OBJC_METH_VAR_NAME_.112
+l_OBJC_METH_VAR_NAME_.111:              ; @OBJC_METH_VAR_NAME_.111
 	.asciz	"_portraitLayoutGuide"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.113:              ; @OBJC_METH_VAR_TYPE_.113
+l_OBJC_METH_VAR_TYPE_.112:              ; @OBJC_METH_VAR_TYPE_.112
 	.asciz	"{UIEdgeInsets=\"top\"d\"left\"d\"bottom\"d\"right\"d}"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.114:              ; @OBJC_METH_VAR_NAME_.114
+l_OBJC_METH_VAR_NAME_.113:              ; @OBJC_METH_VAR_NAME_.113
 	.asciz	"_landscapeLayoutGuide"
 
 	.section	__DATA,__objc_const
@@ -1848,38 +1848,38 @@ __OBJC_$_INSTANCE_VARIABLES_ARIBackgroundView:
 	.long	32                              ; 0x20
 	.long	7                               ; 0x7
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._viewTopAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.105
-	.quad	l_OBJC_METH_VAR_TYPE_.106
+	.quad	l_OBJC_METH_VAR_NAME_.104
+	.quad	l_OBJC_METH_VAR_TYPE_.105
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._viewBottomAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.107
-	.quad	l_OBJC_METH_VAR_TYPE_.106
+	.quad	l_OBJC_METH_VAR_NAME_.106
+	.quad	l_OBJC_METH_VAR_TYPE_.105
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._viewLeadingAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.108
-	.quad	l_OBJC_METH_VAR_TYPE_.106
+	.quad	l_OBJC_METH_VAR_NAME_.107
+	.quad	l_OBJC_METH_VAR_TYPE_.105
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._viewTrailingAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.109
-	.quad	l_OBJC_METH_VAR_TYPE_.106
+	.quad	l_OBJC_METH_VAR_NAME_.108
+	.quad	l_OBJC_METH_VAR_TYPE_.105
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._effectView
-	.quad	l_OBJC_METH_VAR_NAME_.110
-	.quad	l_OBJC_METH_VAR_TYPE_.111
+	.quad	l_OBJC_METH_VAR_NAME_.109
+	.quad	l_OBJC_METH_VAR_TYPE_.110
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._portraitLayoutGuide
-	.quad	l_OBJC_METH_VAR_NAME_.112
-	.quad	l_OBJC_METH_VAR_TYPE_.113
+	.quad	l_OBJC_METH_VAR_NAME_.111
+	.quad	l_OBJC_METH_VAR_TYPE_.112
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_ARIBackgroundView._landscapeLayoutGuide
-	.quad	l_OBJC_METH_VAR_NAME_.114
-	.quad	l_OBJC_METH_VAR_TYPE_.113
+	.quad	l_OBJC_METH_VAR_NAME_.113
+	.quad	l_OBJC_METH_VAR_TYPE_.112
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 
@@ -1887,13 +1887,13 @@ __OBJC_$_INSTANCE_VARIABLES_ARIBackgroundView:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"portraitLayoutGuide"
 
-l_OBJC_PROP_NAME_ATTR_.115:             ; @OBJC_PROP_NAME_ATTR_.115
+l_OBJC_PROP_NAME_ATTR_.114:             ; @OBJC_PROP_NAME_ATTR_.114
 	.asciz	"T{UIEdgeInsets=dddd},N,V_portraitLayoutGuide"
 
-l_OBJC_PROP_NAME_ATTR_.116:             ; @OBJC_PROP_NAME_ATTR_.116
+l_OBJC_PROP_NAME_ATTR_.115:             ; @OBJC_PROP_NAME_ATTR_.115
 	.asciz	"landscapeLayoutGuide"
 
-l_OBJC_PROP_NAME_ATTR_.117:             ; @OBJC_PROP_NAME_ATTR_.117
+l_OBJC_PROP_NAME_ATTR_.116:             ; @OBJC_PROP_NAME_ATTR_.116
 	.asciz	"T{UIEdgeInsets=dddd},N,V_landscapeLayoutGuide"
 
 	.section	__DATA,__objc_const
@@ -1902,9 +1902,9 @@ __OBJC_$_PROP_LIST_ARIBackgroundView:
 	.long	16                              ; 0x10
 	.long	2                               ; 0x2
 	.quad	l_OBJC_PROP_NAME_ATTR_
+	.quad	l_OBJC_PROP_NAME_ATTR_.114
 	.quad	l_OBJC_PROP_NAME_ATTR_.115
 	.quad	l_OBJC_PROP_NAME_ATTR_.116
-	.quad	l_OBJC_PROP_NAME_ATTR_.117
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_ARIBackgroundView"
 __OBJC_CLASS_RO_$_ARIBackgroundView:
@@ -1912,7 +1912,7 @@ __OBJC_CLASS_RO_$_ARIBackgroundView:
 	.long	8                               ; 0x8
 	.long	112                             ; 0x70
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.97
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARIBackgroundView@AUTH(da,49936,addr)
 	.quad	0
@@ -1937,6 +1937,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

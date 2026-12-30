@@ -3,6 +3,7 @@
 #include <stdatomic.h>
 #import "ViewController.h"
 #import "Prefs.h"
+#import "KeepAlive.h"
 
 #import "Kernel.h"
 extern int inject_bootstrap(void);  // Inject.m
@@ -87,7 +88,7 @@ NSString *app_log_text(void) { if (!gLog) return @""; @synchronized (gLog) { ret
         if (g_inj_ready && !rl_start()) {
             rl_keepalive(); if ([args containsObject:@"selftest"]) rl_selftest(); app_log("=== ready ===");
             rl_log(@"%@", T(@"Keep this app open in the background: closing it or a respring removes the tweaks."));
-            if ([args containsObject:@"home"]) dispatch_async(dispatch_get_main_queue(), ^{ [UIApplication.sharedApplication performSelector:NSSelectorFromString(@"suspend")]; });
+            if ([args containsObject:@"home"]) dispatch_async(dispatch_get_main_queue(), ^{ [[KeepAlive shared] prepareForBackground]; [UIApplication.sharedApplication performSelector:NSSelectorFromString(@"suspend")]; });
             if ([args containsObject:@"cmd"]) { extern void rl_cmd_loop(void); static dispatch_once_t once; dispatch_once(&once, ^{ dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ rl_cmd_loop(); }); }); }      // development: commands from the Mac (Cmd.m)
             if ([args containsObject:@"mwpress"]) @autoreleasepool { @try {        // test aid: the long-press action MilkyWay attaches to the app switcher's cards, sent to every card as the gesture would send it
                 sleep(6);

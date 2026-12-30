@@ -1,11 +1,6 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
-                                        ; Start of file scope inline assembly
-	.linker_option "-framework", "CydiaSubstrate"
-
-
-                                        ; End of file scope inline assembly
 	.section	__TEXT,__text,regular,pure_instructions
 	.globl	_ARIDockOptionalHooks           ; -- Begin function ARIDockOptionalHooks
 	.p2align	2
@@ -96,9 +91,9 @@ Lloh13:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp141
+	tbz	x16, #62, Ltmp143
 	brk	#0xc471
-Ltmp141:
+Ltmp143:
 	b	_MSHookMessageEx
 LBB0_6:
 Ltmp2:
@@ -320,23 +315,26 @@ Lloh29:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
 Lloh30:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
+Ltmp10:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
+Ltmp11:
+; %bb.1:
 	mov	x19, x0
 Lloh31:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.9@PAGE
 Lloh32:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.9@PAGEOFF]
-Ltmp10:
+Ltmp12:
 	bl	_objc_msgSend
-Ltmp11:
-; %bb.1:
+Ltmp13:
+; %bb.2:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
-	cbz	w20, LBB2_25
-; %bb.2:
+	cbz	w20, LBB2_26
+; %bb.3:
 Lloh33:
 	adrp	x8, l_.str.13@PAGE
 Lloh34:
@@ -363,7 +361,7 @@ Lloh41:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
 Lloh42:
 	ldr	x19, [x8, _OBJC_SELECTOR_REFERENCES_.16@PAGEOFF]
-Ltmp13:
+Ltmp15:
 	adrp	x16, __ZL70_logos_method$_ungrouped$SBDockView$_atriaUpdateDockForSettingsChangedP10SBDockViewP13objc_selector@PAGE
 	add	x16, x16, __ZL70_logos_method$_ungrouped$SBDockView$_atriaUpdateDockForSettingsChangedP10SBDockViewP13objc_selector@PAGEOFF
 	paciza	x16
@@ -371,13 +369,13 @@ Ltmp13:
 	add	x3, sp, #40
 	mov	x1, x19
 	bl	_rl_class_addMethod
-Ltmp14:
-; %bb.3:
+Ltmp16:
+; %bb.4:
 Lloh43:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.18@PAGE
 Lloh44:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.18@PAGEOFF]
-Ltmp15:
+Ltmp17:
 Lloh45:
 	adrp	x3, __ZL44_logos_orig$_ungrouped$SBDockView$dockHeight@PAGE
 Lloh46:
@@ -388,13 +386,13 @@ Lloh46:
 	mov	x2, x16
 	mov	x0, x21
 	bl	_MSHookMessageEx
-Ltmp16:
-; %bb.4:
+Ltmp18:
+; %bb.5:
 Lloh47:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.20@PAGE
 Lloh48:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.20@PAGEOFF]
-Ltmp17:
+Ltmp19:
 Lloh49:
 	adrp	x3, __ZL53_logos_orig$_ungrouped$SBDockView$setBackgroundAlpha$@PAGE
 Lloh50:
@@ -405,13 +403,13 @@ Lloh50:
 	mov	x2, x16
 	mov	x0, x21
 	bl	_MSHookMessageEx
-Ltmp18:
-; %bb.5:
+Ltmp20:
+; %bb.6:
 Lloh51:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.22@PAGE
 Lloh52:
 	ldr	x20, [x8, _OBJC_SELECTOR_REFERENCES_.22@PAGEOFF]
-Ltmp19:
+Ltmp21:
 Lloh53:
 	adrp	x3, __ZL59_logos_orig$_ungrouped$SBDockView$traitCollectionDidChange$@PAGE
 Lloh54:
@@ -423,27 +421,27 @@ Lloh54:
 	mov	x0, x21
 	mov	x1, x20
 	bl	_MSHookMessageEx
-Ltmp20:
-; %bb.6:
-Ltmp21:
+Ltmp22:
+; %bb.7:
+Ltmp23:
 Lloh55:
 	adrp	x0, l_.str.5@PAGE
 Lloh56:
 	add	x0, x0, l_.str.5@PAGEOFF
 	bl	_rl_getClass
-Ltmp22:
-; %bb.7:
-Ltmp23:
-	mov	x22, x0
-	bl	_rl_object_getClass
 Ltmp24:
 ; %bb.8:
+Ltmp25:
+	mov	x22, x0
+	bl	_rl_object_getClass
+Ltmp26:
+; %bb.9:
 	mov	x21, x0
 Lloh57:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.24@PAGE
 Lloh58:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.24@PAGEOFF]
-Ltmp25:
+Ltmp27:
 Lloh59:
 	adrp	x3, __ZL71_logos_orig$_ungrouped$SBFloatingDockController$initWithIconController$@PAGE
 Lloh60:
@@ -454,13 +452,13 @@ Lloh60:
 	mov	x2, x16
 	mov	x0, x22
 	bl	_MSHookMessageEx
-Ltmp26:
-; %bb.9:
+Ltmp28:
+; %bb.10:
 Lloh61:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.26@PAGE
 Lloh62:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.26@PAGEOFF]
-Ltmp27:
+Ltmp29:
 Lloh63:
 	adrp	x3, __ZL83_logos_orig$_ungrouped$SBFloatingDockController$initWithWindowScene$iconController$@PAGE
 Lloh64:
@@ -471,13 +469,13 @@ Lloh64:
 	mov	x2, x16
 	mov	x0, x22
 	bl	_MSHookMessageEx
-Ltmp28:
-; %bb.10:
+Ltmp30:
+; %bb.11:
 Lloh65:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.28@PAGE
 Lloh66:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.28@PAGEOFF]
-Ltmp29:
+Ltmp31:
 Lloh67:
 	adrp	x3, __ZL65_logos_orig$_ungrouped$SBFloatingDockController$isGesturePossible@PAGE
 Lloh68:
@@ -488,8 +486,8 @@ Lloh68:
 	mov	x2, x16
 	mov	x0, x22
 	bl	_MSHookMessageEx
-Ltmp30:
-; %bb.11:
+Ltmp32:
+; %bb.12:
 Lloh69:
 	adrp	x8, lCPI2_1@PAGE
 Lloh70:
@@ -499,7 +497,7 @@ Lloh71:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.31@PAGE
 Lloh72:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.31@PAGEOFF]
-Ltmp31:
+Ltmp33:
 	adrp	x16, __ZL75_logos_meta_method$_ungrouped$SBFloatingDockController$_atriaSharedInstanceP10objc_classP13objc_selector@PAGE
 	add	x16, x16, __ZL75_logos_meta_method$_ungrouped$SBFloatingDockController$_atriaSharedInstanceP10objc_classP13objc_selector@PAGEOFF
 	paciza	x16
@@ -507,22 +505,22 @@ Ltmp31:
 	add	x3, sp, #40
 	mov	x0, x21
 	bl	_rl_class_addMethod
-Ltmp32:
-; %bb.12:
-Ltmp33:
+Ltmp34:
+; %bb.13:
+Ltmp35:
 Lloh73:
 	adrp	x0, l_.str.32@PAGE
 Lloh74:
 	add	x0, x0, l_.str.32@PAGEOFF
 	bl	_rl_getClass
-Ltmp34:
-; %bb.13:
+Ltmp36:
+; %bb.14:
 	mov	x21, x0
 Lloh75:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.34@PAGE
 Lloh76:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.34@PAGEOFF]
-Ltmp35:
+Ltmp37:
 Lloh77:
 	adrp	x3, __ZL60_logos_orig$_ungrouped$SBFloatingDockDefaults$recentsEnabled@PAGE
 Lloh78:
@@ -532,13 +530,13 @@ Lloh78:
 	paciza	x16
 	mov	x2, x16
 	bl	_MSHookMessageEx
-Ltmp36:
-; %bb.14:
+Ltmp38:
+; %bb.15:
 Lloh79:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.36@PAGE
 Lloh80:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.36@PAGEOFF]
-Ltmp37:
+Ltmp39:
 Lloh81:
 	adrp	x3, __ZL63_logos_orig$_ungrouped$SBFloatingDockDefaults$appLibraryEnabled@PAGE
 Lloh82:
@@ -549,22 +547,22 @@ Lloh82:
 	mov	x2, x16
 	mov	x0, x21
 	bl	_MSHookMessageEx
-Ltmp38:
-; %bb.15:
-Ltmp39:
+Ltmp40:
+; %bb.16:
+Ltmp41:
 Lloh83:
 	adrp	x0, l_.str.37@PAGE
 Lloh84:
 	add	x0, x0, l_.str.37@PAGEOFF
 	bl	_rl_getClass
-Ltmp40:
-; %bb.16:
+Ltmp42:
+; %bb.17:
 	mov	x21, x0
 Lloh85:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.39@PAGE
 Lloh86:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.39@PAGEOFF]
-Ltmp41:
+Ltmp43:
 Lloh87:
 	adrp	x3, __ZL235_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$analyticsClient$applicationController$@PAGE
 Lloh88:
@@ -574,13 +572,13 @@ Lloh88:
 	paciza	x16
 	mov	x2, x16
 	bl	_MSHookMessageEx
-Ltmp42:
-; %bb.17:
+Ltmp44:
+; %bb.18:
 Lloh89:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.41@PAGE
 Lloh90:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.41@PAGEOFF]
-Ltmp43:
+Ltmp45:
 Lloh91:
 	adrp	x3, __ZL219_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$applicationController$@PAGE
 Lloh92:
@@ -591,20 +589,20 @@ Lloh92:
 	mov	x2, x16
 	mov	x0, x21
 	bl	_MSHookMessageEx
-Ltmp44:
-; %bb.18:
-Ltmp45:
+Ltmp46:
+; %bb.19:
+Ltmp47:
 Lloh93:
 	adrp	x0, l_.str.42@PAGE
 Lloh94:
 	add	x0, x0, l_.str.42@PAGEOFF
 	bl	_rl_getClass
-Ltmp46:
-; %bb.19:
+Ltmp48:
+; %bb.20:
 	mov	x21, x0
 	ldr	q0, [sp, #16]                   ; 16-byte Folded Reload
 	str	s0, [sp, #40]
-Ltmp47:
+Ltmp49:
 	adrp	x16, __ZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selector@PAGE
 	add	x16, x16, __ZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selector@PAGEOFF
 	paciza	x16
@@ -612,13 +610,13 @@ Ltmp47:
 	add	x3, sp, #40
 	mov	x1, x19
 	bl	_rl_class_addMethod
-Ltmp48:
-; %bb.20:
+Ltmp50:
+; %bb.21:
 Lloh95:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.44@PAGE
 Lloh96:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.44@PAGEOFF]
-Ltmp49:
+Ltmp51:
 Lloh97:
 	adrp	x3, __ZL60_logos_orig$_ungrouped$SBFloatingDockView$didMoveToSuperview@PAGE
 Lloh98:
@@ -629,9 +627,9 @@ Lloh98:
 	mov	x2, x16
 	mov	x0, x21
 	bl	_MSHookMessageEx
-Ltmp50:
-; %bb.21:
-Ltmp51:
+Ltmp52:
+; %bb.22:
+Ltmp53:
 Lloh99:
 	adrp	x3, __ZL67_logos_orig$_ungrouped$SBFloatingDockView$traitCollectionDidChange$@PAGE
 Lloh100:
@@ -643,21 +641,21 @@ Lloh100:
 	mov	x0, x21
 	mov	x1, x20
 	bl	_MSHookMessageEx
-Ltmp52:
-; %bb.22:
-Ltmp53:
+Ltmp54:
+; %bb.23:
+Ltmp55:
 Lloh101:
 	adrp	x0, l_.str.45@PAGE
 Lloh102:
 	add	x0, x0, l_.str.45@PAGEOFF
 	bl	_rl_getClass
-Ltmp54:
-; %bb.23:
+Ltmp56:
+; %bb.24:
 Lloh103:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.47@PAGE
 Lloh104:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.47@PAGEOFF]
-Ltmp55:
+Ltmp57:
 Lloh105:
 	adrp	x3, __ZL67_logos_orig$_ungrouped$SBFloatingDockPlatterView$setBackgroundView$@PAGE
 Lloh106:
@@ -667,21 +665,21 @@ Lloh106:
 	paciza	x16
 	mov	x2, x16
 	bl	_MSHookMessageEx
-Ltmp56:
-; %bb.24:
+Ltmp58:
+; %bb.25:
 	ldr	x0, [x23, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
 Lloh107:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.49@PAGE
 Lloh108:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.49@PAGEOFF]
-Ltmp57:
+Ltmp59:
 	adrp	x16, _ARIDockOptionalHooks@PAGE
 	add	x16, x16, _ARIDockOptionalHooks@PAGEOFF
 	paciza	x16
 	mov	x2, x16
 	bl	_objc_msgSend
-Ltmp58:
-LBB2_25:
+Ltmp60:
+LBB2_26:
 	ldur	x8, [x29, #-56]
 Lloh109:
 	adrp	x9, ___stack_chk_guard@GOTPAGE
@@ -690,31 +688,31 @@ Lloh110:
 Lloh111:
 	ldr	x9, [x9]
 	cmp	x9, x8
-	b.ne	LBB2_27
-; %bb.26:
+	b.ne	LBB2_28
+; %bb.27:
 	add	sp, sp, #1072
 	ldp	x29, x30, [sp, #48]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #32]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x24, x23, [sp], #64             ; 16-byte Folded Reload
 	retab
-LBB2_27:
-	bl	___stack_chk_fail
 LBB2_28:
-Ltmp12:
+	bl	___stack_chk_fail
+LBB2_29:
+Ltmp14:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
-	b	LBB2_30
-LBB2_29:
-Ltmp59:
-	mov	x20, x0
+	b	LBB2_31
 LBB2_30:
+Ltmp61:
+	mov	x20, x0
+LBB2_31:
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh31, Lloh32
 	.loh AdrpLdr	Lloh29, Lloh30
 	.loh AdrpLdrGotLdr	Lloh26, Lloh27, Lloh28
+	.loh AdrpLdr	Lloh31, Lloh32
 	.loh AdrpLdr	Lloh41, Lloh42
 	.loh AdrpAdrp	Lloh39, Lloh41
 	.loh AdrpLdr	Lloh39, Lloh40
@@ -767,24 +765,24 @@ Lexception2:
 	.byte	1                               ; Call site Encoding = uleb128
 	.uleb128 Lcst_end2-Lcst_begin2
 Lcst_begin2:
-	.uleb128 Lfunc_begin2-Lfunc_begin2      ; >> Call Site 1 <<
-	.uleb128 Ltmp10-Lfunc_begin2            ;   Call between Lfunc_begin2 and Ltmp10
-	.byte	0                               ;     has no landing pad
-	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp10-Lfunc_begin2            ; >> Call Site 2 <<
+	.uleb128 Ltmp10-Lfunc_begin2            ; >> Call Site 1 <<
 	.uleb128 Ltmp11-Ltmp10                  ;   Call between Ltmp10 and Ltmp11
-	.uleb128 Ltmp12-Lfunc_begin2            ;     jumps to Ltmp12
+	.uleb128 Ltmp61-Lfunc_begin2            ;     jumps to Ltmp61
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp11-Lfunc_begin2            ; >> Call Site 3 <<
-	.uleb128 Ltmp13-Ltmp11                  ;   Call between Ltmp11 and Ltmp13
+	.uleb128 Ltmp12-Lfunc_begin2            ; >> Call Site 2 <<
+	.uleb128 Ltmp13-Ltmp12                  ;   Call between Ltmp12 and Ltmp13
+	.uleb128 Ltmp14-Lfunc_begin2            ;     jumps to Ltmp14
+	.byte	0                               ;   On action: cleanup
+	.uleb128 Ltmp13-Lfunc_begin2            ; >> Call Site 3 <<
+	.uleb128 Ltmp15-Ltmp13                  ;   Call between Ltmp13 and Ltmp15
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp13-Lfunc_begin2            ; >> Call Site 4 <<
-	.uleb128 Ltmp58-Ltmp13                  ;   Call between Ltmp13 and Ltmp58
-	.uleb128 Ltmp59-Lfunc_begin2            ;     jumps to Ltmp59
+	.uleb128 Ltmp15-Lfunc_begin2            ; >> Call Site 4 <<
+	.uleb128 Ltmp60-Ltmp15                  ;   Call between Ltmp15 and Ltmp60
+	.uleb128 Ltmp61-Lfunc_begin2            ;     jumps to Ltmp61
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp58-Lfunc_begin2            ; >> Call Site 5 <<
-	.uleb128 Lfunc_end2-Ltmp58              ;   Call between Ltmp58 and Lfunc_end2
+	.uleb128 Ltmp60-Lfunc_begin2            ; >> Call Site 5 <<
+	.uleb128 Lfunc_end2-Ltmp60              ;   Call between Ltmp60 and Lfunc_end2
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end2:
@@ -824,35 +822,35 @@ Lloh116:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.57@PAGE
 Lloh117:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.57@PAGEOFF]
-Ltmp60:
+Ltmp62:
 Lloh118:
 	adrp	x2, l__unnamed_cfstring_.55@PAGE
 Lloh119:
 	add	x2, x2, l__unnamed_cfstring_.55@PAGEOFF
 	bl	_objc_msgSend
-Ltmp61:
+Ltmp63:
 ; %bb.1:
 	fcvt	d0, s0
 Lloh120:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.20@PAGE
 Lloh121:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.20@PAGEOFF]
-Ltmp62:
+Ltmp64:
 	mov	x0, x20
 	bl	_objc_msgSend
-Ltmp63:
+Ltmp65:
 ; %bb.2:
 	mov	x0, x19
 	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp142
+	tbz	x16, #62, Ltmp144
 	brk	#0xc471
-Ltmp142:
+Ltmp144:
 	b	_objc_release
 LBB3_3:
-Ltmp64:
+Ltmp66:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
@@ -876,15 +874,15 @@ Lexception3:
 	.uleb128 Lcst_end3-Lcst_begin3
 Lcst_begin3:
 	.uleb128 Lfunc_begin3-Lfunc_begin3      ; >> Call Site 1 <<
-	.uleb128 Ltmp60-Lfunc_begin3            ;   Call between Lfunc_begin3 and Ltmp60
+	.uleb128 Ltmp62-Lfunc_begin3            ;   Call between Lfunc_begin3 and Ltmp62
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp60-Lfunc_begin3            ; >> Call Site 2 <<
-	.uleb128 Ltmp63-Ltmp60                  ;   Call between Ltmp60 and Ltmp63
-	.uleb128 Ltmp64-Lfunc_begin3            ;     jumps to Ltmp64
+	.uleb128 Ltmp62-Lfunc_begin3            ; >> Call Site 2 <<
+	.uleb128 Ltmp65-Ltmp62                  ;   Call between Ltmp62 and Ltmp65
+	.uleb128 Ltmp66-Lfunc_begin3            ;     jumps to Ltmp66
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp63-Lfunc_begin3            ; >> Call Site 3 <<
-	.uleb128 Lfunc_end3-Ltmp63              ;   Call between Ltmp63 and Lfunc_end3
+	.uleb128 Ltmp65-Lfunc_begin3            ; >> Call Site 3 <<
+	.uleb128 Lfunc_end3-Ltmp65              ;   Call between Ltmp65 and Lfunc_end3
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end3:
@@ -928,13 +926,13 @@ Lloh126:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
 Lloh127:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
-Ltmp65:
+Ltmp67:
 Lloh128:
 	adrp	x2, l__unnamed_cfstring_.52@PAGE
 Lloh129:
 	add	x2, x2, l__unnamed_cfstring_.52@PAGEOFF
 	bl	_objc_msgSend
-Ltmp66:
+Ltmp68:
 ; %bb.1:
 	mov	x22, x0
 	mov	x0, x21
@@ -958,12 +956,12 @@ Lloh131:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp143
+	tbz	x16, #62, Ltmp145
 	brk	#0xc471
-Ltmp143:
+Ltmp145:
 	braaz	x2
 LBB4_4:
-Ltmp67:
+Ltmp69:
 	mov	x19, x0
 	mov	x0, x21
 	bl	_objc_release
@@ -987,15 +985,15 @@ Lexception4:
 	.uleb128 Lcst_end4-Lcst_begin4
 Lcst_begin4:
 	.uleb128 Lfunc_begin4-Lfunc_begin4      ; >> Call Site 1 <<
-	.uleb128 Ltmp65-Lfunc_begin4            ;   Call between Lfunc_begin4 and Ltmp65
+	.uleb128 Ltmp67-Lfunc_begin4            ;   Call between Lfunc_begin4 and Ltmp67
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp65-Lfunc_begin4            ; >> Call Site 2 <<
-	.uleb128 Ltmp66-Ltmp65                  ;   Call between Ltmp65 and Ltmp66
-	.uleb128 Ltmp67-Lfunc_begin4            ;     jumps to Ltmp67
+	.uleb128 Ltmp67-Lfunc_begin4            ; >> Call Site 2 <<
+	.uleb128 Ltmp68-Ltmp67                  ;   Call between Ltmp67 and Ltmp68
+	.uleb128 Ltmp69-Lfunc_begin4            ;     jumps to Ltmp69
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp66-Lfunc_begin4            ; >> Call Site 3 <<
-	.uleb128 Lfunc_end4-Ltmp66              ;   Call between Ltmp66 and Lfunc_end4
+	.uleb128 Ltmp68-Lfunc_begin4            ; >> Call Site 3 <<
+	.uleb128 Lfunc_end4-Ltmp68              ;   Call between Ltmp68 and Lfunc_end4
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end4:
@@ -1042,13 +1040,13 @@ Lloh134:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
 Lloh135:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
-Ltmp68:
+Ltmp70:
 Lloh136:
 	adrp	x2, l__unnamed_cfstring_.52@PAGE
 Lloh137:
 	add	x2, x2, l__unnamed_cfstring_.52@PAGEOFF
 	bl	_objc_msgSend
-Ltmp69:
+Ltmp71:
 ; %bb.1:
 	mov	x23, x0
 	mov	x0, x21
@@ -1069,9 +1067,9 @@ Lloh139:
 	add	sp, sp, #80
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp144
+	tbz	x16, #62, Ltmp146
 	brk	#0xc471
-Ltmp144:
+Ltmp146:
 	braaz	x2
 LBB5_3:
 	str	x2, [sp, #8]                    ; 8-byte Folded Spill
@@ -1085,21 +1083,21 @@ Lloh140:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.57@PAGE
 Lloh141:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.57@PAGEOFF]
-Ltmp71:
+Ltmp73:
 Lloh142:
 	adrp	x2, l__unnamed_cfstring_.55@PAGE
 Lloh143:
 	add	x2, x2, l__unnamed_cfstring_.55@PAGEOFF
 	bl	_objc_msgSend
-Ltmp72:
+Ltmp74:
 ; %bb.4:
 	fcvt	d0, s0
-Ltmp73:
+Ltmp75:
 	mov	x0, x20
 	mov	x1, x19
 	ldr	x2, [sp, #8]                    ; 8-byte Folded Reload
 	blraaz	x2
-Ltmp74:
+Ltmp76:
 ; %bb.5:
 	mov	x0, x21
 	ldp	x29, x30, [sp, #64]             ; 16-byte Folded Reload
@@ -1109,15 +1107,15 @@ Ltmp74:
 	add	sp, sp, #80
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp145
+	tbz	x16, #62, Ltmp147
 	brk	#0xc471
-Ltmp145:
+Ltmp147:
 	b	_objc_release
 LBB5_6:
-Ltmp75:
+Ltmp77:
 	b	LBB5_8
 LBB5_7:
-Ltmp70:
+Ltmp72:
 LBB5_8:
 	mov	x19, x0
 	mov	x0, x21
@@ -1142,23 +1140,23 @@ Lexception5:
 	.uleb128 Lcst_end5-Lcst_begin5
 Lcst_begin5:
 	.uleb128 Lfunc_begin5-Lfunc_begin5      ; >> Call Site 1 <<
-	.uleb128 Ltmp68-Lfunc_begin5            ;   Call between Lfunc_begin5 and Ltmp68
+	.uleb128 Ltmp70-Lfunc_begin5            ;   Call between Lfunc_begin5 and Ltmp70
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp68-Lfunc_begin5            ; >> Call Site 2 <<
-	.uleb128 Ltmp69-Ltmp68                  ;   Call between Ltmp68 and Ltmp69
-	.uleb128 Ltmp70-Lfunc_begin5            ;     jumps to Ltmp70
+	.uleb128 Ltmp70-Lfunc_begin5            ; >> Call Site 2 <<
+	.uleb128 Ltmp71-Ltmp70                  ;   Call between Ltmp70 and Ltmp71
+	.uleb128 Ltmp72-Lfunc_begin5            ;     jumps to Ltmp72
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp69-Lfunc_begin5            ; >> Call Site 3 <<
-	.uleb128 Ltmp71-Ltmp69                  ;   Call between Ltmp69 and Ltmp71
+	.uleb128 Ltmp71-Lfunc_begin5            ; >> Call Site 3 <<
+	.uleb128 Ltmp73-Ltmp71                  ;   Call between Ltmp71 and Ltmp73
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp71-Lfunc_begin5            ; >> Call Site 4 <<
-	.uleb128 Ltmp74-Ltmp71                  ;   Call between Ltmp71 and Ltmp74
-	.uleb128 Ltmp75-Lfunc_begin5            ;     jumps to Ltmp75
+	.uleb128 Ltmp73-Lfunc_begin5            ; >> Call Site 4 <<
+	.uleb128 Ltmp76-Ltmp73                  ;   Call between Ltmp73 and Ltmp76
+	.uleb128 Ltmp77-Lfunc_begin5            ;     jumps to Ltmp77
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp74-Lfunc_begin5            ; >> Call Site 5 <<
-	.uleb128 Lfunc_end5-Ltmp74              ;   Call between Ltmp74 and Lfunc_end5
+	.uleb128 Ltmp76-Lfunc_begin5            ; >> Call Site 5 <<
+	.uleb128 Lfunc_end5-Ltmp76              ;   Call between Ltmp76 and Lfunc_end5
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end5:
@@ -1184,21 +1182,21 @@ Lfunc_begin6:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
 	mov	x21, x1
 	mov	x20, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh144:
 	adrp	x8, __ZL59_logos_orig$_ungrouped$SBDockView$traitCollectionDidChange$@PAGE
 Lloh145:
 	ldr	x8, [x8, __ZL59_logos_orig$_ungrouped$SBDockView$traitCollectionDidChange$@PAGEOFF]
-Ltmp76:
+Ltmp78:
 	mov	x0, x20
 	mov	x1, x21
 	mov	x2, x19
 	blraaz	x8
-Ltmp77:
+Ltmp79:
 ; %bb.1:
 Lloh146:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.20@PAGE
@@ -1208,7 +1206,7 @@ Lloh148:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.59@PAGE
 Lloh149:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.59@PAGEOFF]
-Ltmp78:
+Ltmp80:
 Lloh150:
 	adrp	x3, l__unnamed_nsconstantfloatnumber_@PAGE
 Lloh151:
@@ -1216,7 +1214,7 @@ Lloh151:
 	movi.2d	v0, #0000000000000000
 	mov	x0, x20
 	bl	_objc_msgSend
-Ltmp79:
+Ltmp81:
 ; %bb.2:
 	mov	x0, x19
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
@@ -1224,12 +1222,12 @@ Ltmp79:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp146
+	tbz	x16, #62, Ltmp148
 	brk	#0xc471
-Ltmp146:
+Ltmp148:
 	b	_objc_release
 LBB6_3:
-Ltmp80:
+Ltmp82:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
@@ -1252,15 +1250,15 @@ Lexception6:
 	.uleb128 Lcst_end6-Lcst_begin6
 Lcst_begin6:
 	.uleb128 Lfunc_begin6-Lfunc_begin6      ; >> Call Site 1 <<
-	.uleb128 Ltmp76-Lfunc_begin6            ;   Call between Lfunc_begin6 and Ltmp76
+	.uleb128 Ltmp78-Lfunc_begin6            ;   Call between Lfunc_begin6 and Ltmp78
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp76-Lfunc_begin6            ; >> Call Site 2 <<
-	.uleb128 Ltmp79-Ltmp76                  ;   Call between Ltmp76 and Ltmp79
-	.uleb128 Ltmp80-Lfunc_begin6            ;     jumps to Ltmp80
+	.uleb128 Ltmp78-Lfunc_begin6            ; >> Call Site 2 <<
+	.uleb128 Ltmp81-Ltmp78                  ;   Call between Ltmp78 and Ltmp81
+	.uleb128 Ltmp82-Lfunc_begin6            ;     jumps to Ltmp82
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp79-Lfunc_begin6            ; >> Call Site 3 <<
-	.uleb128 Lfunc_end6-Ltmp79              ;   Call between Ltmp79 and Lfunc_end6
+	.uleb128 Ltmp81-Lfunc_begin6            ; >> Call Site 3 <<
+	.uleb128 Lfunc_end6-Ltmp81              ;   Call between Ltmp81 and Lfunc_end6
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end6:
@@ -1286,33 +1284,34 @@ Lfunc_begin7:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x20, x2
 	mov	x21, x1
-	mov	x19, x0
+	mov	x20, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh152:
 	adrp	x8, __ZL71_logos_orig$_ungrouped$SBFloatingDockController$initWithIconController$@PAGE
 Lloh153:
 	ldr	x22, [x8, __ZL71_logos_orig$_ungrouped$SBFloatingDockController$initWithIconController$@PAGEOFF]
-	mov	x0, x19
+	mov	x0, x20
 	bl	_objc_retain
-Ltmp81:
-	mov	x0, x19
+	mov	x20, x0
+Ltmp83:
 	mov	x1, x21
-	mov	x2, x20
+	mov	x2, x19
 	blraaz	x22
-Ltmp82:
+Ltmp84:
 ; %bb.1:
 	mov	x21, x0
-	bl	_objc_retain
-	adrp	x8, __ZL12fdController@PAGE
-	ldr	x0, [x8, __ZL12fdController@PAGEOFF]
-	str	x21, [x8, __ZL12fdController@PAGEOFF]
+Lloh154:
+	adrp	x0, __ZL12fdController@PAGE
+Lloh155:
+	add	x0, x0, __ZL12fdController@PAGEOFF
+	mov	x1, x21
+	bl	_objc_storeStrong
+	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
-	bl	_objc_release
-	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x21
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
@@ -1320,15 +1319,16 @@ Ltmp82:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	retab
 LBB7_2:
-Ltmp83:
+Ltmp85:
 	mov	x21, x0
-	mov	x0, x20
-	bl	_objc_release
 	mov	x0, x19
+	bl	_objc_release
+	mov	x0, x20
 	bl	_objc_release
 	mov	x0, x21
 	bl	__Unwind_Resume
 	.loh AdrpLdr	Lloh152, Lloh153
+	.loh AdrpAdd	Lloh154, Lloh155
 Lfunc_end7:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -1341,15 +1341,15 @@ Lexception7:
 	.uleb128 Lcst_end7-Lcst_begin7
 Lcst_begin7:
 	.uleb128 Lfunc_begin7-Lfunc_begin7      ; >> Call Site 1 <<
-	.uleb128 Ltmp81-Lfunc_begin7            ;   Call between Lfunc_begin7 and Ltmp81
+	.uleb128 Ltmp83-Lfunc_begin7            ;   Call between Lfunc_begin7 and Ltmp83
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp81-Lfunc_begin7            ; >> Call Site 2 <<
-	.uleb128 Ltmp82-Ltmp81                  ;   Call between Ltmp81 and Ltmp82
-	.uleb128 Ltmp83-Lfunc_begin7            ;     jumps to Ltmp83
+	.uleb128 Ltmp83-Lfunc_begin7            ; >> Call Site 2 <<
+	.uleb128 Ltmp84-Ltmp83                  ;   Call between Ltmp83 and Ltmp84
+	.uleb128 Ltmp85-Lfunc_begin7            ;     jumps to Ltmp85
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp82-Lfunc_begin7            ; >> Call Site 3 <<
-	.uleb128 Lfunc_end7-Ltmp82              ;   Call between Ltmp82 and Lfunc_end7
+	.uleb128 Ltmp84-Lfunc_begin7            ; >> Call Site 3 <<
+	.uleb128 Lfunc_end7-Ltmp84              ;   Call between Ltmp84 and Lfunc_end7
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end7:
@@ -1378,39 +1378,41 @@ Lfunc_begin8:
 	.cfi_offset w22, -48
 	.cfi_offset w23, -56
 	.cfi_offset w24, -64
-	mov	x21, x3
-	mov	x20, x2
+	mov	x20, x3
 	mov	x22, x1
-	mov	x19, x0
+	mov	x23, x0
 	mov	x0, x2
 	bl	_objc_retain
-	mov	x0, x21
+	mov	x19, x0
+	mov	x0, x20
 	bl	_objc_retain
-Lloh154:
+	mov	x21, x0
+Lloh156:
 	adrp	x8, __ZL83_logos_orig$_ungrouped$SBFloatingDockController$initWithWindowScene$iconController$@PAGE
-Lloh155:
-	ldr	x23, [x8, __ZL83_logos_orig$_ungrouped$SBFloatingDockController$initWithWindowScene$iconController$@PAGEOFF]
-	mov	x0, x19
+Lloh157:
+	ldr	x24, [x8, __ZL83_logos_orig$_ungrouped$SBFloatingDockController$initWithWindowScene$iconController$@PAGEOFF]
+	mov	x0, x23
 	bl	_objc_retain
-Ltmp84:
-	mov	x0, x19
+	mov	x20, x0
+Ltmp86:
 	mov	x1, x22
-	mov	x2, x20
+	mov	x2, x19
 	mov	x3, x21
-	blraaz	x23
-Ltmp85:
+	blraaz	x24
+Ltmp87:
 ; %bb.1:
 	mov	x22, x0
-	bl	_objc_retain
-	adrp	x8, __ZL12fdController@PAGE
-	ldr	x0, [x8, __ZL12fdController@PAGEOFF]
-	str	x22, [x8, __ZL12fdController@PAGEOFF]
-	bl	_objc_release
+Lloh158:
+	adrp	x0, __ZL12fdController@PAGE
+Lloh159:
+	add	x0, x0, __ZL12fdController@PAGEOFF
+	mov	x1, x22
+	bl	_objc_storeStrong
 	mov	x0, x21
 	bl	_objc_release
-	mov	x0, x20
-	bl	_objc_release
 	mov	x0, x19
+	bl	_objc_release
+	mov	x0, x20
 	bl	_objc_release
 	mov	x0, x22
 	ldp	x29, x30, [sp, #48]             ; 16-byte Folded Reload
@@ -1419,17 +1421,18 @@ Ltmp85:
 	ldp	x24, x23, [sp], #64             ; 16-byte Folded Reload
 	retab
 LBB8_2:
-Ltmp86:
+Ltmp88:
 	mov	x22, x0
 	mov	x0, x21
 	bl	_objc_release
-	mov	x0, x20
-	bl	_objc_release
 	mov	x0, x19
+	bl	_objc_release
+	mov	x0, x20
 	bl	_objc_release
 	mov	x0, x22
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh154, Lloh155
+	.loh AdrpLdr	Lloh156, Lloh157
+	.loh AdrpAdd	Lloh158, Lloh159
 Lfunc_end8:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -1442,15 +1445,15 @@ Lexception8:
 	.uleb128 Lcst_end8-Lcst_begin8
 Lcst_begin8:
 	.uleb128 Lfunc_begin8-Lfunc_begin8      ; >> Call Site 1 <<
-	.uleb128 Ltmp84-Lfunc_begin8            ;   Call between Lfunc_begin8 and Ltmp84
+	.uleb128 Ltmp86-Lfunc_begin8            ;   Call between Lfunc_begin8 and Ltmp86
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp84-Lfunc_begin8            ; >> Call Site 2 <<
-	.uleb128 Ltmp85-Ltmp84                  ;   Call between Ltmp84 and Ltmp85
-	.uleb128 Ltmp86-Lfunc_begin8            ;     jumps to Ltmp86
+	.uleb128 Ltmp86-Lfunc_begin8            ; >> Call Site 2 <<
+	.uleb128 Ltmp87-Ltmp86                  ;   Call between Ltmp86 and Ltmp87
+	.uleb128 Ltmp88-Lfunc_begin8            ;     jumps to Ltmp88
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp85-Lfunc_begin8            ; >> Call Site 3 <<
-	.uleb128 Lfunc_end8-Ltmp85              ;   Call between Ltmp85 and Lfunc_end8
+	.uleb128 Ltmp87-Lfunc_begin8            ; >> Call Site 3 <<
+	.uleb128 Lfunc_end8-Ltmp87              ;   Call between Ltmp87 and Lfunc_end8
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end8:
@@ -1478,29 +1481,29 @@ Lfunc_begin9:
 	.cfi_offset w22, -48
 	mov	x19, x1
 	mov	x20, x0
-Lloh156:
+Lloh160:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh157:
+Lloh161:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh158:
+Lloh162:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh159:
+Lloh163:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x21, x0
-Lloh160:
+Lloh164:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
-Lloh161:
+Lloh165:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
-Ltmp87:
-Lloh162:
+Ltmp89:
+Lloh166:
 	adrp	x2, l__unnamed_cfstring_.62@PAGE
-Lloh163:
+Lloh167:
 	add	x2, x2, l__unnamed_cfstring_.62@PAGEOFF
 	bl	_objc_msgSend
-Ltmp88:
+Ltmp90:
 ; %bb.1:
 	mov	x22, x0
 	mov	x0, x21
@@ -1513,9 +1516,9 @@ Ltmp88:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	retab
 LBB9_3:
-Lloh164:
+Lloh168:
 	adrp	x8, __ZL65_logos_orig$_ungrouped$SBFloatingDockController$isGesturePossible@PAGE
-Lloh165:
+Lloh169:
 	ldr	x2, [x8, __ZL65_logos_orig$_ungrouped$SBFloatingDockController$isGesturePossible@PAGEOFF]
 	mov	x0, x20
 	mov	x1, x19
@@ -1524,23 +1527,23 @@ Lloh165:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp147
+	tbz	x16, #62, Ltmp149
 	brk	#0xc471
-Ltmp147:
+Ltmp149:
 	braaz	x2
 LBB9_4:
-Ltmp89:
+Ltmp91:
 	mov	x19, x0
 	mov	x0, x21
 	bl	_objc_release
 	mov	x0, x19
 	bl	__Unwind_Resume
-	.loh AdrpAdd	Lloh162, Lloh163
-	.loh AdrpLdr	Lloh160, Lloh161
-	.loh AdrpLdr	Lloh158, Lloh159
-	.loh AdrpAdrp	Lloh156, Lloh158
-	.loh AdrpLdr	Lloh156, Lloh157
+	.loh AdrpAdd	Lloh166, Lloh167
 	.loh AdrpLdr	Lloh164, Lloh165
+	.loh AdrpLdr	Lloh162, Lloh163
+	.loh AdrpAdrp	Lloh160, Lloh162
+	.loh AdrpLdr	Lloh160, Lloh161
+	.loh AdrpLdr	Lloh168, Lloh169
 Lfunc_end9:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -1553,15 +1556,15 @@ Lexception9:
 	.uleb128 Lcst_end9-Lcst_begin9
 Lcst_begin9:
 	.uleb128 Lfunc_begin9-Lfunc_begin9      ; >> Call Site 1 <<
-	.uleb128 Ltmp87-Lfunc_begin9            ;   Call between Lfunc_begin9 and Ltmp87
+	.uleb128 Ltmp89-Lfunc_begin9            ;   Call between Lfunc_begin9 and Ltmp89
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp87-Lfunc_begin9            ; >> Call Site 2 <<
-	.uleb128 Ltmp88-Ltmp87                  ;   Call between Ltmp87 and Ltmp88
-	.uleb128 Ltmp89-Lfunc_begin9            ;     jumps to Ltmp89
+	.uleb128 Ltmp89-Lfunc_begin9            ; >> Call Site 2 <<
+	.uleb128 Ltmp90-Ltmp89                  ;   Call between Ltmp89 and Ltmp90
+	.uleb128 Ltmp91-Lfunc_begin9            ;     jumps to Ltmp91
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp88-Lfunc_begin9            ; >> Call Site 3 <<
-	.uleb128 Lfunc_end9-Ltmp88              ;   Call between Ltmp88 and Lfunc_end9
+	.uleb128 Ltmp90-Lfunc_begin9            ; >> Call Site 3 <<
+	.uleb128 Lfunc_end9-Ltmp90              ;   Call between Ltmp90 and Lfunc_end9
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end9:
@@ -1572,31 +1575,12 @@ Lcst_end9:
 __ZL75_logos_meta_method$_ungrouped$SBFloatingDockController$_atriaSharedInstanceP10objc_classP13objc_selector: ; @"_ZL75_logos_meta_method$_ungrouped$SBFloatingDockController$_atriaSharedInstanceP10objc_classP13objc_selector"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-Lloh166:
+Lloh170:
 	adrp	x8, __ZL12fdController@PAGE
-Lloh167:
-	ldr	x19, [x8, __ZL12fdController@PAGEOFF]
-	mov	x0, x19
-	bl	_objc_retain
-	mov	x0, x19
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp148
-	brk	#0xc471
-Ltmp148:
-	b	_objc_autoreleaseReturnValue
-	.loh AdrpLdr	Lloh166, Lloh167
+Lloh171:
+	ldr	x0, [x8, __ZL12fdController@PAGEOFF]
+	b	_objc_retainAutoreleaseReturnValue
+	.loh AdrpLdr	Lloh170, Lloh171
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function _ZL62_logos_method$_ungrouped$SBFloatingDockDefaults$recentsEnabledP22SBFloatingDockDefaultsP13objc_selector
@@ -1615,29 +1599,29 @@ Lfunc_begin10:
 	.cfi_offset w29, -16
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
-Lloh168:
+Lloh172:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh169:
+Lloh173:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh170:
+Lloh174:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh171:
+Lloh175:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x19, x0
-Lloh172:
+Lloh176:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
-Lloh173:
+Lloh177:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
-Ltmp90:
-Lloh174:
+Ltmp92:
+Lloh178:
 	adrp	x2, l__unnamed_cfstring_.65@PAGE
-Lloh175:
+Lloh179:
 	add	x2, x2, l__unnamed_cfstring_.65@PAGEOFF
 	bl	_objc_msgSend
-Ltmp91:
+Ltmp93:
 ; %bb.1:
 	mov	x20, x0
 	mov	x0, x19
@@ -1647,17 +1631,17 @@ Ltmp91:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	retab
 LBB11_2:
-Ltmp92:
+Ltmp94:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpAdd	Lloh174, Lloh175
+	.loh AdrpAdd	Lloh178, Lloh179
+	.loh AdrpLdr	Lloh176, Lloh177
+	.loh AdrpLdr	Lloh174, Lloh175
+	.loh AdrpAdrp	Lloh172, Lloh174
 	.loh AdrpLdr	Lloh172, Lloh173
-	.loh AdrpLdr	Lloh170, Lloh171
-	.loh AdrpAdrp	Lloh168, Lloh170
-	.loh AdrpLdr	Lloh168, Lloh169
 Lfunc_end10:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -1670,15 +1654,15 @@ Lexception10:
 	.uleb128 Lcst_end10-Lcst_begin10
 Lcst_begin10:
 	.uleb128 Lfunc_begin10-Lfunc_begin10    ; >> Call Site 1 <<
-	.uleb128 Ltmp90-Lfunc_begin10           ;   Call between Lfunc_begin10 and Ltmp90
+	.uleb128 Ltmp92-Lfunc_begin10           ;   Call between Lfunc_begin10 and Ltmp92
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp90-Lfunc_begin10           ; >> Call Site 2 <<
-	.uleb128 Ltmp91-Ltmp90                  ;   Call between Ltmp90 and Ltmp91
-	.uleb128 Ltmp92-Lfunc_begin10           ;     jumps to Ltmp92
+	.uleb128 Ltmp92-Lfunc_begin10           ; >> Call Site 2 <<
+	.uleb128 Ltmp93-Ltmp92                  ;   Call between Ltmp92 and Ltmp93
+	.uleb128 Ltmp94-Lfunc_begin10           ;     jumps to Ltmp94
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp91-Lfunc_begin10           ; >> Call Site 3 <<
-	.uleb128 Lfunc_end10-Ltmp91             ;   Call between Ltmp91 and Lfunc_end10
+	.uleb128 Ltmp93-Lfunc_begin10           ; >> Call Site 3 <<
+	.uleb128 Lfunc_end10-Ltmp93             ;   Call between Ltmp93 and Lfunc_end10
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end10:
@@ -1701,29 +1685,29 @@ Lfunc_begin11:
 	.cfi_offset w29, -16
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
-Lloh176:
+Lloh180:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh177:
+Lloh181:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh178:
+Lloh182:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh179:
+Lloh183:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x19, x0
-Lloh180:
+Lloh184:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
-Lloh181:
+Lloh185:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
-Ltmp93:
-Lloh182:
+Ltmp95:
+Lloh186:
 	adrp	x2, l__unnamed_cfstring_.68@PAGE
-Lloh183:
+Lloh187:
 	add	x2, x2, l__unnamed_cfstring_.68@PAGEOFF
 	bl	_objc_msgSend
-Ltmp94:
+Ltmp96:
 ; %bb.1:
 	mov	x20, x0
 	mov	x0, x19
@@ -1733,17 +1717,17 @@ Ltmp94:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	retab
 LBB12_2:
-Ltmp95:
+Ltmp97:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpAdd	Lloh182, Lloh183
+	.loh AdrpAdd	Lloh186, Lloh187
+	.loh AdrpLdr	Lloh184, Lloh185
+	.loh AdrpLdr	Lloh182, Lloh183
+	.loh AdrpAdrp	Lloh180, Lloh182
 	.loh AdrpLdr	Lloh180, Lloh181
-	.loh AdrpLdr	Lloh178, Lloh179
-	.loh AdrpAdrp	Lloh176, Lloh178
-	.loh AdrpLdr	Lloh176, Lloh177
 Lfunc_end11:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -1756,15 +1740,15 @@ Lexception11:
 	.uleb128 Lcst_end11-Lcst_begin11
 Lcst_begin11:
 	.uleb128 Lfunc_begin11-Lfunc_begin11    ; >> Call Site 1 <<
-	.uleb128 Ltmp93-Lfunc_begin11           ;   Call between Lfunc_begin11 and Ltmp93
+	.uleb128 Ltmp95-Lfunc_begin11           ;   Call between Lfunc_begin11 and Ltmp95
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp93-Lfunc_begin11           ; >> Call Site 2 <<
-	.uleb128 Ltmp94-Ltmp93                  ;   Call between Ltmp93 and Ltmp94
-	.uleb128 Ltmp95-Lfunc_begin11           ;     jumps to Ltmp95
+	.uleb128 Ltmp95-Lfunc_begin11           ; >> Call Site 2 <<
+	.uleb128 Ltmp96-Ltmp95                  ;   Call between Ltmp95 and Ltmp96
+	.uleb128 Ltmp97-Lfunc_begin11           ;     jumps to Ltmp97
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp94-Lfunc_begin11           ; >> Call Site 3 <<
-	.uleb128 Lfunc_end11-Ltmp94             ;   Call between Ltmp94 and Lfunc_end11
+	.uleb128 Ltmp96-Lfunc_begin11           ; >> Call Site 3 <<
+	.uleb128 Lfunc_end11-Ltmp96             ;   Call between Ltmp96 and Lfunc_end11
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end11:
@@ -1800,105 +1784,110 @@ Lfunc_begin12:
 	.cfi_offset w26, -80
 	.cfi_offset w27, -88
 	.cfi_offset w28, -96
-	mov	x24, x7
+	mov	x21, x7
 	mov	x23, x6
 	mov	x22, x5
-	mov	x21, x4
-	mov	x20, x3
-	str	x1, [sp, #32]                   ; 8-byte Folded Spill
-	mov	x19, x0
-	ldp	x26, x27, [x29, #24]
+	mov	x20, x4
+	str	x1, [sp, #24]                   ; 8-byte Folded Spill
+	str	x0, [sp, #40]                   ; 8-byte Folded Spill
+	ldp	x27, x28, [x29, #24]
 	ldr	x25, [x29, #16]
 	mov	x0, x3
 	bl	_objc_retain
-	mov	x0, x21
+	mov	x19, x0
+	mov	x0, x20
 	bl	_objc_retain
+	mov	x24, x0
 	mov	x0, x22
 	bl	_objc_retain
+	mov	x22, x0
 	mov	x0, x23
 	bl	_objc_retain
-	mov	x0, x24
+	mov	x26, x0
+	mov	x0, x21
 	bl	_objc_retain
+	mov	x23, x0
 	mov	x0, x25
 	bl	_objc_retain
-	mov	x0, x26
-	bl	_objc_retain
+	mov	x25, x0
 	mov	x0, x27
 	bl	_objc_retain
-Lloh184:
+	mov	x27, x0
+	mov	x0, x28
+	bl	_objc_retain
+	mov	x28, x0
+Lloh188:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh185:
+Lloh189:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh186:
+Lloh190:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh187:
+Lloh191:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
-Ltmp96:
-	str	x20, [sp, #40]                  ; 8-byte Folded Spill
+Ltmp98:
+	str	x19, [sp, #32]                  ; 8-byte Folded Spill
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-Ltmp97:
+Ltmp99:
 ; %bb.1:
-	mov	x28, x0
-	mov	x20, x19
-Lloh188:
+	mov	x21, x0
+Lloh192:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.73@PAGE
-Lloh189:
+Lloh193:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.73@PAGEOFF]
-Ltmp98:
-Lloh190:
+Ltmp100:
+Lloh194:
 	adrp	x2, l__unnamed_cfstring_.71@PAGE
-Lloh191:
+Lloh195:
 	add	x2, x2, l__unnamed_cfstring_.71@PAGEOFF
 	bl	_objc_msgSend
                                         ; kill: def $w0 killed $w0 def $x0
-Ltmp99:
+Ltmp101:
 ; %bb.2:
 	sxtw	x19, w0
+	mov	x0, x21
+	bl	_objc_release
+Lloh196:
+	adrp	x8, __ZL235_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$analyticsClient$applicationController$@PAGE
+Lloh197:
+	ldr	x20, [x8, __ZL235_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$analyticsClient$applicationController$@PAGEOFF]
+	ldr	x0, [sp, #40]                   ; 8-byte Folded Reload
+	bl	_objc_retain
+	mov	x21, x0
+Ltmp103:
+	stp	x27, x28, [sp, #8]
+	str	x25, [sp]
+	mov	x2, x19
+	ldp	x1, x19, [sp, #24]              ; 16-byte Folded Reload
+	mov	x3, x19
+	mov	x4, x24
+	mov	x5, x22
+	mov	x6, x26
+	mov	x7, x23
+	blraaz	x20
+Ltmp104:
+; %bb.3:
+	mov	x20, x0
 	mov	x0, x28
 	bl	_objc_release
-Lloh192:
-	adrp	x8, __ZL235_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$analyticsClient$applicationController$@PAGE
-Lloh193:
-	ldr	x28, [x8, __ZL235_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$analyticsClient$applicationController$@PAGEOFF]
-	mov	x0, x20
-	bl	_objc_retain
-Ltmp101:
-	stp	x26, x27, [sp, #8]
-	str	x25, [sp]
-	mov	x0, x20
-	mov	x2, x19
-	mov	x19, x20
-	ldp	x1, x20, [sp, #32]              ; 16-byte Folded Reload
-	mov	x3, x20
-	mov	x4, x21
-	mov	x5, x22
-	mov	x6, x23
-	mov	x7, x24
-	blraaz	x28
-Ltmp102:
-; %bb.3:
-	mov	x28, x0
 	mov	x0, x27
-	bl	_objc_release
-	mov	x0, x26
 	bl	_objc_release
 	mov	x0, x25
 	bl	_objc_release
-	mov	x0, x24
-	bl	_objc_release
 	mov	x0, x23
 	bl	_objc_release
+	mov	x0, x26
+	bl	_objc_release
 	mov	x0, x22
+	bl	_objc_release
+	mov	x0, x24
+	bl	_objc_release
+	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x21
 	bl	_objc_release
 	mov	x0, x20
-	bl	_objc_release
-	mov	x0, x19
-	bl	_objc_release
-	mov	x0, x28
 	ldp	x29, x30, [sp, #128]            ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #112]            ; 16-byte Folded Reload
 	ldp	x22, x21, [sp, #96]             ; 16-byte Folded Reload
@@ -1908,42 +1897,41 @@ Ltmp102:
 	add	sp, sp, #144
 	retab
 LBB13_4:
-Ltmp100:
+Ltmp102:
 	mov	x19, x0
-	mov	x0, x28
+	mov	x0, x21
 	bl	_objc_release
 	b	LBB13_6
 LBB13_5:
-Ltmp103:
-	mov	x20, x19
+Ltmp105:
 	mov	x19, x0
 LBB13_6:
-	mov	x0, x27
+	mov	x0, x28
 	bl	_objc_release
-	mov	x0, x26
+	mov	x0, x27
 	bl	_objc_release
 	mov	x0, x25
 	bl	_objc_release
-	mov	x0, x24
-	bl	_objc_release
 	mov	x0, x23
+	bl	_objc_release
+	mov	x0, x26
 	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
-	mov	x0, x21
+	mov	x0, x24
+	bl	_objc_release
+	ldr	x0, [sp, #32]                   ; 8-byte Folded Reload
 	bl	_objc_release
 	ldr	x0, [sp, #40]                   ; 8-byte Folded Reload
 	bl	_objc_release
-	mov	x0, x20
-	bl	_objc_release
 	mov	x0, x19
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh186, Lloh187
-	.loh AdrpAdrp	Lloh184, Lloh186
-	.loh AdrpLdr	Lloh184, Lloh185
-	.loh AdrpAdd	Lloh190, Lloh191
+	.loh AdrpLdr	Lloh190, Lloh191
+	.loh AdrpAdrp	Lloh188, Lloh190
 	.loh AdrpLdr	Lloh188, Lloh189
+	.loh AdrpAdd	Lloh194, Lloh195
 	.loh AdrpLdr	Lloh192, Lloh193
+	.loh AdrpLdr	Lloh196, Lloh197
 Lfunc_end12:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -1956,27 +1944,27 @@ Lexception12:
 	.uleb128 Lcst_end12-Lcst_begin12
 Lcst_begin12:
 	.uleb128 Lfunc_begin12-Lfunc_begin12    ; >> Call Site 1 <<
-	.uleb128 Ltmp96-Lfunc_begin12           ;   Call between Lfunc_begin12 and Ltmp96
+	.uleb128 Ltmp98-Lfunc_begin12           ;   Call between Lfunc_begin12 and Ltmp98
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp96-Lfunc_begin12           ; >> Call Site 2 <<
-	.uleb128 Ltmp97-Ltmp96                  ;   Call between Ltmp96 and Ltmp97
-	.uleb128 Ltmp103-Lfunc_begin12          ;     jumps to Ltmp103
-	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp98-Lfunc_begin12           ; >> Call Site 3 <<
+	.uleb128 Ltmp98-Lfunc_begin12           ; >> Call Site 2 <<
 	.uleb128 Ltmp99-Ltmp98                  ;   Call between Ltmp98 and Ltmp99
-	.uleb128 Ltmp100-Lfunc_begin12          ;     jumps to Ltmp100
+	.uleb128 Ltmp105-Lfunc_begin12          ;     jumps to Ltmp105
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp99-Lfunc_begin12           ; >> Call Site 4 <<
-	.uleb128 Ltmp101-Ltmp99                 ;   Call between Ltmp99 and Ltmp101
+	.uleb128 Ltmp100-Lfunc_begin12          ; >> Call Site 3 <<
+	.uleb128 Ltmp101-Ltmp100                ;   Call between Ltmp100 and Ltmp101
+	.uleb128 Ltmp102-Lfunc_begin12          ;     jumps to Ltmp102
+	.byte	0                               ;   On action: cleanup
+	.uleb128 Ltmp101-Lfunc_begin12          ; >> Call Site 4 <<
+	.uleb128 Ltmp103-Ltmp101                ;   Call between Ltmp101 and Ltmp103
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp101-Lfunc_begin12          ; >> Call Site 5 <<
-	.uleb128 Ltmp102-Ltmp101                ;   Call between Ltmp101 and Ltmp102
-	.uleb128 Ltmp103-Lfunc_begin12          ;     jumps to Ltmp103
+	.uleb128 Ltmp103-Lfunc_begin12          ; >> Call Site 5 <<
+	.uleb128 Ltmp104-Ltmp103                ;   Call between Ltmp103 and Ltmp104
+	.uleb128 Ltmp105-Lfunc_begin12          ;     jumps to Ltmp105
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp102-Lfunc_begin12          ; >> Call Site 6 <<
-	.uleb128 Lfunc_end12-Ltmp102            ;   Call between Ltmp102 and Lfunc_end12
+	.uleb128 Ltmp104-Lfunc_begin12          ; >> Call Site 6 <<
+	.uleb128 Lfunc_end12-Ltmp104            ;   Call between Ltmp104 and Lfunc_end12
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end12:
@@ -2015,80 +2003,88 @@ Lfunc_begin13:
 	mov	x24, x7
 	mov	x23, x6
 	mov	x22, x5
-	mov	x21, x4
-	mov	x19, x3
-	mov	x27, x1
-	mov	x20, x0
-	ldp	x25, x26, [x29, #16]
+	mov	x20, x4
+	mov	x19, x1
+	str	x0, [sp, #24]                   ; 8-byte Folded Spill
+	ldp	x25, x27, [x29, #16]
 	mov	x0, x3
 	bl	_objc_retain
-	mov	x0, x21
+	mov	x21, x0
+	mov	x0, x20
 	bl	_objc_retain
+	mov	x20, x0
 	mov	x0, x22
 	bl	_objc_retain
+	mov	x22, x0
 	mov	x0, x23
 	bl	_objc_retain
+	mov	x23, x0
 	mov	x0, x24
 	bl	_objc_retain
+	mov	x24, x0
 	mov	x0, x25
 	bl	_objc_retain
-	mov	x0, x26
+	mov	x25, x0
+	mov	x0, x27
 	bl	_objc_retain
-Lloh194:
+	mov	x27, x0
+Lloh198:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh195:
+Lloh199:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh196:
+Lloh200:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh197:
+Lloh201:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
-Ltmp104:
-	str	x19, [sp, #24]                  ; 8-byte Folded Spill
+Ltmp106:
+	str	x21, [sp, #16]                  ; 8-byte Folded Spill
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-Ltmp105:
+Ltmp107:
 ; %bb.1:
 	mov	x28, x0
-	mov	x19, x27
-Lloh198:
+	mov	x26, x22
+	mov	x22, x19
+Lloh202:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.73@PAGE
-Lloh199:
+Lloh203:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.73@PAGEOFF]
-Ltmp106:
-Lloh200:
+Ltmp108:
+Lloh204:
 	adrp	x2, l__unnamed_cfstring_.71@PAGE
-Lloh201:
+Lloh205:
 	add	x2, x2, l__unnamed_cfstring_.71@PAGEOFF
 	bl	_objc_msgSend
                                         ; kill: def $w0 killed $w0 def $x0
-Ltmp107:
+Ltmp109:
 ; %bb.2:
-	sxtw	x27, w0
+	sxtw	x21, w0
 	mov	x0, x28
 	bl	_objc_release
-Lloh202:
+Lloh206:
 	adrp	x8, __ZL219_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$applicationController$@PAGE
-Lloh203:
-	ldr	x28, [x8, __ZL219_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$applicationController$@PAGEOFF]
-	mov	x0, x20
+Lloh207:
+	ldr	x19, [x8, __ZL219_logos_orig$_ungrouped$SBFloatingDockSuggestionsModel$initWithMaximumNumberOfSuggestions$iconController$recentsController$recentsDataStore$recentsDefaults$floatingDockDefaults$appSuggestionManager$applicationController$@PAGEOFF]
+	ldr	x0, [sp, #24]                   ; 8-byte Folded Reload
 	bl	_objc_retain
-Ltmp109:
-	stp	x25, x26, [sp]
-	mov	x0, x20
-	mov	x1, x19
-	mov	x2, x27
-	ldr	x19, [sp, #24]                  ; 8-byte Folded Reload
-	mov	x3, x19
-	mov	x4, x21
-	mov	x5, x22
+	mov	x28, x0
+Ltmp111:
+	stp	x25, x27, [sp]
+	mov	x1, x22
+	mov	x2, x21
+	ldr	x21, [sp, #16]                  ; 8-byte Folded Reload
+	mov	x3, x21
+	mov	x4, x20
+	mov	x22, x26
+	mov	x5, x26
 	mov	x6, x23
 	mov	x7, x24
-	blraaz	x28
-Ltmp110:
+	blraaz	x19
+Ltmp112:
 ; %bb.3:
-	mov	x27, x0
-	mov	x0, x26
+	mov	x26, x0
+	mov	x0, x27
 	bl	_objc_release
 	mov	x0, x25
 	bl	_objc_release
@@ -2098,13 +2094,13 @@ Ltmp110:
 	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
-	mov	x0, x21
-	bl	_objc_release
-	mov	x0, x19
-	bl	_objc_release
 	mov	x0, x20
 	bl	_objc_release
-	mov	x0, x27
+	mov	x0, x21
+	bl	_objc_release
+	mov	x0, x28
+	bl	_objc_release
+	mov	x0, x26
 	ldp	x29, x30, [sp, #112]            ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #96]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp, #80]             ; 16-byte Folded Reload
@@ -2114,16 +2110,17 @@ Ltmp110:
 	add	sp, sp, #128
 	retab
 LBB14_4:
-Ltmp108:
-	mov	x27, x0
+Ltmp110:
+	mov	x19, x0
 	mov	x0, x28
 	bl	_objc_release
 	b	LBB14_6
 LBB14_5:
-Ltmp111:
-	mov	x27, x0
+Ltmp113:
+	mov	x26, x22
+	mov	x19, x0
 LBB14_6:
-	mov	x0, x26
+	mov	x0, x27
 	bl	_objc_release
 	mov	x0, x25
 	bl	_objc_release
@@ -2131,22 +2128,22 @@ LBB14_6:
 	bl	_objc_release
 	mov	x0, x23
 	bl	_objc_release
-	mov	x0, x22
-	bl	_objc_release
-	mov	x0, x21
-	bl	_objc_release
-	ldr	x0, [sp, #24]                   ; 8-byte Folded Reload
+	mov	x0, x26
 	bl	_objc_release
 	mov	x0, x20
 	bl	_objc_release
-	mov	x0, x27
+	ldr	x0, [sp, #16]                   ; 8-byte Folded Reload
+	bl	_objc_release
+	ldr	x0, [sp, #24]                   ; 8-byte Folded Reload
+	bl	_objc_release
+	mov	x0, x19
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh196, Lloh197
-	.loh AdrpAdrp	Lloh194, Lloh196
-	.loh AdrpLdr	Lloh194, Lloh195
-	.loh AdrpAdd	Lloh200, Lloh201
+	.loh AdrpLdr	Lloh200, Lloh201
+	.loh AdrpAdrp	Lloh198, Lloh200
 	.loh AdrpLdr	Lloh198, Lloh199
+	.loh AdrpAdd	Lloh204, Lloh205
 	.loh AdrpLdr	Lloh202, Lloh203
+	.loh AdrpLdr	Lloh206, Lloh207
 Lfunc_end13:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -2159,27 +2156,27 @@ Lexception13:
 	.uleb128 Lcst_end13-Lcst_begin13
 Lcst_begin13:
 	.uleb128 Lfunc_begin13-Lfunc_begin13    ; >> Call Site 1 <<
-	.uleb128 Ltmp104-Lfunc_begin13          ;   Call between Lfunc_begin13 and Ltmp104
+	.uleb128 Ltmp106-Lfunc_begin13          ;   Call between Lfunc_begin13 and Ltmp106
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp104-Lfunc_begin13          ; >> Call Site 2 <<
-	.uleb128 Ltmp105-Ltmp104                ;   Call between Ltmp104 and Ltmp105
-	.uleb128 Ltmp111-Lfunc_begin13          ;     jumps to Ltmp111
-	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp106-Lfunc_begin13          ; >> Call Site 3 <<
+	.uleb128 Ltmp106-Lfunc_begin13          ; >> Call Site 2 <<
 	.uleb128 Ltmp107-Ltmp106                ;   Call between Ltmp106 and Ltmp107
-	.uleb128 Ltmp108-Lfunc_begin13          ;     jumps to Ltmp108
+	.uleb128 Ltmp113-Lfunc_begin13          ;     jumps to Ltmp113
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp107-Lfunc_begin13          ; >> Call Site 4 <<
-	.uleb128 Ltmp109-Ltmp107                ;   Call between Ltmp107 and Ltmp109
+	.uleb128 Ltmp108-Lfunc_begin13          ; >> Call Site 3 <<
+	.uleb128 Ltmp109-Ltmp108                ;   Call between Ltmp108 and Ltmp109
+	.uleb128 Ltmp110-Lfunc_begin13          ;     jumps to Ltmp110
+	.byte	0                               ;   On action: cleanup
+	.uleb128 Ltmp109-Lfunc_begin13          ; >> Call Site 4 <<
+	.uleb128 Ltmp111-Ltmp109                ;   Call between Ltmp109 and Ltmp111
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp109-Lfunc_begin13          ; >> Call Site 5 <<
-	.uleb128 Ltmp110-Ltmp109                ;   Call between Ltmp109 and Ltmp110
-	.uleb128 Ltmp111-Lfunc_begin13          ;     jumps to Ltmp111
+	.uleb128 Ltmp111-Lfunc_begin13          ; >> Call Site 5 <<
+	.uleb128 Ltmp112-Ltmp111                ;   Call between Ltmp111 and Ltmp112
+	.uleb128 Ltmp113-Lfunc_begin13          ;     jumps to Ltmp113
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp110-Lfunc_begin13          ; >> Call Site 6 <<
-	.uleb128 Lfunc_end13-Ltmp110            ;   Call between Ltmp110 and Lfunc_end13
+	.uleb128 Ltmp112-Lfunc_begin13          ; >> Call Site 6 <<
+	.uleb128 Lfunc_end13-Ltmp112            ;   Call between Ltmp112 and Lfunc_end13
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end13:
@@ -2209,62 +2206,62 @@ Lfunc_begin14:
 	.cfi_offset b8, -56
 	.cfi_offset b9, -64
 	mov	x20, x0
-Lloh204:
+Lloh208:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh205:
+Lloh209:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh206:
+Lloh210:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh207:
+Lloh211:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x19, x0
-Lloh208:
+Lloh212:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.57@PAGE
-Lloh209:
+Lloh213:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.57@PAGEOFF]
-Ltmp112:
-Lloh210:
+Ltmp114:
+Lloh214:
 	adrp	x2, l__unnamed_cfstring_.55@PAGE
-Lloh211:
+Lloh215:
 	add	x2, x2, l__unnamed_cfstring_.55@PAGEOFF
 	bl	_objc_msgSend
-Ltmp113:
+Ltmp115:
 ; %bb.1:
 	mov.16b	v8, v0
-Lloh212:
+Lloh216:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.75@PAGE
-Lloh213:
+Lloh217:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.75@PAGEOFF]
-Ltmp114:
+Ltmp116:
 	mov	x0, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-Ltmp115:
+Ltmp117:
 ; %bb.2:
 	mov	x20, x0
-Lloh214:
+Lloh218:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.77@PAGE
-Lloh215:
+Lloh219:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.77@PAGEOFF]
-Ltmp117:
+Ltmp119:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-Ltmp118:
+Ltmp120:
 ; %bb.3:
 	mov	x21, x0
-Lloh216:
+Lloh220:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.79@PAGE
-Lloh217:
+Lloh221:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.79@PAGEOFF]
-Ltmp120:
+Ltmp122:
 	mov.16b	v0, v8
 	bl	_objc_msgSend
-Ltmp121:
+Ltmp123:
 ; %bb.4:
 	mov	x0, x21
 	bl	_objc_release
@@ -2277,40 +2274,40 @@ Ltmp121:
 	ldp	d9, d8, [sp], #64               ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp149
+	tbz	x16, #62, Ltmp150
 	brk	#0xc471
-Ltmp149:
+Ltmp150:
 	b	_objc_release
 LBB15_5:
-Ltmp122:
+Ltmp124:
 	mov	x1, x21
 	mov	x21, x0
 	mov	x0, x1
 	bl	_objc_release
 	b	LBB15_7
 LBB15_6:
-Ltmp119:
+Ltmp121:
 	mov	x21, x0
 LBB15_7:
 	mov	x0, x20
 	bl	_objc_release
 	b	LBB15_9
 LBB15_8:
-Ltmp116:
+Ltmp118:
 	mov	x21, x0
 LBB15_9:
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x21
 	bl	__Unwind_Resume
-	.loh AdrpAdd	Lloh210, Lloh211
-	.loh AdrpLdr	Lloh208, Lloh209
-	.loh AdrpLdr	Lloh206, Lloh207
-	.loh AdrpAdrp	Lloh204, Lloh206
-	.loh AdrpLdr	Lloh204, Lloh205
+	.loh AdrpAdd	Lloh214, Lloh215
 	.loh AdrpLdr	Lloh212, Lloh213
-	.loh AdrpLdr	Lloh214, Lloh215
+	.loh AdrpLdr	Lloh210, Lloh211
+	.loh AdrpAdrp	Lloh208, Lloh210
+	.loh AdrpLdr	Lloh208, Lloh209
 	.loh AdrpLdr	Lloh216, Lloh217
+	.loh AdrpLdr	Lloh218, Lloh219
+	.loh AdrpLdr	Lloh220, Lloh221
 Lfunc_end14:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -2323,23 +2320,23 @@ Lexception14:
 	.uleb128 Lcst_end14-Lcst_begin14
 Lcst_begin14:
 	.uleb128 Lfunc_begin14-Lfunc_begin14    ; >> Call Site 1 <<
-	.uleb128 Ltmp112-Lfunc_begin14          ;   Call between Lfunc_begin14 and Ltmp112
+	.uleb128 Ltmp114-Lfunc_begin14          ;   Call between Lfunc_begin14 and Ltmp114
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp112-Lfunc_begin14          ; >> Call Site 2 <<
-	.uleb128 Ltmp115-Ltmp112                ;   Call between Ltmp112 and Ltmp115
-	.uleb128 Ltmp116-Lfunc_begin14          ;     jumps to Ltmp116
+	.uleb128 Ltmp114-Lfunc_begin14          ; >> Call Site 2 <<
+	.uleb128 Ltmp117-Ltmp114                ;   Call between Ltmp114 and Ltmp117
+	.uleb128 Ltmp118-Lfunc_begin14          ;     jumps to Ltmp118
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp117-Lfunc_begin14          ; >> Call Site 3 <<
-	.uleb128 Ltmp118-Ltmp117                ;   Call between Ltmp117 and Ltmp118
-	.uleb128 Ltmp119-Lfunc_begin14          ;     jumps to Ltmp119
+	.uleb128 Ltmp119-Lfunc_begin14          ; >> Call Site 3 <<
+	.uleb128 Ltmp120-Ltmp119                ;   Call between Ltmp119 and Ltmp120
+	.uleb128 Ltmp121-Lfunc_begin14          ;     jumps to Ltmp121
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp120-Lfunc_begin14          ; >> Call Site 4 <<
-	.uleb128 Ltmp121-Ltmp120                ;   Call between Ltmp120 and Ltmp121
-	.uleb128 Ltmp122-Lfunc_begin14          ;     jumps to Ltmp122
+	.uleb128 Ltmp122-Lfunc_begin14          ; >> Call Site 4 <<
+	.uleb128 Ltmp123-Ltmp122                ;   Call between Ltmp122 and Ltmp123
+	.uleb128 Ltmp124-Lfunc_begin14          ;     jumps to Ltmp124
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp121-Lfunc_begin14          ; >> Call Site 5 <<
-	.uleb128 Lfunc_end14-Ltmp121            ;   Call between Ltmp121 and Lfunc_end14
+	.uleb128 Ltmp123-Lfunc_begin14          ; >> Call Site 5 <<
+	.uleb128 Lfunc_end14-Ltmp123            ;   Call between Ltmp123 and Lfunc_end14
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end14:
@@ -2360,26 +2357,26 @@ __ZL62_logos_method$_ungrouped$SBFloatingDockView$didMoveToSuperviewP18SBFloatin
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
 	mov	x19, x0
-Lloh218:
+Lloh222:
 	adrp	x8, __ZL60_logos_orig$_ungrouped$SBFloatingDockView$didMoveToSuperview@PAGE
-Lloh219:
+Lloh223:
 	ldr	x8, [x8, __ZL60_logos_orig$_ungrouped$SBFloatingDockView$didMoveToSuperview@PAGEOFF]
 	blraaz	x8
-Lloh220:
+Lloh224:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
-Lloh221:
+Lloh225:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.16@PAGEOFF]
 	mov	x0, x19
 	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp150
+	tbz	x16, #62, Ltmp151
 	brk	#0xc471
-Ltmp150:
+Ltmp151:
 	b	_objc_msgSend
-	.loh AdrpLdr	Lloh220, Lloh221
-	.loh AdrpLdr	Lloh218, Lloh219
+	.loh AdrpLdr	Lloh224, Lloh225
+	.loh AdrpLdr	Lloh222, Lloh223
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function _ZL69_logos_method$_ungrouped$SBFloatingDockView$traitCollectionDidChange$P18SBFloatingDockViewP13objc_selectorP17UITraitCollection
@@ -2401,36 +2398,36 @@ Lfunc_begin15:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
 	mov	x21, x1
 	mov	x20, x0
 	mov	x0, x2
 	bl	_objc_retain
-Lloh222:
+	mov	x19, x0
+Lloh226:
 	adrp	x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockView$traitCollectionDidChange$@PAGE
-Lloh223:
+Lloh227:
 	ldr	x8, [x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockView$traitCollectionDidChange$@PAGEOFF]
-Ltmp123:
+Ltmp125:
 	mov	x0, x20
 	mov	x1, x21
 	mov	x2, x19
 	blraaz	x8
-Ltmp124:
+Ltmp126:
 ; %bb.1:
-Lloh224:
+Lloh228:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
-Lloh225:
+Lloh229:
 	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.16@PAGEOFF]
-Lloh226:
+Lloh230:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.59@PAGE
-Lloh227:
+Lloh231:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.59@PAGEOFF]
-Ltmp125:
+Ltmp127:
 	movi.2d	v0, #0000000000000000
 	mov	x0, x20
 	mov	x3, #0                          ; =0x0
 	bl	_objc_msgSend
-Ltmp126:
+Ltmp128:
 ; %bb.2:
 	mov	x0, x19
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
@@ -2438,21 +2435,21 @@ Ltmp126:
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp151
+	tbz	x16, #62, Ltmp152
 	brk	#0xc471
-Ltmp151:
+Ltmp152:
 	b	_objc_release
 LBB17_3:
-Ltmp127:
+Ltmp129:
 	mov	x20, x0
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh222, Lloh223
 	.loh AdrpLdr	Lloh226, Lloh227
-	.loh AdrpAdrp	Lloh224, Lloh226
-	.loh AdrpLdr	Lloh224, Lloh225
+	.loh AdrpLdr	Lloh230, Lloh231
+	.loh AdrpAdrp	Lloh228, Lloh230
+	.loh AdrpLdr	Lloh228, Lloh229
 Lfunc_end15:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -2465,15 +2462,15 @@ Lexception15:
 	.uleb128 Lcst_end15-Lcst_begin15
 Lcst_begin15:
 	.uleb128 Lfunc_begin15-Lfunc_begin15    ; >> Call Site 1 <<
-	.uleb128 Ltmp123-Lfunc_begin15          ;   Call between Lfunc_begin15 and Ltmp123
+	.uleb128 Ltmp125-Lfunc_begin15          ;   Call between Lfunc_begin15 and Ltmp125
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp123-Lfunc_begin15          ; >> Call Site 2 <<
-	.uleb128 Ltmp126-Ltmp123                ;   Call between Ltmp123 and Ltmp126
-	.uleb128 Ltmp127-Lfunc_begin15          ;     jumps to Ltmp127
+	.uleb128 Ltmp125-Lfunc_begin15          ; >> Call Site 2 <<
+	.uleb128 Ltmp128-Ltmp125                ;   Call between Ltmp125 and Ltmp128
+	.uleb128 Ltmp129-Lfunc_begin15          ;     jumps to Ltmp129
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp126-Lfunc_begin15          ; >> Call Site 3 <<
-	.uleb128 Lfunc_end15-Ltmp126            ;   Call between Ltmp126 and Lfunc_end15
+	.uleb128 Ltmp128-Lfunc_begin15          ; >> Call Site 3 <<
+	.uleb128 Lfunc_end15-Ltmp128            ;   Call between Ltmp128 and Lfunc_end15
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end15:
@@ -2505,74 +2502,74 @@ Lfunc_begin16:
 	.cfi_offset w24, -64
 	.cfi_offset b8, -72
 	.cfi_offset b9, -80
-	mov	x19, x2
 	mov	x20, x1
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
-Lloh228:
+	mov	x19, x0
+Lloh232:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh229:
+Lloh233:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh230:
+Lloh234:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
-Lloh231:
+Lloh235:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
-Ltmp128:
+Ltmp130:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-Ltmp129:
+Ltmp131:
 ; %bb.1:
 	mov	x22, x0
-Lloh232:
+Lloh236:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.57@PAGE
-Lloh233:
+Lloh237:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.57@PAGEOFF]
-Ltmp130:
-Lloh234:
+Ltmp132:
+Lloh238:
 	adrp	x2, l__unnamed_cfstring_.55@PAGE
-Lloh235:
+Lloh239:
 	add	x2, x2, l__unnamed_cfstring_.55@PAGEOFF
 	bl	_objc_msgSend
-Ltmp131:
+Ltmp133:
 ; %bb.2:
 	mov.16b	v8, v0
-Lloh236:
+Lloh240:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.77@PAGE
-Lloh237:
+Lloh241:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.77@PAGEOFF]
-Ltmp132:
+Ltmp134:
 	mov	x0, x19
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-Ltmp133:
+Ltmp135:
 ; %bb.3:
 	mov	x23, x0
-Lloh238:
+Lloh242:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.79@PAGE
-Lloh239:
+Lloh243:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.79@PAGEOFF]
-Ltmp135:
+Ltmp137:
 	mov.16b	v0, v8
 	bl	_objc_msgSend
-Ltmp136:
+Ltmp138:
 ; %bb.4:
 	mov	x0, x23
 	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
-Lloh240:
+Lloh244:
 	adrp	x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockPlatterView$setBackgroundView$@PAGE
-Lloh241:
+Lloh245:
 	ldr	x8, [x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockPlatterView$setBackgroundView$@PAGEOFF]
-Ltmp138:
+Ltmp140:
 	mov	x0, x21
 	mov	x1, x20
 	mov	x2, x19
 	blraaz	x8
-Ltmp139:
+Ltmp141:
 ; %bb.5:
 	mov	x0, x19
 	ldp	x29, x30, [sp, #64]             ; 16-byte Folded Reload
@@ -2582,22 +2579,22 @@ Ltmp139:
 	ldp	d9, d8, [sp], #80               ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp152
+	tbz	x16, #62, Ltmp153
 	brk	#0xc471
-Ltmp152:
+Ltmp153:
 	b	_objc_release
 LBB18_6:
-Ltmp137:
+Ltmp139:
 	mov	x20, x0
 	mov	x0, x23
 	bl	_objc_release
 	b	LBB18_9
 LBB18_7:
-Ltmp140:
+Ltmp142:
 	mov	x20, x0
 	b	LBB18_10
 LBB18_8:
-Ltmp134:
+Ltmp136:
 	mov	x20, x0
 LBB18_9:
 	mov	x0, x22
@@ -2607,14 +2604,14 @@ LBB18_10:
 	bl	_objc_release
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh230, Lloh231
-	.loh AdrpAdrp	Lloh228, Lloh230
-	.loh AdrpLdr	Lloh228, Lloh229
-	.loh AdrpAdd	Lloh234, Lloh235
+	.loh AdrpLdr	Lloh234, Lloh235
+	.loh AdrpAdrp	Lloh232, Lloh234
 	.loh AdrpLdr	Lloh232, Lloh233
+	.loh AdrpAdd	Lloh238, Lloh239
 	.loh AdrpLdr	Lloh236, Lloh237
-	.loh AdrpLdr	Lloh238, Lloh239
 	.loh AdrpLdr	Lloh240, Lloh241
+	.loh AdrpLdr	Lloh242, Lloh243
+	.loh AdrpLdr	Lloh244, Lloh245
 Lfunc_end16:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -2627,31 +2624,31 @@ Lexception16:
 	.uleb128 Lcst_end16-Lcst_begin16
 Lcst_begin16:
 	.uleb128 Lfunc_begin16-Lfunc_begin16    ; >> Call Site 1 <<
-	.uleb128 Ltmp128-Lfunc_begin16          ;   Call between Lfunc_begin16 and Ltmp128
+	.uleb128 Ltmp130-Lfunc_begin16          ;   Call between Lfunc_begin16 and Ltmp130
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp128-Lfunc_begin16          ; >> Call Site 2 <<
-	.uleb128 Ltmp129-Ltmp128                ;   Call between Ltmp128 and Ltmp129
-	.uleb128 Ltmp140-Lfunc_begin16          ;     jumps to Ltmp140
+	.uleb128 Ltmp130-Lfunc_begin16          ; >> Call Site 2 <<
+	.uleb128 Ltmp131-Ltmp130                ;   Call between Ltmp130 and Ltmp131
+	.uleb128 Ltmp142-Lfunc_begin16          ;     jumps to Ltmp142
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp130-Lfunc_begin16          ; >> Call Site 3 <<
-	.uleb128 Ltmp133-Ltmp130                ;   Call between Ltmp130 and Ltmp133
-	.uleb128 Ltmp134-Lfunc_begin16          ;     jumps to Ltmp134
+	.uleb128 Ltmp132-Lfunc_begin16          ; >> Call Site 3 <<
+	.uleb128 Ltmp135-Ltmp132                ;   Call between Ltmp132 and Ltmp135
+	.uleb128 Ltmp136-Lfunc_begin16          ;     jumps to Ltmp136
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp135-Lfunc_begin16          ; >> Call Site 4 <<
-	.uleb128 Ltmp136-Ltmp135                ;   Call between Ltmp135 and Ltmp136
-	.uleb128 Ltmp137-Lfunc_begin16          ;     jumps to Ltmp137
+	.uleb128 Ltmp137-Lfunc_begin16          ; >> Call Site 4 <<
+	.uleb128 Ltmp138-Ltmp137                ;   Call between Ltmp137 and Ltmp138
+	.uleb128 Ltmp139-Lfunc_begin16          ;     jumps to Ltmp139
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp136-Lfunc_begin16          ; >> Call Site 5 <<
-	.uleb128 Ltmp138-Ltmp136                ;   Call between Ltmp136 and Ltmp138
+	.uleb128 Ltmp138-Lfunc_begin16          ; >> Call Site 5 <<
+	.uleb128 Ltmp140-Ltmp138                ;   Call between Ltmp138 and Ltmp140
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp138-Lfunc_begin16          ; >> Call Site 6 <<
-	.uleb128 Ltmp139-Ltmp138                ;   Call between Ltmp138 and Ltmp139
-	.uleb128 Ltmp140-Lfunc_begin16          ;     jumps to Ltmp140
+	.uleb128 Ltmp140-Lfunc_begin16          ; >> Call Site 6 <<
+	.uleb128 Ltmp141-Ltmp140                ;   Call between Ltmp140 and Ltmp141
+	.uleb128 Ltmp142-Lfunc_begin16          ;     jumps to Ltmp142
 	.byte	0                               ;   On action: cleanup
-	.uleb128 Ltmp139-Lfunc_begin16          ; >> Call Site 7 <<
-	.uleb128 Lfunc_end16-Ltmp139            ;   Call between Ltmp139 and Lfunc_end16
+	.uleb128 Ltmp141-Lfunc_begin16          ; >> Call Site 7 <<
+	.uleb128 Lfunc_end16-Ltmp141            ;   Call between Ltmp141 and Lfunc_end16
 	.byte	0                               ;     has no landing pad
 	.byte	0                               ;   On action: cleanup
 Lcst_end16:

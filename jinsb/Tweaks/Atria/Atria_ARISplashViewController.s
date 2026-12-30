@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__literal8,8byte_literals
@@ -36,10 +36,11 @@ lCPI0_2:
 	.cfi_offset w26, -80
 	.cfi_offset w27, -88
 	.cfi_offset w28, -96
-	mov	x21, x2
+	mov	x19, x2
 	mov	x20, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x21, x0
 Lloh0:
 	adrp	x8, l_OBJC_CLASSLIST_SUP_REFS_$_@PAGE
 Lloh1:
@@ -58,14 +59,10 @@ Lloh4:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._subtitle@PAGE
 Lloh5:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISplashViewController._subtitle@PAGEOFF]
-	str	x8, [sp, #48]                   ; 8-byte Folded Spill
-	add	x19, x20, x8
-	mov	x0, x21
-	bl	_objc_retain
-	ldr	x0, [x19]
-	str	x21, [sp, #56]                  ; 8-byte Folded Spill
-	str	x21, [x19]
-	bl	_objc_release
+	add	x0, x20, x8
+	stp	x0, x21, [sp, #48]              ; 16-byte Folded Spill
+	mov	x1, x19
+	bl	_objc_storeStrong
 Lloh6:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
 Lloh7:
@@ -78,7 +75,7 @@ Lloh8:
 Lloh9:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
 	bl	_objc_alloc
-	mov	x21, x0
+	mov	x19, x0
 Lloh10:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.3@PAGE
 Lloh11:
@@ -91,13 +88,13 @@ Lloh13:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
+	mov	x21, x0
 Lloh14:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.7@PAGE
 Lloh15:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.7@PAGEOFF]
-	mov	x0, x21
-	mov	x2, x22
+	mov	x0, x19
+	mov	x2, x21
 	bl	_objc_msgSend
 Lloh16:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._matEffect@PAGE
@@ -108,7 +105,7 @@ Lloh17:
 	str	x0, [x19]
 	mov	x0, x8
 	bl	_objc_release
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_release
 	ldr	x0, [x19]
 Lloh18:
@@ -123,9 +120,9 @@ Lloh20:
 Lloh21:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_.10@PAGEOFF]
 	bl	_objc_alloc
-	mov	x23, x0
-	adrp	x19, _OBJC_CLASSLIST_REFERENCES_$_.11@PAGE
-	ldr	x0, [x19, _OBJC_CLASSLIST_REFERENCES_$_.11@PAGEOFF]
+	mov	x22, x0
+	adrp	x24, _OBJC_CLASSLIST_REFERENCES_$_.11@PAGE
+	ldr	x0, [x24, _OBJC_CLASSLIST_REFERENCES_$_.11@PAGEOFF]
 Lloh22:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
 Lloh23:
@@ -137,11 +134,11 @@ Lloh25:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
-	mov	x24, x0
+	mov	x19, x0
+	mov	x23, x0
 	cbnz	x0, LBB0_3
 ; %bb.2:
-	ldr	x0, [x19, _OBJC_CLASSLIST_REFERENCES_$_.11@PAGEOFF]
+	ldr	x0, [x24, _OBJC_CLASSLIST_REFERENCES_$_.11@PAGEOFF]
 Lloh26:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.21@PAGE
 Lloh27:
@@ -153,41 +150,41 @@ Lloh29:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x24, x0
+	mov	x23, x0
 LBB0_3:
 Lloh30:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.23@PAGE
 Lloh31:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.23@PAGEOFF]
-	mov	x0, x23
-	mov	x2, x24
+	mov	x0, x22
+	mov	x2, x23
 	bl	_objc_msgSend
 Lloh32:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._tweakIcon@PAGE
 Lloh33:
-	ldrsw	x19, [x8, _OBJC_IVAR_$_ARISplashViewController._tweakIcon@PAGEOFF]
-	add	x9, x20, x19
+	ldrsw	x22, [x8, _OBJC_IVAR_$_ARISplashViewController._tweakIcon@PAGEOFF]
+	add	x9, x20, x22
 	ldr	x8, [x9]
 	str	x0, [x9]
 	mov	x0, x8
 	bl	_objc_release
-	cbnz	x22, LBB0_5
+	cbnz	x19, LBB0_5
 ; %bb.4:
-	mov	x0, x24
+	mov	x0, x23
 	bl	_objc_release
 LBB0_5:
-	mov	x0, x22
+	mov	x0, x19
 	bl	_objc_release
-	ldr	x0, [x20, x19]
+	ldr	x0, [x20, x22]
 Lloh34:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.25@PAGE
 Lloh35:
-	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.25@PAGEOFF]
-	mov	x1, x22
+	ldr	x23, [x8, _OBJC_SELECTOR_REFERENCES_.25@PAGEOFF]
+	mov	x1, x23
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x23, x0
+	mov	x19, x0
 Lloh36:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.27@PAGE
 Lloh37:
@@ -195,7 +192,7 @@ Lloh37:
 	str	x1, [sp, #40]                   ; 8-byte Folded Spill
 	mov	w2, #1                          ; =0x1
 	bl	_objc_msgSend
-	mov	x0, x23
+	mov	x0, x19
 	bl	_objc_release
 Lloh38:
 	adrp	x8, _kCACornerCurveContinuous@GOTPAGE
@@ -204,12 +201,12 @@ Lloh39:
 Lloh40:
 	ldr	x24, [x8]
 	str	x24, [sp, #32]                  ; 8-byte Folded Spill
-	ldr	x0, [x20, x19]
-	mov	x1, x22
+	ldr	x0, [x20, x22]
+	mov	x1, x23
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x23, x0
+	mov	x19, x0
 Lloh41:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.29@PAGE
 Lloh42:
@@ -217,14 +214,14 @@ Lloh42:
 	str	x1, [sp, #24]                   ; 8-byte Folded Spill
 	mov	x2, x24
 	bl	_objc_msgSend
-	mov	x0, x23
+	mov	x0, x19
 	bl	_objc_release
-	ldr	x0, [x20, x19]
-	mov	x1, x22
+	ldr	x0, [x20, x22]
+	mov	x1, x23
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x23, x0
+	mov	x19, x0
 Lloh43:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.31@PAGE
 Lloh44:
@@ -232,9 +229,9 @@ Lloh44:
 	str	x1, [sp, #16]                   ; 8-byte Folded Spill
 	fmov	d0, #12.00000000
 	bl	_objc_msgSend
-	mov	x0, x23
+	mov	x0, x19
 	bl	_objc_release
-	ldr	x0, [x20, x19]
+	ldr	x0, [x20, x22]
 	mov	x1, x21
 	mov	w2, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -247,12 +244,12 @@ Lloh47:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._tweakLabel@PAGE
 Lloh48:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISplashViewController._tweakLabel@PAGEOFF]
-	add	x19, x20, x8
-	ldr	x8, [x19]
-	str	x0, [x19]
+	add	x28, x20, x8
+	ldr	x8, [x28]
+	str	x0, [x28]
 	mov	x0, x8
 	bl	_objc_release
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 Lloh49:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.37@PAGE
 Lloh50:
@@ -264,16 +261,16 @@ Lloh52:
 	mov	x1, x25
 	str	x25, [sp, #8]                   ; 8-byte Folded Spill
 	bl	_objc_msgSend
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 Lloh53:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.39@PAGE
 Lloh54:
-	ldr	x27, [x8, _OBJC_SELECTOR_REFERENCES_.39@PAGEOFF]
-	mov	x1, x27
+	ldr	x26, [x8, _OBJC_SELECTOR_REFERENCES_.39@PAGEOFF]
+	mov	x1, x26
 	mov	w2, #1                          ; =0x1
 	bl	_objc_msgSend
-	adrp	x23, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGE
-	ldr	x0, [x23, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGEOFF]
+	adrp	x24, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGE
+	ldr	x0, [x24, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGEOFF]
 Lloh55:
 	adrp	x8, _UIFontWeightBold@GOTPAGE
 Lloh56:
@@ -283,33 +280,33 @@ Lloh57:
 Lloh58:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.42@PAGE
 Lloh59:
-	ldr	x26, [x8, _OBJC_SELECTOR_REFERENCES_.42@PAGEOFF]
+	ldr	x27, [x8, _OBJC_SELECTOR_REFERENCES_.42@PAGEOFF]
 	mov	x8, #4630826316843712512        ; =0x4044000000000000
 	fmov	d0, x8
-	mov	x1, x26
+	mov	x1, x27
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x24, x0
-	ldr	x0, [x19]
+	mov	x22, x0
+	ldr	x0, [x28]
 Lloh60:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.44@PAGE
 Lloh61:
-	ldr	x28, [x8, _OBJC_SELECTOR_REFERENCES_.44@PAGEOFF]
-	mov	x1, x28
-	mov	x2, x24
+	ldr	x19, [x8, _OBJC_SELECTOR_REFERENCES_.44@PAGEOFF]
+	mov	x1, x19
+	mov	x2, x22
 	bl	_objc_msgSend
-	mov	x0, x24
+	mov	x0, x22
 	bl	_objc_release
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 Lloh62:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.46@PAGE
 Lloh63:
-	ldr	x24, [x8, _OBJC_SELECTOR_REFERENCES_.46@PAGEOFF]
-	mov	x1, x24
+	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.46@PAGEOFF]
+	mov	x1, x22
 	mov	w2, #1                          ; =0x1
 	bl	_objc_msgSend
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 	mov	x1, x21
 	mov	w2, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -322,21 +319,21 @@ Lloh66:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._description@PAGE
 Lloh67:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISplashViewController._description@PAGEOFF]
-	add	x19, x20, x8
-	ldr	x8, [x19]
-	str	x0, [x19]
+	add	x28, x20, x8
+	ldr	x8, [x28]
+	str	x0, [x28]
 	mov	x0, x8
 	bl	_objc_release
 	ldr	x8, [sp, #48]                   ; 8-byte Folded Reload
-	ldr	x2, [x20, x8]
-	ldr	x0, [x19]
+	ldr	x2, [x8]
+	ldr	x0, [x28]
 	mov	x1, x25
 	bl	_objc_msgSend
-	ldr	x0, [x19]
-	mov	x1, x27
+	ldr	x0, [x28]
+	mov	x1, x26
 	mov	w2, #1                          ; =0x1
 	bl	_objc_msgSend
-	ldr	x0, [x23, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGEOFF]
+	ldr	x0, [x24, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGEOFF]
 Lloh68:
 	adrp	x8, _UIFontWeightMedium@GOTPAGE
 Lloh69:
@@ -344,22 +341,22 @@ Lloh69:
 Lloh70:
 	ldr	d1, [x8]
 	fmov	d0, #14.00000000
-	mov	x1, x26
+	mov	x1, x27
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x27, x0
-	ldr	x0, [x19]
-	mov	x1, x28
-	mov	x2, x27
+	mov	x26, x0
+	ldr	x0, [x28]
+	mov	x1, x19
+	mov	x2, x26
 	bl	_objc_msgSend
-	mov	x0, x27
+	mov	x0, x26
 	bl	_objc_release
-	ldr	x0, [x19]
-	mov	x1, x24
+	ldr	x0, [x28]
+	mov	x1, x22
 	mov	w2, #1                          ; =0x1
 	bl	_objc_msgSend
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 	mov	x1, x21
 	mov	w2, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -379,12 +376,12 @@ Lloh75:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._dismiss@PAGE
 Lloh76:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISplashViewController._dismiss@PAGEOFF]
-	add	x19, x20, x8
-	ldr	x8, [x19]
-	str	x0, [x19]
+	add	x28, x20, x8
+	ldr	x8, [x28]
+	str	x0, [x28]
 	mov	x0, x8
 	bl	_objc_release
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 Lloh77:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.51@PAGE
 Lloh78:
@@ -396,7 +393,7 @@ Lloh80:
 	mov	x2, x20
 	mov	w4, #64                         ; =0x40
 	bl	_objc_msgSend
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 Lloh81:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.58@PAGE
 Lloh82:
@@ -407,19 +404,19 @@ Lloh84:
 	add	x2, x2, l__unnamed_cfstring_.56@PAGEOFF
 	mov	x3, #0                          ; =0x0
 	bl	_objc_msgSend
-	ldr	x0, [x19]
-	mov	x1, x22
+	ldr	x0, [x28]
+	mov	x1, x23
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x27, x0
+	mov	x26, x0
 	fmov	d0, #20.00000000
 	ldr	x1, [sp, #16]                   ; 8-byte Folded Reload
 	bl	_objc_msgSend
-	mov	x0, x27
+	mov	x0, x26
 	bl	_objc_release
-	ldr	x0, [x19]
-	mov	x1, x22
+	ldr	x0, [x28]
+	mov	x1, x23
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -429,15 +426,15 @@ Lloh84:
 	bl	_objc_msgSend
 	mov	x0, x25
 	bl	_objc_release
-	ldr	x0, [x19]
-	mov	x1, x22
+	ldr	x0, [x28]
+	mov	x1, x23
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
+	mov	x23, x0
 	ldp	x1, x2, [sp, #24]               ; 16-byte Folded Reload
 	bl	_objc_msgSend
-	mov	x0, x22
+	mov	x0, x23
 	bl	_objc_release
 Lloh85:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.59@PAGE
@@ -463,17 +460,17 @@ Lloh94:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
-	ldr	x0, [x19]
+	mov	x23, x0
+	ldr	x0, [x28]
 Lloh95:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.63@PAGE
 Lloh96:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.63@PAGEOFF]
-	mov	x2, x22
+	mov	x2, x23
 	bl	_objc_msgSend
-	mov	x0, x22
+	mov	x0, x23
 	bl	_objc_release
-	ldr	x0, [x19]
+	ldr	x0, [x28]
 	mov	x1, x21
 	mov	w2, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -486,19 +483,19 @@ Lloh99:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._ren@PAGE
 Lloh100:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISplashViewController._ren@PAGEOFF]
-	add	x19, x20, x8
-	ldr	x8, [x19]
-	str	x0, [x19]
+	add	x25, x20, x8
+	ldr	x8, [x25]
+	str	x0, [x25]
 	mov	x0, x8
 	bl	_objc_release
-	ldr	x0, [x19]
+	ldr	x0, [x25]
 Lloh101:
 	adrp	x2, l__unnamed_cfstring_.66@PAGE
 Lloh102:
 	add	x2, x2, l__unnamed_cfstring_.66@PAGEOFF
 	ldr	x1, [sp, #8]                    ; 8-byte Folded Reload
 	bl	_objc_msgSend
-	ldr	x0, [x23, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGEOFF]
+	ldr	x0, [x24, _OBJC_CLASSLIST_REFERENCES_$_.40@PAGEOFF]
 Lloh103:
 	adrp	x8, _UIFontWeightLight@GOTPAGE
 Lloh104:
@@ -506,22 +503,22 @@ Lloh104:
 Lloh105:
 	ldr	d1, [x8]
 	fmov	d0, #12.00000000
-	mov	x1, x26
+	mov	x1, x27
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
-	ldr	x0, [x19]
-	mov	x1, x28
-	mov	x2, x22
+	mov	x23, x0
+	ldr	x0, [x25]
+	mov	x1, x19
+	mov	x2, x23
 	bl	_objc_msgSend
-	mov	x0, x22
+	mov	x0, x23
 	bl	_objc_release
-	ldr	x0, [x19]
-	mov	x1, x24
+	ldr	x0, [x25]
+	mov	x1, x22
 	mov	w2, #1                          ; =0x1
 	bl	_objc_msgSend
-	ldr	x0, [x19]
+	ldr	x0, [x25]
 	mov	x1, x21
 	mov	w2, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -1919,9 +1916,8 @@ lCPI2_1:
 	.cfi_offset w28, -96
 	.cfi_offset b8, -104
 	.cfi_offset b9, -112
-	mov	x24, x3
-	mov	x21, x2
-	mov	x19, x0
+	mov	x19, x2
+	mov	x20, x0
 Lloh184:
 	adrp	x8, ___stack_chk_guard@GOTPAGE
 Lloh185:
@@ -1931,14 +1927,15 @@ Lloh186:
 	stur	x8, [x29, #-112]
 	mov	x0, x3
 	bl	_objc_retain
+	mov	x24, x0
 Lloh187:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.32@PAGE
 Lloh188:
-	ldr	x20, [x8, _OBJC_CLASSLIST_REFERENCES_$_.32@PAGEOFF]
-	str	x21, [sp, #112]                 ; 8-byte Folded Spill
-	mov	x0, x21
+	ldr	x21, [x8, _OBJC_CLASSLIST_REFERENCES_$_.32@PAGEOFF]
+	mov	x0, x19
 	bl	_objc_retain
-	mov	x0, x20
+	str	x0, [sp, #112]                  ; 8-byte Folded Spill
+	mov	x0, x21
 	bl	_objc_alloc_init
 	str	x0, [sp, #120]                  ; 8-byte Folded Spill
 Lloh189:
@@ -1958,7 +1955,7 @@ Lloh193:
 	adrp	x8, _OBJC_IVAR_$_ARISplashViewController._infoStack@PAGE
 Lloh194:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISplashViewController._infoStack@PAGEOFF]
-	add	x21, x19, x8
+	add	x21, x20, x8
 	ldr	x0, [x21]
 Lloh195:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.113@PAGE
@@ -2201,7 +2198,7 @@ Lloh236:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x25, x0
+	mov	x26, x0
 	stur	x0, [x29, #-136]
 Lloh237:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.127@PAGE
@@ -2214,7 +2211,7 @@ Lloh238:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x26, x0
+	mov	x25, x0
 	mov	x0, x27
 	mov	x1, x20
 	bl	_objc_msgSend
@@ -2227,7 +2224,7 @@ Lloh240:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.103@PAGEOFF]
 	str	x1, [sp, #96]                   ; 8-byte Folded Spill
 	fmov	d0, #5.00000000
-	mov	x0, x26
+	mov	x0, x25
 	mov	x2, x23
 	bl	_objc_msgSend
 	mov	x29, x29
@@ -2295,9 +2292,9 @@ Lloh248:
 	bl	_objc_release
 	mov	x0, x23
 	bl	_objc_release
-	mov	x0, x26
-	bl	_objc_release
 	mov	x0, x25
+	bl	_objc_release
+	mov	x0, x26
 	bl	_objc_release
 	ldr	x0, [sp, #8]                    ; 8-byte Folded Reload
 	bl	_objc_release
@@ -3651,37 +3648,37 @@ _OBJC_METACLASS_$_ARISplashViewController:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARISplashViewController@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.150:                 ; @OBJC_CLASS_NAME_.150
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\b"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.151:              ; @OBJC_METH_VAR_NAME_.151
+l_OBJC_METH_VAR_NAME_.150:              ; @OBJC_METH_VAR_NAME_.150
 	.asciz	"initWithSubtitle:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
 l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.152:              ; @OBJC_METH_VAR_TYPE_.152
+l_OBJC_METH_VAR_TYPE_.151:              ; @OBJC_METH_VAR_TYPE_.151
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.153:              ; @OBJC_METH_VAR_NAME_.153
+l_OBJC_METH_VAR_NAME_.152:              ; @OBJC_METH_VAR_NAME_.152
 	.asciz	"addEntry:image:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.154:              ; @OBJC_METH_VAR_TYPE_.154
+l_OBJC_METH_VAR_TYPE_.153:              ; @OBJC_METH_VAR_TYPE_.153
 	.asciz	"v32@0:8@16@24"
 
-l_OBJC_METH_VAR_TYPE_.155:              ; @OBJC_METH_VAR_TYPE_.155
+l_OBJC_METH_VAR_TYPE_.154:              ; @OBJC_METH_VAR_TYPE_.154
 	.asciz	"v24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.156:              ; @OBJC_METH_VAR_TYPE_.156
+l_OBJC_METH_VAR_TYPE_.155:              ; @OBJC_METH_VAR_TYPE_.155
 	.asciz	"v20@0:8B16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.157:              ; @OBJC_METH_VAR_NAME_.157
+l_OBJC_METH_VAR_NAME_.156:              ; @OBJC_METH_VAR_NAME_.156
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -3689,80 +3686,80 @@ l_OBJC_METH_VAR_NAME_.157:              ; @OBJC_METH_VAR_NAME_.157
 __OBJC_$_INSTANCE_METHODS_ARISplashViewController:
 	.long	24                              ; 0x18
 	.long	7                               ; 0x7
-	.quad	l_OBJC_METH_VAR_NAME_.151
+	.quad	l_OBJC_METH_VAR_NAME_.150
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARISplashViewController initWithSubtitle:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.76
-	.quad	l_OBJC_METH_VAR_TYPE_.152
+	.quad	l_OBJC_METH_VAR_TYPE_.151
 	.quad	"-[ARISplashViewController viewDidLoad]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.153
-	.quad	l_OBJC_METH_VAR_TYPE_.154
+	.quad	l_OBJC_METH_VAR_NAME_.152
+	.quad	l_OBJC_METH_VAR_TYPE_.153
 	.quad	"-[ARISplashViewController addEntry:image:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.50
-	.quad	l_OBJC_METH_VAR_TYPE_.155
+	.quad	l_OBJC_METH_VAR_TYPE_.154
 	.quad	"-[ARISplashViewController dismissSelf:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.142
-	.quad	l_OBJC_METH_VAR_TYPE_.156
+	.quad	l_OBJC_METH_VAR_TYPE_.155
 	.quad	"-[ARISplashViewController viewWillAppear:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.146
-	.quad	l_OBJC_METH_VAR_TYPE_.156
+	.quad	l_OBJC_METH_VAR_TYPE_.155
 	.quad	"-[ARISplashViewController viewDidDisappear:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.157
-	.quad	l_OBJC_METH_VAR_TYPE_.152
+	.quad	l_OBJC_METH_VAR_NAME_.156
+	.quad	l_OBJC_METH_VAR_TYPE_.151
 	.quad	"-[ARISplashViewController .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.158:              ; @OBJC_METH_VAR_NAME_.158
+l_OBJC_METH_VAR_NAME_.157:              ; @OBJC_METH_VAR_NAME_.157
 	.asciz	"_matEffect"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.159:              ; @OBJC_METH_VAR_TYPE_.159
+l_OBJC_METH_VAR_TYPE_.158:              ; @OBJC_METH_VAR_TYPE_.158
 	.asciz	"@\"UIVisualEffectView\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.160:              ; @OBJC_METH_VAR_NAME_.160
+l_OBJC_METH_VAR_NAME_.159:              ; @OBJC_METH_VAR_NAME_.159
 	.asciz	"_tweakIcon"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.161:              ; @OBJC_METH_VAR_TYPE_.161
+l_OBJC_METH_VAR_TYPE_.160:              ; @OBJC_METH_VAR_TYPE_.160
 	.asciz	"@\"UIImageView\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.162:              ; @OBJC_METH_VAR_NAME_.162
+l_OBJC_METH_VAR_NAME_.161:              ; @OBJC_METH_VAR_NAME_.161
 	.asciz	"_tweakLabel"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.163:              ; @OBJC_METH_VAR_TYPE_.163
+l_OBJC_METH_VAR_TYPE_.162:              ; @OBJC_METH_VAR_TYPE_.162
 	.asciz	"@\"UILabel\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.164:              ; @OBJC_METH_VAR_NAME_.164
+l_OBJC_METH_VAR_NAME_.163:              ; @OBJC_METH_VAR_NAME_.163
 	.asciz	"_description"
 
-l_OBJC_METH_VAR_NAME_.165:              ; @OBJC_METH_VAR_NAME_.165
+l_OBJC_METH_VAR_NAME_.164:              ; @OBJC_METH_VAR_NAME_.164
 	.asciz	"_ren"
 
-l_OBJC_METH_VAR_NAME_.166:              ; @OBJC_METH_VAR_NAME_.166
+l_OBJC_METH_VAR_NAME_.165:              ; @OBJC_METH_VAR_NAME_.165
 	.asciz	"_dismiss"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.167:              ; @OBJC_METH_VAR_TYPE_.167
+l_OBJC_METH_VAR_TYPE_.166:              ; @OBJC_METH_VAR_TYPE_.166
 	.asciz	"@\"UIButton\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.168:              ; @OBJC_METH_VAR_NAME_.168
+l_OBJC_METH_VAR_NAME_.167:              ; @OBJC_METH_VAR_NAME_.167
 	.asciz	"_infoStack"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.169:              ; @OBJC_METH_VAR_TYPE_.169
+l_OBJC_METH_VAR_TYPE_.168:              ; @OBJC_METH_VAR_TYPE_.168
 	.asciz	"@\"UIStackView\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.170:              ; @OBJC_METH_VAR_NAME_.170
+l_OBJC_METH_VAR_NAME_.169:              ; @OBJC_METH_VAR_NAME_.169
 	.asciz	"_subtitle"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.171:              ; @OBJC_METH_VAR_TYPE_.171
+l_OBJC_METH_VAR_TYPE_.170:              ; @OBJC_METH_VAR_TYPE_.170
 	.asciz	"@\"NSString\""
 
 	.section	__DATA,__objc_const
@@ -3771,43 +3768,43 @@ __OBJC_$_INSTANCE_VARIABLES_ARISplashViewController:
 	.long	32                              ; 0x20
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._matEffect
-	.quad	l_OBJC_METH_VAR_NAME_.158
-	.quad	l_OBJC_METH_VAR_TYPE_.159
+	.quad	l_OBJC_METH_VAR_NAME_.157
+	.quad	l_OBJC_METH_VAR_TYPE_.158
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._tweakIcon
-	.quad	l_OBJC_METH_VAR_NAME_.160
-	.quad	l_OBJC_METH_VAR_TYPE_.161
+	.quad	l_OBJC_METH_VAR_NAME_.159
+	.quad	l_OBJC_METH_VAR_TYPE_.160
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._tweakLabel
-	.quad	l_OBJC_METH_VAR_NAME_.162
-	.quad	l_OBJC_METH_VAR_TYPE_.163
+	.quad	l_OBJC_METH_VAR_NAME_.161
+	.quad	l_OBJC_METH_VAR_TYPE_.162
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._description
-	.quad	l_OBJC_METH_VAR_NAME_.164
-	.quad	l_OBJC_METH_VAR_TYPE_.163
+	.quad	l_OBJC_METH_VAR_NAME_.163
+	.quad	l_OBJC_METH_VAR_TYPE_.162
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._ren
-	.quad	l_OBJC_METH_VAR_NAME_.165
-	.quad	l_OBJC_METH_VAR_TYPE_.163
+	.quad	l_OBJC_METH_VAR_NAME_.164
+	.quad	l_OBJC_METH_VAR_TYPE_.162
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._dismiss
-	.quad	l_OBJC_METH_VAR_NAME_.166
-	.quad	l_OBJC_METH_VAR_TYPE_.167
+	.quad	l_OBJC_METH_VAR_NAME_.165
+	.quad	l_OBJC_METH_VAR_TYPE_.166
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._infoStack
-	.quad	l_OBJC_METH_VAR_NAME_.168
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.167
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISplashViewController._subtitle
-	.quad	l_OBJC_METH_VAR_NAME_.170
-	.quad	l_OBJC_METH_VAR_TYPE_.171
+	.quad	l_OBJC_METH_VAR_NAME_.169
+	.quad	l_OBJC_METH_VAR_TYPE_.170
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -3817,7 +3814,7 @@ __OBJC_CLASS_RO_$_ARISplashViewController:
 	.long	8                               ; 0x8
 	.long	72                              ; 0x48
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.150
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARISplashViewController@AUTH(da,49936,addr)
 	.quad	0
@@ -3842,6 +3839,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

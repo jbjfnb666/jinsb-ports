@@ -1,11 +1,6 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
-                                        ; Start of file scope inline assembly
-	.linker_option "-framework", "CydiaSubstrate"
-
-
-                                        ; End of file scope inline assembly
 	.section	__TEXT,__text,regular,pure_instructions
 	.p2align	2                               ; -- Begin function _ZL24_logosLocalCtor_7d006fd9iPPcS0_
 __ZL24_logosLocalCtor_7d006fd9iPPcS0_:  ; @_ZL24_logosLocalCtor_7d006fd9iPPcS0_
@@ -80,20 +75,20 @@ Lloh13:
 	cbz	x0, LBB0_7
 ; %bb.4:
 	mov	x20, x0
-	add	x0, x0, #1
-	mov	w8, #1                          ; =0x1
-	mov	x9, #275                        ; =0x113
-	movk	x9, #19, lsl #32
+	mov	w9, #1                          ; =0x1
+	mov	x10, #275                       ; =0x113
+	movk	x10, #19, lsl #32
+	mov	x8, x0
 LBB0_5:                                 ; =>This Inner Loop Header: Depth=1
-	ldurb	w10, [x0, #-1]
-	sub	w11, w10, #78
-	cmp	w11, #36
-	lsl	x11, x8, x11
-	and	x11, x11, x9
-	ccmp	x11, #0, #4, ls
+	ldrb	w11, [x8]
+	sub	w12, w11, #78
+	cmp	w12, #36
+	lsl	x12, x9, x12
+	and	x12, x12, x10
+	ccmp	x12, #0, #4, ls
 	b.eq	LBB0_8
 ; %bb.6:                                ;   in Loop: Header=BB0_5 Depth=1
-	add	x0, x0, #1
+	add	x8, x8, #1
 	b	LBB0_5
 LBB0_7:
 	mov	x20, #0                         ; =0x0
@@ -102,10 +97,11 @@ LBB0_7:
 	b	LBB0_12
 LBB0_8:
 	str	xzr, [sp, #8]
-	cmp	w10, #94
+	cmp	w11, #94
 	b.ne	LBB0_10
 ; %bb.9:
 Ltmp3:
+	add	x0, x8, #1
 	add	x1, sp, #8
 	mov	x2, #0                          ; =0x0
 	bl	_NSGetSizeAndAlignment

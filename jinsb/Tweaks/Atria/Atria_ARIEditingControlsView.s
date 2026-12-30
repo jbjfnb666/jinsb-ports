@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__literal8,8byte_literals
@@ -35,7 +35,6 @@ lCPI0_0:
 	.cfi_offset w28, -96
 	.cfi_offset b8, -104
 	.cfi_offset b9, -112
-	mov	x21, x2
 	mov	x19, x0
 Lloh0:
 	adrp	x8, ___stack_chk_guard@GOTPAGE
@@ -46,6 +45,7 @@ Lloh2:
 	stur	x8, [x29, #-112]
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x21, x0
 Lloh3:
 	adrp	x8, l_OBJC_CLASSLIST_SUP_REFS_$_@PAGE
 Lloh4:
@@ -1497,7 +1497,6 @@ Ltmp1:
 	.cfi_offset w22, -48
 	.cfi_offset b8, -56
 	.cfi_offset b9, -64
-	mov	x21, x2
 	mov	x19, x0
 Lloh200:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
@@ -1506,25 +1505,26 @@ Lloh201:
 Lloh202:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
 Lloh203:
-	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
+	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x22, x0
 	mov	x0, x20
-	mov	x1, x22
+	mov	x1, x21
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
+	mov	x21, x0
 Lloh204:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
 Lloh205:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
-	mov	x2, x21
+	mov	x2, x22
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x20, x0
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_release
 Lloh206:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.6@PAGE
@@ -1545,9 +1545,9 @@ Lloh210:
 Lloh211:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.10@PAGEOFF]
 	mov	x0, x19
-	mov	x2, x21
+	mov	x2, x22
 	bl	_objc_msgSend
-	mov	x0, x21
+	mov	x0, x22
 	bl	_objc_release
 Lloh212:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.12@PAGE
@@ -1970,25 +1970,25 @@ Ltmp4:
 	.cfi_offset w22, -48
 	.cfi_offset b8, -56
 	.cfi_offset b9, -64
-	mov	x19, x2
 	mov	x20, x0
 Lloh272:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.104@PAGE
 Lloh273:
-	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.104@PAGEOFF]
+	ldr	x19, [x8, _OBJC_SELECTOR_REFERENCES_.104@PAGEOFF]
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x21, x0
 	mov	x0, x20
-	mov	x1, x21
+	mov	x1, x19
 	bl	_objc_msgSend
 Lloh274:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.151@PAGE
 Lloh275:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.151@PAGEOFF]
-	mov	x0, x19
+	mov	x0, x21
 	bl	_objc_msgSend
 	mov.16b	v8, v0
-	mov	x0, x19
+	mov	x0, x21
 	bl	_objc_release
 Lloh276:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
@@ -2484,33 +2484,13 @@ Lloh351:
 "-[ARIEditingControlsView setCurrentValueTextEntry:]": ; @"\01-[ARIEditingControlsView setCurrentValueTextEntry:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh352:
 	adrp	x8, _OBJC_IVAR_$_ARIEditingControlsView._currentValueTextEntry@PAGE
 Lloh353:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARIEditingControlsView._currentValueTextEntry@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp8
-	brk	#0xc471
-Ltmp8:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh352, Lloh353
 	.cfi_endproc
                                         ; -- End function
@@ -2532,33 +2512,13 @@ Lloh355:
 "-[ARIEditingControlsView setTargetSetting:]": ; @"\01-[ARIEditingControlsView setTargetSetting:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh356:
 	adrp	x8, _OBJC_IVAR_$_ARIEditingControlsView._targetSetting@PAGE
 Lloh357:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARIEditingControlsView._targetSetting@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp9
-	brk	#0xc471
-Ltmp9:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh356, Lloh357
 	.cfi_endproc
                                         ; -- End function
@@ -2580,33 +2540,13 @@ Lloh359:
 "-[ARIEditingControlsView setSlider:]": ; @"\01-[ARIEditingControlsView setSlider:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh360:
 	adrp	x8, _OBJC_IVAR_$_ARIEditingControlsView._slider@PAGE
 Lloh361:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARIEditingControlsView._slider@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp10
-	brk	#0xc471
-Ltmp10:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh360, Lloh361
 	.cfi_endproc
                                         ; -- End function
@@ -2628,33 +2568,13 @@ Lloh363:
 "-[ARIEditingControlsView setLowerLabel:]": ; @"\01-[ARIEditingControlsView setLowerLabel:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh364:
 	adrp	x8, _OBJC_IVAR_$_ARIEditingControlsView._lowerLabel@PAGE
 Lloh365:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARIEditingControlsView._lowerLabel@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp11
-	brk	#0xc471
-Ltmp11:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh364, Lloh365
 	.cfi_endproc
                                         ; -- End function
@@ -2676,33 +2596,13 @@ Lloh367:
 "-[ARIEditingControlsView setUpperLabel:]": ; @"\01-[ARIEditingControlsView setUpperLabel:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh368:
 	adrp	x8, _OBJC_IVAR_$_ARIEditingControlsView._upperLabel@PAGE
 Lloh369:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARIEditingControlsView._upperLabel@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp12
-	brk	#0xc471
-Ltmp12:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh368, Lloh369
 	.cfi_endproc
                                         ; -- End function
@@ -2814,9 +2714,9 @@ Lloh387:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp13
+	tbz	x16, #62, Ltmp8
 	brk	#0xc471
-Ltmp13:
+Ltmp8:
 	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh386, Lloh387
 	.loh AdrpLdr	Lloh384, Lloh385
@@ -4246,37 +4146,37 @@ _OBJC_METACLASS_$_ARIEditingControlsView:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARIEditingControlsView@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.248:                 ; @OBJC_CLASS_NAME_.248
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\025"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.249:              ; @OBJC_METH_VAR_NAME_.249
+l_OBJC_METH_VAR_NAME_.248:              ; @OBJC_METH_VAR_NAME_.248
 	.asciz	"initWithTargetSetting:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.250:              ; @OBJC_METH_VAR_TYPE_.250
+l_OBJC_METH_VAR_TYPE_.249:              ; @OBJC_METH_VAR_TYPE_.249
 	.asciz	"@24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.251:              ; @OBJC_METH_VAR_TYPE_.251
+l_OBJC_METH_VAR_TYPE_.250:              ; @OBJC_METH_VAR_TYPE_.250
 	.asciz	"@20@0:8f16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.252:              ; @OBJC_METH_VAR_NAME_.252
+l_OBJC_METH_VAR_NAME_.251:              ; @OBJC_METH_VAR_NAME_.251
 	.asciz	"setupForSettingKey:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.253:              ; @OBJC_METH_VAR_TYPE_.253
+l_OBJC_METH_VAR_TYPE_.252:              ; @OBJC_METH_VAR_TYPE_.252
 	.asciz	"v16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.254:              ; @OBJC_METH_VAR_TYPE_.254
+l_OBJC_METH_VAR_TYPE_.253:              ; @OBJC_METH_VAR_TYPE_.253
 	.asciz	"f16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.255:              ; @OBJC_METH_VAR_TYPE_.255
+l_OBJC_METH_VAR_TYPE_.254:              ; @OBJC_METH_VAR_TYPE_.254
 	.asciz	"v20@0:8f16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.256:              ; @OBJC_METH_VAR_NAME_.256
+l_OBJC_METH_VAR_NAME_.255:              ; @OBJC_METH_VAR_NAME_.255
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -4284,23 +4184,23 @@ l_OBJC_METH_VAR_NAME_.256:              ; @OBJC_METH_VAR_NAME_.256
 __OBJC_$_INSTANCE_METHODS_ARIEditingControlsView:
 	.long	24                              ; 0x18
 	.long	27                              ; 0x1b
-	.quad	l_OBJC_METH_VAR_NAME_.249
-	.quad	l_OBJC_METH_VAR_TYPE_.250
+	.quad	l_OBJC_METH_VAR_NAME_.248
+	.quad	l_OBJC_METH_VAR_TYPE_.249
 	.quad	"-[ARIEditingControlsView initWithTargetSetting:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.138
-	.quad	l_OBJC_METH_VAR_TYPE_.251
+	.quad	l_OBJC_METH_VAR_TYPE_.250
 	.quad	"-[ARIEditingControlsView _formatValue:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.131
 	.quad	l_OBJC_METH_VAR_TYPE_.182
 	.quad	"-[ARIEditingControlsView _adjustedKeyForCurrentOrientation]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.252
+	.quad	l_OBJC_METH_VAR_NAME_.251
 	.quad	l_OBJC_METH_VAR_TYPE_.220
 	.quad	"-[ARIEditingControlsView setupForSettingKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.103
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARIEditingControlsView updateCurrentText]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.98
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARIEditingControlsView updateSliderValue]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.16
 	.quad	l_OBJC_METH_VAR_TYPE_.236
@@ -4315,10 +4215,10 @@ __OBJC_$_INSTANCE_METHODS_ARIEditingControlsView:
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARIEditingControlsView textFieldShouldReturn:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.79
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARIEditingControlsView endTextEntry]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.174
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARIEditingControlsView removeFromSuperview]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.140
 	.quad	l_OBJC_METH_VAR_TYPE_.182
@@ -4351,66 +4251,66 @@ __OBJC_$_INSTANCE_METHODS_ARIEditingControlsView:
 	.quad	l_OBJC_METH_VAR_TYPE_.220
 	.quad	"-[ARIEditingControlsView setUpperLabel:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.5
-	.quad	l_OBJC_METH_VAR_TYPE_.254
+	.quad	l_OBJC_METH_VAR_TYPE_.253
 	.quad	"-[ARIEditingControlsView lowerLimit]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.11
-	.quad	l_OBJC_METH_VAR_TYPE_.255
+	.quad	l_OBJC_METH_VAR_TYPE_.254
 	.quad	"-[ARIEditingControlsView setLowerLimit:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.7
-	.quad	l_OBJC_METH_VAR_TYPE_.254
+	.quad	l_OBJC_METH_VAR_TYPE_.253
 	.quad	"-[ARIEditingControlsView upperLimit]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.13
-	.quad	l_OBJC_METH_VAR_TYPE_.255
+	.quad	l_OBJC_METH_VAR_TYPE_.254
 	.quad	"-[ARIEditingControlsView setUpperLimit:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.256
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_NAME_.255
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARIEditingControlsView .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.257:              ; @OBJC_METH_VAR_NAME_.257
+l_OBJC_METH_VAR_NAME_.256:              ; @OBJC_METH_VAR_NAME_.256
 	.asciz	"_lowerLimit"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.258:              ; @OBJC_METH_VAR_TYPE_.258
+l_OBJC_METH_VAR_TYPE_.257:              ; @OBJC_METH_VAR_TYPE_.257
 	.asciz	"f"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.259:              ; @OBJC_METH_VAR_NAME_.259
+l_OBJC_METH_VAR_NAME_.258:              ; @OBJC_METH_VAR_NAME_.258
 	.asciz	"_upperLimit"
 
-l_OBJC_METH_VAR_NAME_.260:              ; @OBJC_METH_VAR_NAME_.260
+l_OBJC_METH_VAR_NAME_.259:              ; @OBJC_METH_VAR_NAME_.259
 	.asciz	"_currentValueTextEntry"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.261:              ; @OBJC_METH_VAR_TYPE_.261
+l_OBJC_METH_VAR_TYPE_.260:              ; @OBJC_METH_VAR_TYPE_.260
 	.asciz	"@\"UITextField\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.262:              ; @OBJC_METH_VAR_NAME_.262
+l_OBJC_METH_VAR_NAME_.261:              ; @OBJC_METH_VAR_NAME_.261
 	.asciz	"_targetSetting"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.263:              ; @OBJC_METH_VAR_TYPE_.263
+l_OBJC_METH_VAR_TYPE_.262:              ; @OBJC_METH_VAR_TYPE_.262
 	.asciz	"@\"NSString\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.264:              ; @OBJC_METH_VAR_NAME_.264
+l_OBJC_METH_VAR_NAME_.263:              ; @OBJC_METH_VAR_NAME_.263
 	.asciz	"_slider"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.265:              ; @OBJC_METH_VAR_TYPE_.265
+l_OBJC_METH_VAR_TYPE_.264:              ; @OBJC_METH_VAR_TYPE_.264
 	.asciz	"@\"UISlider\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.266:              ; @OBJC_METH_VAR_NAME_.266
+l_OBJC_METH_VAR_NAME_.265:              ; @OBJC_METH_VAR_NAME_.265
 	.asciz	"_lowerLabel"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.267:              ; @OBJC_METH_VAR_TYPE_.267
+l_OBJC_METH_VAR_TYPE_.266:              ; @OBJC_METH_VAR_TYPE_.266
 	.asciz	"@\"UILabel\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.268:              ; @OBJC_METH_VAR_NAME_.268
+l_OBJC_METH_VAR_NAME_.267:              ; @OBJC_METH_VAR_NAME_.267
 	.asciz	"_upperLabel"
 
 	.section	__DATA,__objc_const
@@ -4419,82 +4319,82 @@ __OBJC_$_INSTANCE_VARIABLES_ARIEditingControlsView:
 	.long	32                              ; 0x20
 	.long	7                               ; 0x7
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._lowerLimit
-	.quad	l_OBJC_METH_VAR_NAME_.257
-	.quad	l_OBJC_METH_VAR_TYPE_.258
+	.quad	l_OBJC_METH_VAR_NAME_.256
+	.quad	l_OBJC_METH_VAR_TYPE_.257
 	.long	2                               ; 0x2
 	.long	4                               ; 0x4
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._upperLimit
-	.quad	l_OBJC_METH_VAR_NAME_.259
-	.quad	l_OBJC_METH_VAR_TYPE_.258
+	.quad	l_OBJC_METH_VAR_NAME_.258
+	.quad	l_OBJC_METH_VAR_TYPE_.257
 	.long	2                               ; 0x2
 	.long	4                               ; 0x4
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._currentValueTextEntry
-	.quad	l_OBJC_METH_VAR_NAME_.260
-	.quad	l_OBJC_METH_VAR_TYPE_.261
+	.quad	l_OBJC_METH_VAR_NAME_.259
+	.quad	l_OBJC_METH_VAR_TYPE_.260
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._targetSetting
-	.quad	l_OBJC_METH_VAR_NAME_.262
-	.quad	l_OBJC_METH_VAR_TYPE_.263
+	.quad	l_OBJC_METH_VAR_NAME_.261
+	.quad	l_OBJC_METH_VAR_TYPE_.262
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._slider
-	.quad	l_OBJC_METH_VAR_NAME_.264
-	.quad	l_OBJC_METH_VAR_TYPE_.265
+	.quad	l_OBJC_METH_VAR_NAME_.263
+	.quad	l_OBJC_METH_VAR_TYPE_.264
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._lowerLabel
-	.quad	l_OBJC_METH_VAR_NAME_.266
-	.quad	l_OBJC_METH_VAR_TYPE_.267
+	.quad	l_OBJC_METH_VAR_NAME_.265
+	.quad	l_OBJC_METH_VAR_TYPE_.266
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIEditingControlsView._upperLabel
-	.quad	l_OBJC_METH_VAR_NAME_.268
-	.quad	l_OBJC_METH_VAR_TYPE_.267
+	.quad	l_OBJC_METH_VAR_NAME_.267
+	.quad	l_OBJC_METH_VAR_TYPE_.266
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_PROP_NAME_ATTR_.269:             ; @OBJC_PROP_NAME_ATTR_.269
+l_OBJC_PROP_NAME_ATTR_.268:             ; @OBJC_PROP_NAME_ATTR_.268
 	.asciz	"currentValueTextEntry"
 
-l_OBJC_PROP_NAME_ATTR_.270:             ; @OBJC_PROP_NAME_ATTR_.270
+l_OBJC_PROP_NAME_ATTR_.269:             ; @OBJC_PROP_NAME_ATTR_.269
 	.asciz	"T@\"UITextField\",&,N,V_currentValueTextEntry"
 
-l_OBJC_PROP_NAME_ATTR_.271:             ; @OBJC_PROP_NAME_ATTR_.271
+l_OBJC_PROP_NAME_ATTR_.270:             ; @OBJC_PROP_NAME_ATTR_.270
 	.asciz	"targetSetting"
 
-l_OBJC_PROP_NAME_ATTR_.272:             ; @OBJC_PROP_NAME_ATTR_.272
+l_OBJC_PROP_NAME_ATTR_.271:             ; @OBJC_PROP_NAME_ATTR_.271
 	.asciz	"T@\"NSString\",&,N,V_targetSetting"
 
-l_OBJC_PROP_NAME_ATTR_.273:             ; @OBJC_PROP_NAME_ATTR_.273
+l_OBJC_PROP_NAME_ATTR_.272:             ; @OBJC_PROP_NAME_ATTR_.272
 	.asciz	"slider"
 
-l_OBJC_PROP_NAME_ATTR_.274:             ; @OBJC_PROP_NAME_ATTR_.274
+l_OBJC_PROP_NAME_ATTR_.273:             ; @OBJC_PROP_NAME_ATTR_.273
 	.asciz	"T@\"UISlider\",&,N,V_slider"
 
-l_OBJC_PROP_NAME_ATTR_.275:             ; @OBJC_PROP_NAME_ATTR_.275
+l_OBJC_PROP_NAME_ATTR_.274:             ; @OBJC_PROP_NAME_ATTR_.274
 	.asciz	"lowerLabel"
 
-l_OBJC_PROP_NAME_ATTR_.276:             ; @OBJC_PROP_NAME_ATTR_.276
+l_OBJC_PROP_NAME_ATTR_.275:             ; @OBJC_PROP_NAME_ATTR_.275
 	.asciz	"T@\"UILabel\",&,N,V_lowerLabel"
 
-l_OBJC_PROP_NAME_ATTR_.277:             ; @OBJC_PROP_NAME_ATTR_.277
+l_OBJC_PROP_NAME_ATTR_.276:             ; @OBJC_PROP_NAME_ATTR_.276
 	.asciz	"upperLabel"
 
-l_OBJC_PROP_NAME_ATTR_.278:             ; @OBJC_PROP_NAME_ATTR_.278
+l_OBJC_PROP_NAME_ATTR_.277:             ; @OBJC_PROP_NAME_ATTR_.277
 	.asciz	"T@\"UILabel\",&,N,V_upperLabel"
 
-l_OBJC_PROP_NAME_ATTR_.279:             ; @OBJC_PROP_NAME_ATTR_.279
+l_OBJC_PROP_NAME_ATTR_.278:             ; @OBJC_PROP_NAME_ATTR_.278
 	.asciz	"lowerLimit"
 
-l_OBJC_PROP_NAME_ATTR_.280:             ; @OBJC_PROP_NAME_ATTR_.280
+l_OBJC_PROP_NAME_ATTR_.279:             ; @OBJC_PROP_NAME_ATTR_.279
 	.asciz	"Tf,N,V_lowerLimit"
 
-l_OBJC_PROP_NAME_ATTR_.281:             ; @OBJC_PROP_NAME_ATTR_.281
+l_OBJC_PROP_NAME_ATTR_.280:             ; @OBJC_PROP_NAME_ATTR_.280
 	.asciz	"upperLimit"
 
-l_OBJC_PROP_NAME_ATTR_.282:             ; @OBJC_PROP_NAME_ATTR_.282
+l_OBJC_PROP_NAME_ATTR_.281:             ; @OBJC_PROP_NAME_ATTR_.281
 	.asciz	"Tf,N,V_upperLimit"
 
 	.section	__DATA,__objc_const
@@ -4502,6 +4402,7 @@ l_OBJC_PROP_NAME_ATTR_.282:             ; @OBJC_PROP_NAME_ATTR_.282
 __OBJC_$_PROP_LIST_ARIEditingControlsView:
 	.long	16                              ; 0x10
 	.long	11                              ; 0xb
+	.quad	l_OBJC_PROP_NAME_ATTR_.268
 	.quad	l_OBJC_PROP_NAME_ATTR_.269
 	.quad	l_OBJC_PROP_NAME_ATTR_.270
 	.quad	l_OBJC_PROP_NAME_ATTR_.271
@@ -4515,7 +4416,6 @@ __OBJC_$_PROP_LIST_ARIEditingControlsView:
 	.quad	l_OBJC_PROP_NAME_ATTR_.279
 	.quad	l_OBJC_PROP_NAME_ATTR_.280
 	.quad	l_OBJC_PROP_NAME_ATTR_.281
-	.quad	l_OBJC_PROP_NAME_ATTR_.282
 	.quad	l_OBJC_PROP_NAME_ATTR_
 	.quad	l_OBJC_PROP_NAME_ATTR_.209
 	.quad	l_OBJC_PROP_NAME_ATTR_.210
@@ -4531,7 +4431,7 @@ __OBJC_CLASS_RO_$_ARIEditingControlsView:
 	.long	8                               ; 0x8
 	.long	56                              ; 0x38
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.248
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARIEditingControlsView@AUTH(da,49936,addr)
 	.quad	__OBJC_CLASS_PROTOCOLS_$_ARIEditingControlsView
@@ -4560,6 +4460,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

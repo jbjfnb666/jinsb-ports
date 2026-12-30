@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -563,15 +563,14 @@ lCPI5_0:
 	.cfi_offset w24, -64
 	.cfi_offset b8, -72
 	.cfi_offset b9, -80
-	mov	x19, x2
 	mov	x20, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh76:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.54@PAGE
 Lloh77:
 	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.54@PAGEOFF]
-	mov	x0, x19
 	mov	x1, x21
 	bl	_objc_msgSend
 	mov	x29, x29
@@ -632,7 +631,7 @@ Lloh89:
 	str	x20, [sp, #32]
 	mov	x0, x19
 	bl	_objc_retain
-	str	x19, [sp, #40]
+	str	x0, [sp, #40]
 Lloh90:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.70@PAGE
 Lloh91:
@@ -2036,33 +2035,13 @@ Lloh292:
 "-[ARILabelView setTextField:]":        ; @"\01-[ARILabelView setTextField:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh293:
 	adrp	x8, _OBJC_IVAR_$_ARILabelView._textField@PAGE
 Lloh294:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARILabelView._textField@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp8
-	brk	#0xc471
-Ltmp8:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh293, Lloh294
 	.cfi_endproc
                                         ; -- End function
@@ -2174,9 +2153,9 @@ Lloh312:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp9
+	tbz	x16, #62, Ltmp8
 	brk	#0xc471
-Ltmp9:
+Ltmp8:
 	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh311, Lloh312
 	.loh AdrpLdr	Lloh309, Lloh310
@@ -3658,49 +3637,49 @@ _OBJC_METACLASS_$_ARILabelView:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARILabelView@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.249:                 ; @OBJC_CLASS_NAME_.249
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\005"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.250:              ; @OBJC_METH_VAR_TYPE_.250
+l_OBJC_METH_VAR_TYPE_.249:              ; @OBJC_METH_VAR_TYPE_.249
 	.asciz	"@28@0:8@16B24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.251:              ; @OBJC_METH_VAR_NAME_.251
+l_OBJC_METH_VAR_NAME_.250:              ; @OBJC_METH_VAR_NAME_.250
 	.asciz	"updateLabelVisibility:"
 
-l_OBJC_METH_VAR_NAME_.252:              ; @OBJC_METH_VAR_NAME_.252
+l_OBJC_METH_VAR_NAME_.251:              ; @OBJC_METH_VAR_NAME_.251
 	.asciz	"updateView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.253:              ; @OBJC_METH_VAR_TYPE_.253
+l_OBJC_METH_VAR_TYPE_.252:              ; @OBJC_METH_VAR_TYPE_.252
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.254:              ; @OBJC_METH_VAR_NAME_.254
+l_OBJC_METH_VAR_NAME_.253:              ; @OBJC_METH_VAR_NAME_.253
 	.asciz	"textField"
 
-l_OBJC_METH_VAR_NAME_.255:              ; @OBJC_METH_VAR_NAME_.255
+l_OBJC_METH_VAR_NAME_.254:              ; @OBJC_METH_VAR_NAME_.254
 	.asciz	"setTextField:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.256:              ; @OBJC_METH_VAR_TYPE_.256
+l_OBJC_METH_VAR_TYPE_.255:              ; @OBJC_METH_VAR_TYPE_.255
 	.asciz	"{CGPoint=dd}16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.257:              ; @OBJC_METH_VAR_NAME_.257
+l_OBJC_METH_VAR_NAME_.256:              ; @OBJC_METH_VAR_NAME_.256
 	.asciz	"setPortraitOrigin:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.258:              ; @OBJC_METH_VAR_TYPE_.258
+l_OBJC_METH_VAR_TYPE_.257:              ; @OBJC_METH_VAR_TYPE_.257
 	.asciz	"v32@0:8{CGPoint=dd}16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.259:              ; @OBJC_METH_VAR_NAME_.259
+l_OBJC_METH_VAR_NAME_.258:              ; @OBJC_METH_VAR_NAME_.258
 	.asciz	"setLandscapeOrigin:"
 
-l_OBJC_METH_VAR_NAME_.260:              ; @OBJC_METH_VAR_NAME_.260
+l_OBJC_METH_VAR_NAME_.259:              ; @OBJC_METH_VAR_NAME_.259
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -3721,16 +3700,16 @@ __OBJC_$_INSTANCE_METHODS_ARILabelView:
 	.quad	l_OBJC_METH_VAR_TYPE_.183
 	.quad	"-[ARILabelView loadRawText]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.49
-	.quad	l_OBJC_METH_VAR_TYPE_.250
+	.quad	l_OBJC_METH_VAR_TYPE_.249
 	.quad	"-[ARILabelView processRawText:isScheduledUpdate:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.251
+	.quad	l_OBJC_METH_VAR_NAME_.250
 	.quad	l_OBJC_METH_VAR_TYPE_.221
 	.quad	"-[ARILabelView updateLabelVisibility:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.252
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_NAME_.251
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARILabelView updateView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.130
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARILabelView updateAnchors]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.219
 	.quad	l_OBJC_METH_VAR_TYPE_.179
@@ -3742,76 +3721,76 @@ __OBJC_$_INSTANCE_METHODS_ARILabelView:
 	.quad	l_OBJC_METH_VAR_TYPE_.221
 	.quad	"-[ARILabelView saveTextValue:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.4
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARILabelView endTextEntry]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.158
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARILabelView didMoveToSuperview]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.168
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARILabelView removeFromSuperview]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.254
+	.quad	l_OBJC_METH_VAR_NAME_.253
 	.quad	l_OBJC_METH_VAR_TYPE_.183
 	.quad	"-[ARILabelView textField]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.255
+	.quad	l_OBJC_METH_VAR_NAME_.254
 	.quad	l_OBJC_METH_VAR_TYPE_.221
 	.quad	"-[ARILabelView setTextField:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.140
-	.quad	l_OBJC_METH_VAR_TYPE_.256
+	.quad	l_OBJC_METH_VAR_TYPE_.255
 	.quad	"-[ARILabelView portraitOrigin]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.257
-	.quad	l_OBJC_METH_VAR_TYPE_.258
+	.quad	l_OBJC_METH_VAR_NAME_.256
+	.quad	l_OBJC_METH_VAR_TYPE_.257
 	.quad	"-[ARILabelView setPortraitOrigin:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.142
-	.quad	l_OBJC_METH_VAR_TYPE_.256
+	.quad	l_OBJC_METH_VAR_TYPE_.255
 	.quad	"-[ARILabelView landscapeOrigin]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.259
-	.quad	l_OBJC_METH_VAR_TYPE_.258
+	.quad	l_OBJC_METH_VAR_NAME_.258
+	.quad	l_OBJC_METH_VAR_TYPE_.257
 	.quad	"-[ARILabelView setLandscapeOrigin:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.260
-	.quad	l_OBJC_METH_VAR_TYPE_.253
+	.quad	l_OBJC_METH_VAR_NAME_.259
+	.quad	l_OBJC_METH_VAR_TYPE_.252
 	.quad	"-[ARILabelView .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.261:              ; @OBJC_METH_VAR_NAME_.261
+l_OBJC_METH_VAR_NAME_.260:              ; @OBJC_METH_VAR_NAME_.260
 	.asciz	"_rawText"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.262:              ; @OBJC_METH_VAR_TYPE_.262
+l_OBJC_METH_VAR_TYPE_.261:              ; @OBJC_METH_VAR_TYPE_.261
 	.asciz	"@\"NSString\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.263:              ; @OBJC_METH_VAR_NAME_.263
+l_OBJC_METH_VAR_NAME_.262:              ; @OBJC_METH_VAR_NAME_.262
 	.asciz	"_labelTopAnchor"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.264:              ; @OBJC_METH_VAR_TYPE_.264
+l_OBJC_METH_VAR_TYPE_.263:              ; @OBJC_METH_VAR_TYPE_.263
 	.asciz	"@\"NSLayoutConstraint\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.265:              ; @OBJC_METH_VAR_NAME_.265
+l_OBJC_METH_VAR_NAME_.264:              ; @OBJC_METH_VAR_NAME_.264
 	.asciz	"_labelLeadingAnchor"
 
-l_OBJC_METH_VAR_NAME_.266:              ; @OBJC_METH_VAR_NAME_.266
+l_OBJC_METH_VAR_NAME_.265:              ; @OBJC_METH_VAR_NAME_.265
 	.asciz	"_labelTrailingAnchor"
 
-l_OBJC_METH_VAR_NAME_.267:              ; @OBJC_METH_VAR_NAME_.267
+l_OBJC_METH_VAR_NAME_.266:              ; @OBJC_METH_VAR_NAME_.266
 	.asciz	"_textField"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.268:              ; @OBJC_METH_VAR_TYPE_.268
+l_OBJC_METH_VAR_TYPE_.267:              ; @OBJC_METH_VAR_TYPE_.267
 	.asciz	"@\"UITextField\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.269:              ; @OBJC_METH_VAR_NAME_.269
+l_OBJC_METH_VAR_NAME_.268:              ; @OBJC_METH_VAR_NAME_.268
 	.asciz	"_portraitOrigin"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.270:              ; @OBJC_METH_VAR_TYPE_.270
+l_OBJC_METH_VAR_TYPE_.269:              ; @OBJC_METH_VAR_TYPE_.269
 	.asciz	"{CGPoint=\"x\"d\"y\"d}"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.271:              ; @OBJC_METH_VAR_NAME_.271
+l_OBJC_METH_VAR_NAME_.270:              ; @OBJC_METH_VAR_NAME_.270
 	.asciz	"_landscapeOrigin"
 
 	.section	__DATA,__objc_const
@@ -3820,58 +3799,58 @@ __OBJC_$_INSTANCE_VARIABLES_ARILabelView:
 	.long	32                              ; 0x20
 	.long	7                               ; 0x7
 	.quad	_OBJC_IVAR_$_ARILabelView._rawText
-	.quad	l_OBJC_METH_VAR_NAME_.261
-	.quad	l_OBJC_METH_VAR_TYPE_.262
+	.quad	l_OBJC_METH_VAR_NAME_.260
+	.quad	l_OBJC_METH_VAR_TYPE_.261
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARILabelView._labelTopAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.263
-	.quad	l_OBJC_METH_VAR_TYPE_.264
+	.quad	l_OBJC_METH_VAR_NAME_.262
+	.quad	l_OBJC_METH_VAR_TYPE_.263
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARILabelView._labelLeadingAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.265
-	.quad	l_OBJC_METH_VAR_TYPE_.264
+	.quad	l_OBJC_METH_VAR_NAME_.264
+	.quad	l_OBJC_METH_VAR_TYPE_.263
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARILabelView._labelTrailingAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.266
-	.quad	l_OBJC_METH_VAR_TYPE_.264
+	.quad	l_OBJC_METH_VAR_NAME_.265
+	.quad	l_OBJC_METH_VAR_TYPE_.263
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARILabelView._textField
-	.quad	l_OBJC_METH_VAR_NAME_.267
-	.quad	l_OBJC_METH_VAR_TYPE_.268
+	.quad	l_OBJC_METH_VAR_NAME_.266
+	.quad	l_OBJC_METH_VAR_TYPE_.267
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARILabelView._portraitOrigin
-	.quad	l_OBJC_METH_VAR_NAME_.269
-	.quad	l_OBJC_METH_VAR_TYPE_.270
+	.quad	l_OBJC_METH_VAR_NAME_.268
+	.quad	l_OBJC_METH_VAR_TYPE_.269
 	.long	3                               ; 0x3
 	.long	16                              ; 0x10
 	.quad	_OBJC_IVAR_$_ARILabelView._landscapeOrigin
-	.quad	l_OBJC_METH_VAR_NAME_.271
-	.quad	l_OBJC_METH_VAR_TYPE_.270
+	.quad	l_OBJC_METH_VAR_NAME_.270
+	.quad	l_OBJC_METH_VAR_TYPE_.269
 	.long	3                               ; 0x3
 	.long	16                              ; 0x10
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_PROP_NAME_ATTR_.272:             ; @OBJC_PROP_NAME_ATTR_.272
+l_OBJC_PROP_NAME_ATTR_.271:             ; @OBJC_PROP_NAME_ATTR_.271
 	.asciz	"textField"
 
-l_OBJC_PROP_NAME_ATTR_.273:             ; @OBJC_PROP_NAME_ATTR_.273
+l_OBJC_PROP_NAME_ATTR_.272:             ; @OBJC_PROP_NAME_ATTR_.272
 	.asciz	"T@\"UITextField\",&,N,V_textField"
 
-l_OBJC_PROP_NAME_ATTR_.274:             ; @OBJC_PROP_NAME_ATTR_.274
+l_OBJC_PROP_NAME_ATTR_.273:             ; @OBJC_PROP_NAME_ATTR_.273
 	.asciz	"portraitOrigin"
 
-l_OBJC_PROP_NAME_ATTR_.275:             ; @OBJC_PROP_NAME_ATTR_.275
+l_OBJC_PROP_NAME_ATTR_.274:             ; @OBJC_PROP_NAME_ATTR_.274
 	.asciz	"T{CGPoint=dd},N,V_portraitOrigin"
 
-l_OBJC_PROP_NAME_ATTR_.276:             ; @OBJC_PROP_NAME_ATTR_.276
+l_OBJC_PROP_NAME_ATTR_.275:             ; @OBJC_PROP_NAME_ATTR_.275
 	.asciz	"landscapeOrigin"
 
-l_OBJC_PROP_NAME_ATTR_.277:             ; @OBJC_PROP_NAME_ATTR_.277
+l_OBJC_PROP_NAME_ATTR_.276:             ; @OBJC_PROP_NAME_ATTR_.276
 	.asciz	"T{CGPoint=dd},N,V_landscapeOrigin"
 
 	.section	__DATA,__objc_const
@@ -3879,12 +3858,12 @@ l_OBJC_PROP_NAME_ATTR_.277:             ; @OBJC_PROP_NAME_ATTR_.277
 __OBJC_$_PROP_LIST_ARILabelView:
 	.long	16                              ; 0x10
 	.long	7                               ; 0x7
+	.quad	l_OBJC_PROP_NAME_ATTR_.271
 	.quad	l_OBJC_PROP_NAME_ATTR_.272
 	.quad	l_OBJC_PROP_NAME_ATTR_.273
 	.quad	l_OBJC_PROP_NAME_ATTR_.274
 	.quad	l_OBJC_PROP_NAME_ATTR_.275
 	.quad	l_OBJC_PROP_NAME_ATTR_.276
-	.quad	l_OBJC_PROP_NAME_ATTR_.277
 	.quad	l_OBJC_PROP_NAME_ATTR_
 	.quad	l_OBJC_PROP_NAME_ATTR_.210
 	.quad	l_OBJC_PROP_NAME_ATTR_.211
@@ -3900,7 +3879,7 @@ __OBJC_CLASS_RO_$_ARILabelView:
 	.long	8                               ; 0x8
 	.long	80                              ; 0x50
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.249
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARILabelView@AUTH(da,49936,addr)
 	.quad	__OBJC_CLASS_PROTOCOLS_$_ARILabelView
@@ -3928,6 +3907,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

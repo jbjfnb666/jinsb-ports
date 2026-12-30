@@ -1,0 +1,27 @@
+{
+  "id": "com.ginsu.docksearch",
+  "name": "DockSearch",
+  "version": "1.0",
+  "author": "Ginsu (ported to jinsb)",
+  "section": "Dock",
+  "description": "Adds a search bar to the dock. Tap it, type a query or a web address and press return to search or open it. A port of Ginsu's DockSearch.",
+  "prefs": [
+    {
+      "key": "engine",
+      "title": "Search engine",
+      "kind": "choice",
+      "default": "Google",
+      "options": ["Google", "Baidu", "Bing", "Yahoo", "DuckDuckGo", "YouTube"]
+    },
+    {
+      "key": "below",
+      "title": "Put the bar below the dock icons",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Tap the bar in the dock to search; while you type it moves to the top of the screen above the keyboard. Enter a web address to open it directly."
+    }
+  ]
+}

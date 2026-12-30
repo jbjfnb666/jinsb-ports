@@ -1,11 +1,6 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
-                                        ; Start of file scope inline assembly
-	.linker_option "-framework", "CydiaSubstrate"
-
-
-                                        ; End of file scope inline assembly
 	.section	__TEXT,__text,regular,pure_instructions
 	.p2align	2                               ; -- Begin function _ZL24_logosLocalCtor_b2edea14iPPcS0_
 __ZL24_logosLocalCtor_b2edea14iPPcS0_:  ; @_ZL24_logosLocalCtor_b2edea14iPPcS0_
@@ -667,13 +662,13 @@ Lfunc_begin1:
 	.cfi_offset w22, -48
 	.cfi_offset b8, -56
 	.cfi_offset b9, -64
-	mov	x19, x2
 	mov.16b	v8, v1
 	mov.16b	v9, v0
 	mov	x20, x1
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh92:
 	adrp	x8, __ZL91_logos_orig$_ungrouped$SBIconController$viewWillTransitionToSize$withTransitionCoordinator$@PAGE
 Lloh93:
@@ -854,11 +849,11 @@ Lfunc_begin3:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
 	mov	x20, x1
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh102:
 	adrp	x8, __ZL65_logos_orig$_ungrouped$SpringBoard$applicationDidFinishLaunching$@PAGE
 Lloh103:
@@ -1027,13 +1022,13 @@ Lfunc_begin4:
 	.cfi_offset w22, -48
 	.cfi_offset b8, -56
 	.cfi_offset b9, -64
-	mov	x19, x2
 	mov.16b	v8, v1
 	mov.16b	v9, v0
 	mov	x20, x1
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh114:
 	adrp	x8, __ZL108_logos_orig$HomeScreenCallbacks17$SBRootFolderController$viewWillTransitionToSize$withTransitionCoordinator$@PAGE
 Lloh115:
@@ -1321,11 +1316,11 @@ Lfunc_begin7:
 	.cfi_offset w24, -64
 	mov	x20, x4
 	mov	x21, x3
-	mov	x19, x2
 	mov	x22, x1
 	mov	x23, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh140:
 	adrp	x8, __ZL66_logos_orig$ZenithFix$SBIconListModel$insertIcons$atIndex$options$@PAGE
 Lloh141:
@@ -1436,11 +1431,11 @@ Lfunc_begin8:
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
 	mov	x20, x3
-	mov	x19, x2
 	mov	x21, x1
 	mov	x22, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh142:
 	adrp	x8, __ZL57_logos_orig$ZenithFix$SBIconListModel$insertIcon$atIndex$@PAGE
 Lloh143:
@@ -1877,10 +1872,11 @@ Lloh201:
 	stp	x16, x8, [sp, #16]
 	mov	x0, x19
 	bl	_objc_retain
-	str	x19, [sp, #32]
+	str	x0, [sp, #32]
 	mov	x0, x20
 	bl	_objc_retain
-	str	x20, [sp, #40]
+	mov	x23, x0
+	str	x0, [sp, #40]
 Ltmp153:
 	mov	x0, sp
 	bl	_rl_guard
@@ -1888,12 +1884,12 @@ Ltmp153:
 	bl	_objc_retainAutoreleasedReturnValue
 Ltmp154:
 ; %bb.22:
-	mov	x23, x0
+	mov	x24, x0
 	mov	x0, x21
 	mov	x1, x22
-	mov	x2, x23
+	mov	x2, x24
 	bl	_dispatch_after
-	mov	x0, x23
+	mov	x0, x24
 	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
@@ -1901,7 +1897,7 @@ Ltmp154:
 	bl	_objc_release
 	ldr	x0, [sp, #32]
 	bl	_objc_release
-	mov	x0, x20
+	mov	x0, x23
 	bl	_objc_release
 LBB14_23:
 	mov	x0, x19

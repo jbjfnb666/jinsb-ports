@@ -1,0 +1,59 @@
+{
+  "id": "com.ginsu.killcontrol",
+  "name": "KillControl",
+  "version": "1.0",
+  "author": "Ginsu (ported to jinsb)",
+  "section": "App Switcher",
+  "description": "Swipe down on a card in the app switcher to kill every app, optionally asking first, and kill apps when the device locks. A port of Ginsu's KillControl.",
+  "prefs": [
+    {
+      "key": "swipeDown",
+      "title": "Swipe down to kill all apps",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "ask",
+      "title": "Ask before killing",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "nowPlaying",
+      "title": "Protect the app that is playing",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "killOnLock",
+      "title": "Kill apps when the device locks",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "lockButtonOnly",
+      "title": "Only when locked with the side button",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "lockGrace",
+      "title": "Grace period after locking (s)",
+      "kind": "slider",
+      "default": 0,
+      "min": 0,
+      "max": 60,
+      "step": 5
+    },
+    {
+      "key": "whitelist",
+      "title": "Protected apps (bundle IDs, comma-separated)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "kind": "note",
+      "title": "Bundle IDs look like com.apple.mobilesafari. Protected apps are skipped. The long-press whitelist gesture, lock badges, chosen-apps-only killing, launch rules and the open-in-background rule of the original tweak are not included."
+    }
+  ]
+}

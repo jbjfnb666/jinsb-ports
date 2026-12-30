@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -593,33 +593,13 @@ Lloh83:
 "-[ARISettingCell setOpLabel:]":        ; @"\01-[ARISettingCell setOpLabel:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh84:
 	adrp	x8, _OBJC_IVAR_$_ARISettingCell._opLabel@PAGE
 Lloh85:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISettingCell._opLabel@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp0
-	brk	#0xc471
-Ltmp0:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh84, Lloh85
 	.cfi_endproc
                                         ; -- End function
@@ -641,33 +621,13 @@ Lloh87:
 "-[ARISettingCell setImg:]":            ; @"\01-[ARISettingCell setImg:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh88:
 	adrp	x8, _OBJC_IVAR_$_ARISettingCell._img@PAGE
 Lloh89:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISettingCell._img@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp1
-	brk	#0xc471
-Ltmp1:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh88, Lloh89
 	.cfi_endproc
                                         ; -- End function
@@ -702,9 +662,9 @@ Lloh93:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp2
+	tbz	x16, #62, Ltmp0
 	brk	#0xc471
-Ltmp2:
+Ltmp0:
 	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh92, Lloh93
 	.loh AdrpLdr	Lloh90, Lloh91
@@ -1049,8 +1009,8 @@ _OBJC_METACLASS_$_ARISettingCell:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARISettingCell@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.60:                  ; @OBJC_CLASS_NAME_.60
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\002"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -1058,22 +1018,22 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.61:               ; @OBJC_METH_VAR_NAME_.61
+l_OBJC_METH_VAR_NAME_.60:               ; @OBJC_METH_VAR_NAME_.60
 	.asciz	"opLabel"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.62:               ; @OBJC_METH_VAR_TYPE_.62
+l_OBJC_METH_VAR_TYPE_.61:               ; @OBJC_METH_VAR_TYPE_.61
 	.asciz	"@16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.63:               ; @OBJC_METH_VAR_TYPE_.63
+l_OBJC_METH_VAR_TYPE_.62:               ; @OBJC_METH_VAR_TYPE_.62
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.64:               ; @OBJC_METH_VAR_NAME_.64
+l_OBJC_METH_VAR_NAME_.63:               ; @OBJC_METH_VAR_NAME_.63
 	.asciz	".cxx_destruct"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.65:               ; @OBJC_METH_VAR_TYPE_.65
+l_OBJC_METH_VAR_TYPE_.64:               ; @OBJC_METH_VAR_TYPE_.64
 	.asciz	"v16@0:8"
 
 	.section	__DATA,__objc_const
@@ -1084,36 +1044,36 @@ __OBJC_$_INSTANCE_METHODS_ARISettingCell:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARISettingCell initWithFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.61
-	.quad	l_OBJC_METH_VAR_TYPE_.62
+	.quad	l_OBJC_METH_VAR_NAME_.60
+	.quad	l_OBJC_METH_VAR_TYPE_.61
 	.quad	"-[ARISettingCell opLabel]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.41
-	.quad	l_OBJC_METH_VAR_TYPE_.63
+	.quad	l_OBJC_METH_VAR_TYPE_.62
 	.quad	"-[ARISettingCell setOpLabel:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.54
-	.quad	l_OBJC_METH_VAR_TYPE_.62
+	.quad	l_OBJC_METH_VAR_TYPE_.61
 	.quad	"-[ARISettingCell img]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.50
-	.quad	l_OBJC_METH_VAR_TYPE_.63
+	.quad	l_OBJC_METH_VAR_TYPE_.62
 	.quad	"-[ARISettingCell setImg:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.64
-	.quad	l_OBJC_METH_VAR_TYPE_.65
+	.quad	l_OBJC_METH_VAR_NAME_.63
+	.quad	l_OBJC_METH_VAR_TYPE_.64
 	.quad	"-[ARISettingCell .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.66:               ; @OBJC_METH_VAR_NAME_.66
+l_OBJC_METH_VAR_NAME_.65:               ; @OBJC_METH_VAR_NAME_.65
 	.asciz	"_opLabel"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.67:               ; @OBJC_METH_VAR_TYPE_.67
+l_OBJC_METH_VAR_TYPE_.66:               ; @OBJC_METH_VAR_TYPE_.66
 	.asciz	"@\"UILabel\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.68:               ; @OBJC_METH_VAR_NAME_.68
+l_OBJC_METH_VAR_NAME_.67:               ; @OBJC_METH_VAR_NAME_.67
 	.asciz	"_img"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.69:               ; @OBJC_METH_VAR_TYPE_.69
+l_OBJC_METH_VAR_TYPE_.68:               ; @OBJC_METH_VAR_TYPE_.68
 	.asciz	"@\"UIImageView\""
 
 	.section	__DATA,__objc_const
@@ -1122,13 +1082,13 @@ __OBJC_$_INSTANCE_VARIABLES_ARISettingCell:
 	.long	32                              ; 0x20
 	.long	2                               ; 0x2
 	.quad	_OBJC_IVAR_$_ARISettingCell._opLabel
-	.quad	l_OBJC_METH_VAR_NAME_.66
-	.quad	l_OBJC_METH_VAR_TYPE_.67
+	.quad	l_OBJC_METH_VAR_NAME_.65
+	.quad	l_OBJC_METH_VAR_TYPE_.66
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARISettingCell._img
-	.quad	l_OBJC_METH_VAR_NAME_.68
-	.quad	l_OBJC_METH_VAR_TYPE_.69
+	.quad	l_OBJC_METH_VAR_NAME_.67
+	.quad	l_OBJC_METH_VAR_TYPE_.68
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -1136,13 +1096,13 @@ __OBJC_$_INSTANCE_VARIABLES_ARISettingCell:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"opLabel"
 
-l_OBJC_PROP_NAME_ATTR_.70:              ; @OBJC_PROP_NAME_ATTR_.70
+l_OBJC_PROP_NAME_ATTR_.69:              ; @OBJC_PROP_NAME_ATTR_.69
 	.asciz	"T@\"UILabel\",&,N,V_opLabel"
 
-l_OBJC_PROP_NAME_ATTR_.71:              ; @OBJC_PROP_NAME_ATTR_.71
+l_OBJC_PROP_NAME_ATTR_.70:              ; @OBJC_PROP_NAME_ATTR_.70
 	.asciz	"img"
 
-l_OBJC_PROP_NAME_ATTR_.72:              ; @OBJC_PROP_NAME_ATTR_.72
+l_OBJC_PROP_NAME_ATTR_.71:              ; @OBJC_PROP_NAME_ATTR_.71
 	.asciz	"T@\"UIImageView\",&,N,V_img"
 
 	.section	__DATA,__objc_const
@@ -1151,9 +1111,9 @@ __OBJC_$_PROP_LIST_ARISettingCell:
 	.long	16                              ; 0x10
 	.long	2                               ; 0x2
 	.quad	l_OBJC_PROP_NAME_ATTR_
+	.quad	l_OBJC_PROP_NAME_ATTR_.69
 	.quad	l_OBJC_PROP_NAME_ATTR_.70
 	.quad	l_OBJC_PROP_NAME_ATTR_.71
-	.quad	l_OBJC_PROP_NAME_ATTR_.72
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_ARISettingCell"
 __OBJC_CLASS_RO_$_ARISettingCell:
@@ -1161,7 +1121,7 @@ __OBJC_CLASS_RO_$_ARISettingCell:
 	.long	8                               ; 0x8
 	.long	24                              ; 0x18
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.60
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARISettingCell@AUTH(da,49936,addr)
 	.quad	0
@@ -1186,6 +1146,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

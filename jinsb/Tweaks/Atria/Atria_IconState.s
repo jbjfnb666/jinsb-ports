@@ -1,11 +1,6 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
-                                        ; Start of file scope inline assembly
-	.linker_option "-framework", "CydiaSubstrate"
-
-
-                                        ; End of file scope inline assembly
 	.section	__TEXT,__text,regular,pure_instructions
 	.p2align	2                               ; -- Begin function _ZL24_logosLocalCtor_59884cf5iPPcS0_
 __ZL24_logosLocalCtor_59884cf5iPPcS0_:  ; @_ZL24_logosLocalCtor_59884cf5iPPcS0_

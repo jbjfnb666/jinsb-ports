@@ -1,0 +1,77 @@
+{
+  "id": "com.ginsu.dodo",
+  "name": "Dodo",
+  "version": "1.0",
+  "author": "Ginsu (ported to jinsb)",
+  "section": "Lock Screen",
+  "description": "Dodo-style Lock Screen: moves the clock and date to the bottom-left with a custom format, hides the stock lock-screen chrome (clock, quick actions, lock icon, hints, home bar), and lifts notifications above the clock. The stock media player and notifications are kept.",
+  "prefs": [
+    {
+      "key": "replaceClock",
+      "title": "Dodo clock at the bottom",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "timeFormat",
+      "title": "Time format",
+      "kind": "text",
+      "default": "h:mm"
+    },
+    {
+      "key": "dateFormat",
+      "title": "Date format",
+      "kind": "text",
+      "default": "EEEE, MMMM d"
+    },
+    {
+      "key": "timeSize",
+      "title": "Time size (pt)",
+      "kind": "slider",
+      "default": 50,
+      "min": 24,
+      "max": 84,
+      "step": 2
+    },
+    {
+      "key": "dateSize",
+      "title": "Date size (pt)",
+      "kind": "slider",
+      "default": 15,
+      "min": 8,
+      "max": 28,
+      "step": 1
+    },
+    {
+      "key": "bottomOffset",
+      "title": "Distance from the bottom (pt)",
+      "kind": "slider",
+      "default": 44,
+      "min": 0,
+      "max": 140,
+      "step": 2
+    },
+    {
+      "key": "hideQuickActions",
+      "title": "Hide flashlight and camera buttons",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "hideChrome",
+      "title": "Hide lock icon, page dots, hints and home bar",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "notificationsUp",
+      "title": "Move notifications above the clock",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "Date patterns: HH 24-hour, h 12-hour, mm minutes, ss seconds, a AM/PM, EEEE weekday, MMMM month, d day, yyyy year. Wrap literal text in 'quotes'."
+    }
+  ]
+}

@@ -1,11 +1,6 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
-                                        ; Start of file scope inline assembly
-	.linker_option "-framework", "CydiaSubstrate"
-
-
-                                        ; End of file scope inline assembly
 	.section	__TEXT,__text,regular,pure_instructions
 	.p2align	2                               ; -- Begin function _ZL24_logosLocalCtor_c16daf74iPPcS0_
 __ZL24_logosLocalCtor_c16daf74iPPcS0_:  ; @_ZL24_logosLocalCtor_c16daf74iPPcS0_
@@ -804,30 +799,11 @@ Lcst_end3:
 __ZL71_logos_method$AppLibraryFix$SBHLibraryViewController$listLayoutProviderP24SBHLibraryViewControllerP13objc_selector: ; @"_ZL71_logos_method$AppLibraryFix$SBHLibraryViewController$listLayoutProviderP24SBHLibraryViewControllerP13objc_selector"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
 Lloh94:
 	adrp	x8, __ZL24fixedLayoutForAppLibrary@PAGE
 Lloh95:
-	ldr	x19, [x8, __ZL24fixedLayoutForAppLibrary@PAGEOFF]
-	mov	x0, x19
-	bl	_objc_retain
-	mov	x0, x19
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp75
-	brk	#0xc471
-Ltmp75:
-	b	_objc_autoreleaseReturnValue
+	ldr	x0, [x8, __ZL24fixedLayoutForAppLibrary@PAGEOFF]
+	b	_objc_retainAutoreleaseReturnValue
 	.loh AdrpLdr	Lloh94, Lloh95
 	.cfi_endproc
                                         ; -- End function
@@ -853,11 +829,11 @@ Lfunc_begin4:
 	.cfi_offset w22, -48
 	.cfi_offset w23, -56
 	.cfi_offset w24, -64
-	mov	x19, x2
 	mov	x20, x1
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 	adrp	x23, __ZL24fixedLayoutForAppLibrary@PAGE
 	ldr	x2, [x23, __ZL24fixedLayoutForAppLibrary@PAGEOFF]
 	cbnz	x2, LBB5_8
@@ -928,9 +904,9 @@ Ltmp71:
 	ldp	x24, x23, [sp], #64             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp76
+	tbz	x16, #62, Ltmp75
 	brk	#0xc471
-Ltmp76:
+Ltmp75:
 	b	_objc_release
 LBB5_10:
 Ltmp69:

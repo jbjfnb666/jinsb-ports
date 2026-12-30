@@ -1,0 +1,56 @@
+{
+  "id": "com.ginsu.androbar",
+  "name": "AndroBar",
+  "version": "1.0",
+  "author": "Ginsu (ported to jinsb)",
+  "section": "Navigation",
+  "description": "Android-style navigation bar: a floating bar with Back, Home and Recents buttons over SpringBoard, apps and (optionally) the Home Screen. Apps end above the bar and the system home bar is hidden.",
+  "prefs": [
+    {
+      "key": "showOnHome",
+      "title": "Show on Home Screen",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "showOnLock",
+      "title": "Show on Lock Screen",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "height",
+      "title": "Bar height (pt)",
+      "kind": "slider",
+      "default": 40,
+      "min": 28,
+      "max": 56,
+      "step": 2
+    },
+    {
+      "key": "bottomOffset",
+      "title": "Distance from the bottom (pt)",
+      "kind": "slider",
+      "default": 0,
+      "min": 0,
+      "max": 60,
+      "step": 2
+    },
+    {
+      "key": "reserveApps",
+      "title": "End apps above the bar",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "hideHomeBar",
+      "title": "Hide the system home bar",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "Back closes whatever is covering the app, then closes Home Screen overlays, returns to the app that opened this one when the status-bar link allows it, and otherwise goes Home. The Home Screen, Control Center and alerts are not resized in this port."
+    }
+  ]
+}

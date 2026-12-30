@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -303,7 +303,6 @@ LBB0_2:
 	.cfi_offset w24, -64
 	.cfi_offset w25, -72
 	.cfi_offset w26, -80
-	mov	x19, x2
 	mov	x20, x0
 Lloh59:
 	adrp	x8, ___stack_chk_guard@GOTPAGE
@@ -318,6 +317,7 @@ Lloh63:
 	ldr	x21, [x8, _OBJC_CLASSLIST_REFERENCES_$_.34@PAGEOFF]
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 	mov	x0, x21
 	bl	_objc_alloc_init
 Lloh64:
@@ -529,10 +529,10 @@ Ltmp0:
 	.cfi_offset w24, -64
 	.cfi_offset w25, -72
 	.cfi_offset w26, -80
-	mov	x21, x2
 	mov	x19, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x21, x0
 Lloh95:
 	adrp	x8, _OBJC_IVAR_$_ARIWelcomeLabelView._calendar@PAGE
 Lloh96:
@@ -783,23 +783,23 @@ Ltmp1:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
+	mov	x0, x2
 Lloh137:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.51@PAGE
 Lloh138:
-	ldr	x20, [x8, _OBJC_CLASSLIST_REFERENCES_$_.51@PAGEOFF]
+	ldr	x19, [x8, _OBJC_CLASSLIST_REFERENCES_$_.51@PAGEOFF]
 Lloh139:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.53@PAGE
 Lloh140:
-	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.53@PAGEOFF]
-	mov	x0, x2
+	ldr	x20, [x8, _OBJC_SELECTOR_REFERENCES_.53@PAGEOFF]
 	bl	_objc_retain
-	mov	x0, x20
-	mov	x1, x21
+	mov	x21, x0
+	mov	x0, x19
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x20, x0
+	mov	x19, x0
 Lloh141:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.97@PAGE
 Lloh142:
@@ -808,11 +808,11 @@ Lloh143:
 	adrp	x3, l__unnamed_cfstring_.56@PAGE
 Lloh144:
 	add	x3, x3, l__unnamed_cfstring_.56@PAGEOFF
-	mov	x2, x19
+	mov	x2, x21
 	bl	_objc_msgSend
-	mov	x0, x19
+	mov	x0, x21
 	bl	_objc_release
-	mov	x0, x20
+	mov	x0, x19
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
@@ -1620,8 +1620,8 @@ _OBJC_METACLASS_$_ARIWelcomeLabelView:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARIWelcomeLabelView@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.113:                 ; @OBJC_CLASS_NAME_.113
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\004"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -1629,34 +1629,34 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.114:              ; @OBJC_METH_VAR_NAME_.114
+l_OBJC_METH_VAR_NAME_.113:              ; @OBJC_METH_VAR_NAME_.113
 	.asciz	"setupTextField:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.115:              ; @OBJC_METH_VAR_TYPE_.115
+l_OBJC_METH_VAR_TYPE_.114:              ; @OBJC_METH_VAR_TYPE_.114
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.116:              ; @OBJC_METH_VAR_NAME_.116
+l_OBJC_METH_VAR_NAME_.115:              ; @OBJC_METH_VAR_NAME_.115
 	.asciz	"loadRawText"
 
-l_OBJC_METH_VAR_NAME_.117:              ; @OBJC_METH_VAR_NAME_.117
+l_OBJC_METH_VAR_NAME_.116:              ; @OBJC_METH_VAR_NAME_.116
 	.asciz	"processRawText:isScheduledUpdate:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.118:              ; @OBJC_METH_VAR_TYPE_.118
+l_OBJC_METH_VAR_TYPE_.117:              ; @OBJC_METH_VAR_TYPE_.117
 	.asciz	"@28@0:8@16B24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.119:              ; @OBJC_METH_VAR_NAME_.119
+l_OBJC_METH_VAR_NAME_.118:              ; @OBJC_METH_VAR_NAME_.118
 	.asciz	"saveTextValue:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.120:              ; @OBJC_METH_VAR_TYPE_.120
+l_OBJC_METH_VAR_TYPE_.119:              ; @OBJC_METH_VAR_TYPE_.119
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.121:              ; @OBJC_METH_VAR_NAME_.121
+l_OBJC_METH_VAR_NAME_.120:              ; @OBJC_METH_VAR_NAME_.120
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -1667,58 +1667,58 @@ __OBJC_$_INSTANCE_METHODS_ARIWelcomeLabelView:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARIWelcomeLabelView init]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.114
-	.quad	l_OBJC_METH_VAR_TYPE_.115
+	.quad	l_OBJC_METH_VAR_NAME_.113
+	.quad	l_OBJC_METH_VAR_TYPE_.114
 	.quad	"-[ARIWelcomeLabelView setupTextField:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.116
+	.quad	l_OBJC_METH_VAR_NAME_.115
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARIWelcomeLabelView loadRawText]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.117
-	.quad	l_OBJC_METH_VAR_TYPE_.118
+	.quad	l_OBJC_METH_VAR_NAME_.116
+	.quad	l_OBJC_METH_VAR_TYPE_.117
 	.quad	"-[ARIWelcomeLabelView processRawText:isScheduledUpdate:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.119
-	.quad	l_OBJC_METH_VAR_TYPE_.115
+	.quad	l_OBJC_METH_VAR_NAME_.118
+	.quad	l_OBJC_METH_VAR_TYPE_.114
 	.quad	"-[ARIWelcomeLabelView saveTextValue:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.98
-	.quad	l_OBJC_METH_VAR_TYPE_.120
+	.quad	l_OBJC_METH_VAR_TYPE_.119
 	.quad	"-[ARIWelcomeLabelView updateView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.109
-	.quad	l_OBJC_METH_VAR_TYPE_.120
+	.quad	l_OBJC_METH_VAR_TYPE_.119
 	.quad	"-[ARIWelcomeLabelView removeFromSuperview]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.121
-	.quad	l_OBJC_METH_VAR_TYPE_.120
+	.quad	l_OBJC_METH_VAR_NAME_.120
+	.quad	l_OBJC_METH_VAR_TYPE_.119
 	.quad	"-[ARIWelcomeLabelView .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.122:              ; @OBJC_METH_VAR_NAME_.122
+l_OBJC_METH_VAR_NAME_.121:              ; @OBJC_METH_VAR_NAME_.121
 	.asciz	"_calendar"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.123:              ; @OBJC_METH_VAR_TYPE_.123
+l_OBJC_METH_VAR_TYPE_.122:              ; @OBJC_METH_VAR_TYPE_.122
 	.asciz	"@\"NSCalendar\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.124:              ; @OBJC_METH_VAR_NAME_.124
+l_OBJC_METH_VAR_NAME_.123:              ; @OBJC_METH_VAR_NAME_.123
 	.asciz	"_updateTimer"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.125:              ; @OBJC_METH_VAR_TYPE_.125
+l_OBJC_METH_VAR_TYPE_.124:              ; @OBJC_METH_VAR_TYPE_.124
 	.asciz	"@\"NSTimer\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.126:              ; @OBJC_METH_VAR_NAME_.126
+l_OBJC_METH_VAR_NAME_.125:              ; @OBJC_METH_VAR_NAME_.125
 	.asciz	"_imageView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.127:              ; @OBJC_METH_VAR_TYPE_.127
+l_OBJC_METH_VAR_TYPE_.126:              ; @OBJC_METH_VAR_TYPE_.126
 	.asciz	"@\"UIImageView\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.128:              ; @OBJC_METH_VAR_NAME_.128
+l_OBJC_METH_VAR_NAME_.127:              ; @OBJC_METH_VAR_NAME_.127
 	.asciz	"_weatherUpdater"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.129:              ; @OBJC_METH_VAR_TYPE_.129
+l_OBJC_METH_VAR_TYPE_.128:              ; @OBJC_METH_VAR_TYPE_.128
 	.asciz	"@\"WALockscreenWidgetViewController\""
 
 	.section	__DATA,__objc_const
@@ -1727,23 +1727,23 @@ __OBJC_$_INSTANCE_VARIABLES_ARIWelcomeLabelView:
 	.long	32                              ; 0x20
 	.long	4                               ; 0x4
 	.quad	_OBJC_IVAR_$_ARIWelcomeLabelView._calendar
-	.quad	l_OBJC_METH_VAR_NAME_.122
-	.quad	l_OBJC_METH_VAR_TYPE_.123
+	.quad	l_OBJC_METH_VAR_NAME_.121
+	.quad	l_OBJC_METH_VAR_TYPE_.122
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIWelcomeLabelView._updateTimer
-	.quad	l_OBJC_METH_VAR_NAME_.124
-	.quad	l_OBJC_METH_VAR_TYPE_.125
+	.quad	l_OBJC_METH_VAR_NAME_.123
+	.quad	l_OBJC_METH_VAR_TYPE_.124
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIWelcomeLabelView._imageView
-	.quad	l_OBJC_METH_VAR_NAME_.126
-	.quad	l_OBJC_METH_VAR_TYPE_.127
+	.quad	l_OBJC_METH_VAR_NAME_.125
+	.quad	l_OBJC_METH_VAR_TYPE_.126
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARIWelcomeLabelView._weatherUpdater
-	.quad	l_OBJC_METH_VAR_NAME_.128
-	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	l_OBJC_METH_VAR_NAME_.127
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -1753,7 +1753,7 @@ __OBJC_CLASS_RO_$_ARIWelcomeLabelView:
 	.long	8                               ; 0x8
 	.long	40                              ; 0x28
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.113
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARIWelcomeLabelView@AUTH(da,49936,addr)
 	.quad	0
@@ -1778,6 +1778,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

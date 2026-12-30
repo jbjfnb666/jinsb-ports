@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 0
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -408,153 +408,49 @@ LBB0_4:
 "-[ARISettingCollectionViewHost setupGradient]": ; @"\01-[ARISettingCollectionViewHost setupGradient]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x22, x21, [sp, #-48]!           ; 16-byte Folded Spill
-	stp	x20, x19, [sp, #16]             ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #32]             ; 16-byte Folded Spill
-	add	x29, sp, #32
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	.cfi_offset w21, -40
-	.cfi_offset w22, -48
-	mov	x19, x0
-Lloh66:
-	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.47@PAGE
-Lloh67:
-	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_.47@PAGEOFF]
-	bl	_objc_opt_new
-	mov	x20, x0
-Lloh68:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.26@PAGE
-Lloh69:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.26@PAGEOFF]
-	mov	x0, x19
-	mov	x2, x20
-	bl	_objc_msgSend
-Lloh70:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.49@PAGE
-Lloh71:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.49@PAGEOFF]
-	mov	x0, x19
-	bl	_objc_msgSend
-Lloh72:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.51@PAGE
-Lloh73:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.51@PAGEOFF]
-	mov	x0, x20
-	bl	_objc_msgSend
-Lloh74:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.53@PAGE
-Lloh75:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.53@PAGEOFF]
-	mov	x0, x19
-	bl	_objc_msgSend
-	mov	x29, x29
-	bl	_objc_retainAutoreleasedReturnValue
-	mov	x21, x0
-Lloh76:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.55@PAGE
-Lloh77:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.55@PAGEOFF]
-	bl	_objc_msgSend
-Lloh78:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.57@PAGE
-Lloh79:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.57@PAGEOFF]
-	mov	x0, x20
-	bl	_objc_msgSend
-	mov	x0, x21
-	bl	_objc_release
-Lloh80:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.59@PAGE
-Lloh81:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.59@PAGEOFF]
-	mov	x0, x19
-	mov	x2, x20
-	bl	_objc_msgSend
-	mov	x0, x20
-	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp0
-	brk	#0xc471
-Ltmp0:
-	b	_objc_release
-	.loh AdrpLdr	Lloh80, Lloh81
-	.loh AdrpLdr	Lloh78, Lloh79
-	.loh AdrpLdr	Lloh76, Lloh77
-	.loh AdrpLdr	Lloh74, Lloh75
-	.loh AdrpLdr	Lloh72, Lloh73
-	.loh AdrpLdr	Lloh70, Lloh71
-	.loh AdrpLdr	Lloh68, Lloh69
-	.loh AdrpLdr	Lloh66, Lloh67
+	ret
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[ARISettingCollectionViewHost collectionView]
 "-[ARISettingCollectionViewHost collectionView]": ; @"\01-[ARISettingCollectionViewHost collectionView]"
 	.cfi_startproc
 ; %bb.0:
-Lloh82:
+Lloh66:
 	adrp	x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGE
-Lloh83:
+Lloh67:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGEOFF]
 	add	x8, x0, x8
 	ldr	x0, [x8]
 	ret
-	.loh AdrpLdr	Lloh82, Lloh83
+	.loh AdrpLdr	Lloh66, Lloh67
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[ARISettingCollectionViewHost setCollectionView:]
 "-[ARISettingCollectionViewHost setCollectionView:]": ; @"\01-[ARISettingCollectionViewHost setCollectionView:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-Lloh84:
+	mov	x1, x2
+Lloh68:
 	adrp	x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGE
-Lloh85:
+Lloh69:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp1
-	brk	#0xc471
-Ltmp1:
-	b	_objc_release
-	.loh AdrpLdr	Lloh84, Lloh85
+	add	x0, x0, x8
+	b	_objc_storeStrong
+	.loh AdrpLdr	Lloh68, Lloh69
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[ARISettingCollectionViewHost .cxx_destruct]
 "-[ARISettingCollectionViewHost .cxx_destruct]": ; @"\01-[ARISettingCollectionViewHost .cxx_destruct]"
 	.cfi_startproc
 ; %bb.0:
-Lloh86:
+Lloh70:
 	adrp	x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGE
-Lloh87:
+Lloh71:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGEOFF]
 	add	x0, x0, x8
 	mov	x1, #0                          ; =0x0
 	b	_objc_storeStrong
-	.loh AdrpLdr	Lloh86, Lloh87
+	.loh AdrpLdr	Lloh70, Lloh71
 	.cfi_endproc
                                         ; -- End function
 	.section	__DATA,__objc_data
@@ -809,65 +705,6 @@ l_OBJC_METH_VAR_NAME_.45:               ; @OBJC_METH_VAR_NAME_.45
 _OBJC_SELECTOR_REFERENCES_.46:
 	.quad	l_OBJC_METH_VAR_NAME_.45
 
-	.section	__DATA,__rl_clsrefs,regular,no_dead_strip
-	.p2align	3, 0x0                          ; @"OBJC_CLASSLIST_REFERENCES_$_.47"
-_OBJC_CLASSLIST_REFERENCES_$_.47:
-	.quad	_OBJC_CLASS_$_ARIFadeEffectView
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.48:               ; @OBJC_METH_VAR_NAME_.48
-	.asciz	"frame"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.49
-_OBJC_SELECTOR_REFERENCES_.49:
-	.quad	l_OBJC_METH_VAR_NAME_.48
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.50:               ; @OBJC_METH_VAR_NAME_.50
-	.asciz	"setFrame:"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.51
-_OBJC_SELECTOR_REFERENCES_.51:
-	.quad	l_OBJC_METH_VAR_NAME_.50
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.52:               ; @OBJC_METH_VAR_NAME_.52
-	.asciz	"superview"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.53
-_OBJC_SELECTOR_REFERENCES_.53:
-	.quad	l_OBJC_METH_VAR_NAME_.52
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.54:               ; @OBJC_METH_VAR_NAME_.54
-	.asciz	"bounds"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.55
-_OBJC_SELECTOR_REFERENCES_.55:
-	.quad	l_OBJC_METH_VAR_NAME_.54
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.56:               ; @OBJC_METH_VAR_NAME_.56
-	.asciz	"setupFade:"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.57
-_OBJC_SELECTOR_REFERENCES_.57:
-	.quad	l_OBJC_METH_VAR_NAME_.56
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.58:               ; @OBJC_METH_VAR_NAME_.58
-	.asciz	"setMaskView:"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.59
-_OBJC_SELECTOR_REFERENCES_.59:
-	.quad	l_OBJC_METH_VAR_NAME_.58
-
 	.private_extern	_OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView ; @"OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView"
 	.section	__DATA,__objc_ivar
 	.globl	_OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView
@@ -904,8 +741,8 @@ _OBJC_METACLASS_$_ARISettingCollectionViewHost:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARISettingCollectionViewHost@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.60:                  ; @OBJC_CLASS_NAME_.60
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\001"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -913,23 +750,23 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.61:               ; @OBJC_METH_VAR_NAME_.61
+l_OBJC_METH_VAR_NAME_.47:               ; @OBJC_METH_VAR_NAME_.47
 	.asciz	"setupGradient"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.62:               ; @OBJC_METH_VAR_TYPE_.62
+l_OBJC_METH_VAR_TYPE_.48:               ; @OBJC_METH_VAR_TYPE_.48
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.63:               ; @OBJC_METH_VAR_NAME_.63
+l_OBJC_METH_VAR_NAME_.49:               ; @OBJC_METH_VAR_NAME_.49
 	.asciz	"collectionView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.64:               ; @OBJC_METH_VAR_TYPE_.64
+l_OBJC_METH_VAR_TYPE_.50:               ; @OBJC_METH_VAR_TYPE_.50
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.65:               ; @OBJC_METH_VAR_NAME_.65
+l_OBJC_METH_VAR_NAME_.51:               ; @OBJC_METH_VAR_NAME_.51
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -940,25 +777,25 @@ __OBJC_$_INSTANCE_METHODS_ARISettingCollectionViewHost:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARISettingCollectionViewHost init]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.61
-	.quad	l_OBJC_METH_VAR_TYPE_.62
+	.quad	l_OBJC_METH_VAR_NAME_.47
+	.quad	l_OBJC_METH_VAR_TYPE_.48
 	.quad	"-[ARISettingCollectionViewHost setupGradient]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.63
+	.quad	l_OBJC_METH_VAR_NAME_.49
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARISettingCollectionViewHost collectionView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.45
-	.quad	l_OBJC_METH_VAR_TYPE_.64
+	.quad	l_OBJC_METH_VAR_TYPE_.50
 	.quad	"-[ARISettingCollectionViewHost setCollectionView:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.65
-	.quad	l_OBJC_METH_VAR_TYPE_.62
+	.quad	l_OBJC_METH_VAR_NAME_.51
+	.quad	l_OBJC_METH_VAR_TYPE_.48
 	.quad	"-[ARISettingCollectionViewHost .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.66:               ; @OBJC_METH_VAR_NAME_.66
+l_OBJC_METH_VAR_NAME_.52:               ; @OBJC_METH_VAR_NAME_.52
 	.asciz	"_collectionView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.67:               ; @OBJC_METH_VAR_TYPE_.67
+l_OBJC_METH_VAR_TYPE_.53:               ; @OBJC_METH_VAR_TYPE_.53
 	.asciz	"@\"UICollectionView\""
 
 	.section	__DATA,__objc_const
@@ -967,8 +804,8 @@ __OBJC_$_INSTANCE_VARIABLES_ARISettingCollectionViewHost:
 	.long	32                              ; 0x20
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView
-	.quad	l_OBJC_METH_VAR_NAME_.66
-	.quad	l_OBJC_METH_VAR_TYPE_.67
+	.quad	l_OBJC_METH_VAR_NAME_.52
+	.quad	l_OBJC_METH_VAR_TYPE_.53
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -976,7 +813,7 @@ __OBJC_$_INSTANCE_VARIABLES_ARISettingCollectionViewHost:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"collectionView"
 
-l_OBJC_PROP_NAME_ATTR_.68:              ; @OBJC_PROP_NAME_ATTR_.68
+l_OBJC_PROP_NAME_ATTR_.54:              ; @OBJC_PROP_NAME_ATTR_.54
 	.asciz	"T@\"UICollectionView\",&,N,V_collectionView"
 
 	.section	__DATA,__objc_const
@@ -985,7 +822,7 @@ __OBJC_$_PROP_LIST_ARISettingCollectionViewHost:
 	.long	16                              ; 0x10
 	.long	1                               ; 0x1
 	.quad	l_OBJC_PROP_NAME_ATTR_
-	.quad	l_OBJC_PROP_NAME_ATTR_.68
+	.quad	l_OBJC_PROP_NAME_ATTR_.54
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_ARISettingCollectionViewHost"
 __OBJC_CLASS_RO_$_ARISettingCollectionViewHost:
@@ -993,7 +830,7 @@ __OBJC_CLASS_RO_$_ARISettingCollectionViewHost:
 	.long	8                               ; 0x8
 	.long	16                              ; 0x10
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.60
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARISettingCollectionViewHost@AUTH(da,49936,addr)
 	.quad	0
@@ -1018,6 +855,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

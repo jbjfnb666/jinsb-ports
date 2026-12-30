@@ -1,0 +1,13 @@
+#import <UIKit/UIKit.h>
+#import <Foundation/Foundation.h>
+#import "Headers.h"
+#import "ADHelper.h"
+#import "ADSettings.h"
+#define ASYNC(...)              dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{ __VA_ARGS__; })
+#define ASYNC_MAIN(...)         dispatch_async(dispatch_get_main_queue(), ^{ __VA_ARGS__ })
+#define DISPATCH_AFTER(t,...)   dispatch_after(dispatch_time(DISPATCH_TIME_NOW, t * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ __VA_ARGS__ })
+#ifdef RL_TWEAK_H
+#define IS_IPAD                 0   /* jinsb: iPhone port; the iPad custom-frame presentation path is not used */
+#else
+#define IS_IPAD                 UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad
+#endif
