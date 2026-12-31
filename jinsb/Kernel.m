@@ -70,6 +70,14 @@ static uint64_t find_proc(void) {
 uint64_t fc_proc(void) { return gProc; }
 uint64_t fc_task(void) { return gTask; }
 
+// The models of the session leave copies in the ANE service's own storage: they are removed when the session is over (#68).
+extern NSUInteger KRWExtPurgeLoadedModels(void);
+static void purge_models(void) {
+    static dispatch_queue_t q; static dispatch_once_t once; dispatch_once(&once, ^{ q = dispatch_queue_create("jinsb.purge", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_UTILITY, 0)); });
+    dispatch_async(q, ^{ double t0 = CFAbsoluteTimeGetCurrent(); NSUInteger n = KRWExtPurgeLoadedModels();
+        L(@"[K] %lu models of the session removed in %.1f s", (unsigned long)n, CFAbsoluteTimeGetCurrent() - t0); });
+}
+
 int kernel_run(void (*hook)(void)) {
     // The engine's own log: shown as it comes with the launch argument "klog"; else its last lines are kept and
     // shown when the session fails, so that a report of a failure carries them.
@@ -89,6 +97,12 @@ int kernel_run(void (*hook)(void)) {
     task = [app beginBackgroundTaskWithName:@"kernel session" expirationHandler:^{ app_log("[K] background time is over while the kernel session is open"); [app endBackgroundTask:task]; task = UIBackgroundTaskInvalid; }];
     // The plan that worked on this device before is kept (see gKRWExtGenericS9).
     NSUserDefaults *ud = NSUserDefaults.standardUserDefaults; gKRWExtGenericS9 = [ud boolForKey:@"krw.genericS9"];
+    // The layout first: when iOS has emptied Library/Caches the kernelcache is downloaded again, which must not happen with the session open (#93).
+    { extern krw_log_block_t gKRWExtLogger; gKRWExtLogger = logger; }
+    if (!krw_process_layout(&gLayout) && [krw_ext_last_error() containsString:@"could not be downloaded"]) {
+        NSArray *lines; @synchronized (tail) { lines = [tail copy]; } for (NSString *line in lines) app_log(line.UTF8String);
+        L(@"[K] RESULT: %@", krw_ext_last_error()); if (task != UIBackgroundTaskInvalid) [app endBackgroundTask:task];
+        return -1; }
     int s = krw_init(logger);
     if (s != KRWStatusOK && !gKRWExtGenericS9 && [krw_last_error() containsString:@"did not reach the pinned post-store failure: loaded=1"]) {
         L(@"[K] the native zero model loaded completely on this device (%@): trying the generic models", krw_last_error());
@@ -97,7 +111,7 @@ int kernel_run(void (*hook)(void)) {
     }
     if (s != KRWStatusOK) {
         NSArray *lines; @synchronized (tail) { lines = [tail copy]; } for (NSString *line in lines) app_log(line.UTF8String);
-        L(@"[K] RESULT: kernel read/write not available (%d): %@", s, krw_last_error());
+        L(@"[K] RESULT: kernel read/write not available (%d): %@", s, krw_last_error()); purge_models();
         if (task != UIBackgroundTaskInvalid) [app endBackgroundTask:task];
         return -1; }
     gInfo = krw_info(); gSocket = krw_ext_socket_carrier();
@@ -119,7 +133,7 @@ int kernel_run(void (*hook)(void)) {
     } while (0);
     if (gBulk) { krw_kread_bulk_session_end(); gBulk = 0; }
     int closed = krw_deinit();
-    L(@"[K] %.1f s: kernel session closed (%d)", CFAbsoluteTimeGetCurrent() - t0, closed);
+    L(@"[K] %.1f s: kernel session closed (%d)", CFAbsoluteTimeGetCurrent() - t0, closed); purge_models();
     if (task != UIBackgroundTaskInvalid) [app endBackgroundTask:task];
     return rc;
 }
