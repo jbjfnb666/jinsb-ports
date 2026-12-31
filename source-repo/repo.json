@@ -1,6 +1,6 @@
 {
  "name": "jbjfnb666 jinsb ports",
- "description": "Script tweaks added in the jinsb-ports modified build (Acies, Analog, AndroBar, DockSearch, Dodo, KillControl).",
+ "description": "All script tweaks in the jinsb-ports modified build (SpringBoard and app tweaks).",
  "packages": [
   {
    "id": "com.ginsu.acies",
@@ -33,6 +33,17 @@
    "sha256": "75c46cb9f9316e07d065fe59fd7b294066ec9920707adb24cea69733a91a6b03"
   },
   {
+   "id": "com.34306.cleardock",
+   "name": "ClearDock",
+   "version": "1.0",
+   "author": "34306",
+   "description": "Removes the glass behind the floating dock (iPhone Duo, iPad), so the icons stand on the wallpaper.",
+   "section": "Dock",
+   "file": "packages/com.34306.cleardock-1.0.json",
+   "sha256": "ef4fb1bab0fc7f9fdd0ba301177c7f56fbb8814021b0f9eed0bb8ac6822cb03d",
+   "icon": "icons/com.34306.cleardock.png"
+  },
+  {
    "id": "com.ginsu.docksearch",
    "name": "DockSearch",
    "version": "1.0",
@@ -53,6 +64,17 @@
    "sha256": "e977e9bb2ad929307c6fe279aaf6848c1ddd72fe75b71191b9732762d9accc76"
   },
   {
+   "id": "com.34306.fbpluslite",
+   "name": "Facebook Plus Lite",
+   "version": "1.1",
+   "author": "34306, after Facebook Plus by S. SHAJON (GPL-3.0)",
+   "description": "An example of a tweak for an app: watch stories without being seen, no jump to the next story, no ads in the feed, Reels, stories and videos, no shop and Messenger cards, tabs you do not use hidden.",
+   "section": "Apps",
+   "app": "com.facebook.Facebook",
+   "file": "packages/com.34306.fbpluslite-1.1.json",
+   "sha256": "bcfa73c2ff74cc431a2f57d47ffe1287632c0eaea3b286d0993e7991170bb580"
+  },
+  {
    "id": "com.ginsu.killcontrol",
    "name": "KillControl",
    "version": "1.0",
@@ -61,6 +83,61 @@
    "section": "App Switcher",
    "file": "packages/com.ginsu.killcontrol-1.0.json",
    "sha256": "1336d986f9ee55cb79b6b3bdda82ea79ccef7717d38483c6109a9676d5dc7aa1"
+  },
+  {
+   "id": "com.34306.labelfade",
+   "name": "LabelFade",
+   "version": "1.0",
+   "author": "34306",
+   "description": "Fades the names under the home screen icons, down to hidden.",
+   "section": "Home Screen",
+   "file": "packages/com.34306.labelfade-1.0.json",
+   "sha256": "ff2df22d933bb92fa9fa4644ffdf56953b72816ee51323dc6f6b62868ebefce1",
+   "icon": "icons/com.34306.labelfade.png"
+  },
+  {
+   "id": "com.34306.nopagedots",
+   "name": "NoPageDots",
+   "version": "1.0",
+   "author": "34306",
+   "description": "Hides the page dots of the home screen.",
+   "section": "Home Screen",
+   "file": "packages/com.34306.nopagedots-1.0.json",
+   "sha256": "5dfa94902137ec46532fef7896af092316ed56e10a2e843054d1312bf4a4feec",
+   "icon": "icons/com.34306.nopagedots.png"
+  },
+  {
+   "id": "com.34306.tiktoklite",
+   "name": "TikTok Lite",
+   "version": "1.0",
+   "author": "34306",
+   "description": "No ads in the For You feed.",
+   "section": "Apps",
+   "app": "com.ss.iphone.ugc.Ame",
+   "file": "packages/com.34306.tiktoklite-1.0.json",
+   "sha256": "032e53bf24e0dd838773a24107c0afcb4989abb1ad68aaf9329e4caa6a944541"
+  },
+  {
+   "id": "com.34306.xlite",
+   "name": "X Lite",
+   "version": "1.0",
+   "author": "34306, after NeoFreeBird (GPL-3.0)",
+   "description": "No promoted posts in the timelines, search and replies.",
+   "section": "Apps",
+   "app": "com.atebits.Tweetie2",
+   "file": "packages/com.34306.xlite-1.0.json",
+   "sha256": "a1c2b7ac436be3521291af7b89ab9e1922c2cdbe55649f6a1295f2518b3d5f9d"
+  },
+  {
+   "id": "com.34306.youtubelite",
+   "name": "YouTube Lite",
+   "version": "1.0",
+   "author": "34306, after YouTube-X by PoomSmart and YouMod by Tonwalter888",
+   "description": "No ads before and inside videos, none in the feed and in search, playback in the background.",
+   "section": "Apps",
+   "app": "com.google.ios.youtube",
+   "file": "packages/com.34306.youtubelite-1.0.json",
+   "sha256": "c9952e52ad39d2b3ca0c661737b5b737f4b43702c89a7accf4fede5ee3776e55"
   }
  ],
  "icon": "icon.png"
