@@ -1,0 +1,36 @@
+{
+ "id": "com.jbjfnb666.foldercontroller14",
+ "name": "FolderController14 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "description": "Custom folder corner radius and transparent folder background.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Folder corner radius / background",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "radius",
+   "title": "Folder corner radius",
+   "kind": "slider",
+   "default": 30,
+   "min": 0,
+   "max": 60,
+   "step": 2
+  },
+  {
+   "key": "hideBackground",
+   "title": "Transparent folder background",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native FolderController14 lite (Cypwn xyz.cypwn.foldercontroller14)."
+  }
+ ],
+ "script": "\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => {\n  if (pref(\"enabled\")) { const r = Number(pref(\"radius\")); return (r >= 0 && r <= 60) ? r : 30; }\n  return orig();\n});\nhook(\"SBFolderBackgroundView\", \"didMoveToWindow\", (self, orig) => { orig(); if (pref(\"enabled\") && pref(\"hideBackground\")) self.call(\"setHidden:\", true); });\nhook(\"SBFolderBackgroundView\", \"setHidden:\", (self, orig, h) => orig((pref(\"enabled\") && pref(\"hideBackground\")) ? true : h));\nlog(\"started\");\n"
+}

@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.killbackground13",
+ "name": "KillBackground13 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "description": "Removes every app layout when SpringBoard's App Switcher appears.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Kill all apps when the App Switcher appears",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native KillBackground13 lite (Cypwn xyz.cypwn.killbackground13); see also KillControl."
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBFluidSwitcherViewController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  after(0.6, () => {\n    try {\n      const C = cls(\"SBMainSwitcherControllerCoordinator\"); if (!C || !responds(C, \"sharedInstance\")) return;\n      const coord = C.call(\"sharedInstance\"); if (!coord) return;\n      let layouts = null;\n      if (responds(coord, \"recentAppLayouts\")) layouts = coord.call(\"recentAppLayouts\"); else if (responds(coord, \"_recentAppLayouts\")) layouts = coord.call(\"_recentAppLayouts\");\n      if (!layouts || !layouts.length) return;\n      let n = 0;\n      if (responds(coord, \"_removeAppLayout:forReason:\")) { for (const l of layouts) { try { coord.call(\"_removeAppLayout:forReason:\", l, 0); n++; } catch (e) { } } }\n      log(\"removed \" + n);\n    } catch (e) { log(\"kill: \" + e); }\n  });\n});\nlog(\"started\");\n"
+}

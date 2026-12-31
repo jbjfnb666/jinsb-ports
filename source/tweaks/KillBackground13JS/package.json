@@ -1,0 +1,20 @@
+{
+ "id": "com.jbjfnb666.killbackground13",
+ "name": "KillBackground13 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Removes every app layout when SpringBoard's App Switcher appears.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Kill all apps when the App Switcher appears",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native KillBackground13 lite (Cypwn xyz.cypwn.killbackground13); see also KillControl."
+  }
+ ]
+}

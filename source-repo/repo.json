@@ -1,6 +1,6 @@
 {
  "name": "jbjfnb666 jinsb ports",
- "description": "Script tweaks of the jinsb-ports modified build, including script ports of the native additions (Velvet 2, HapticAlert, YourDismissedTY, AutoAlerts, Speedster, Lower, Ersatz, BlankIcons, DualClock, Glow, Events, LegiBilly14, ExactTime, BatteryBuddy, Vivy2, SwitchShades, TingeLite).",
+ "description": "Script tweaks of the jinsb-ports modified build, including script ports of the native additions (Velvet 2, HapticAlert, YourDismissedTY, AutoAlerts, Speedster, Lower, Ersatz, BlankIcons, DualClock, Glow, Events, LegiBilly14, ExactTime, BatteryBuddy, Vivy2, SwitchShades, TingeLite, Vaon, ClassicFolders3, FolderController14, FolderPlus, Exsto15, KillBackground13, AutoUnlockX, AppSwitcherGrid, BoldersReborn).",
  "packages": [
   {
    "id": "com.ginsu.acies",
@@ -33,6 +33,16 @@
    "sha256": "75c46cb9f9316e07d065fe59fd7b294066ec9920707adb24cea69733a91a6b03"
   },
   {
+   "id": "com.jbjfnb666.appswitchergrid",
+   "name": "AppSwitcherGrid (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Makes the App Switcher use SpringBoard's grid/deck style.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.appswitchergrid-1.0.json",
+   "sha256": "b552c198bcbb3d54e5245ea46043750ef6c0201023841b24da5d4f995c86ac0b"
+  },
+  {
    "id": "com.jbjfnb666.autoalerts",
    "name": "AutoAlerts (script port)",
    "version": "1.0",
@@ -41,6 +51,16 @@
    "section": "Tweaks",
    "file": "packages/com.jbjfnb666.autoalerts-1.0.json",
    "sha256": "aff0896b5966901fcb4a077daaeac324038db444ec7e8abbe8dcd59262e8daa7"
+  },
+  {
+   "id": "com.jbjfnb666.autounlockx",
+   "name": "AutoUnlockX (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Unlocks to the Home Screen when Face ID recognises you on the Lock Screen.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.autounlockx-1.0.json",
+   "sha256": "ef509d0be501a95d1b946359434634d0165ab281bc7efc3dd4fbfb90630ad799"
   },
   {
    "id": "com.jbjfnb666.batterybuddy",
@@ -61,6 +81,26 @@
    "section": "Tweaks",
    "file": "packages/com.jbjfnb666.blankicons-1.0.json",
    "sha256": "98ea8b546f491c0bfe051cd2bece56fab17c4e434164fbda1e672ca4f392a17d"
+  },
+  {
+   "id": "com.jbjfnb666.boldersreborn",
+   "name": "BoldersReborn (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Bigger borderless folders: hidden background, 0 corner radius, wider scaling view, rows x columns slots and large title.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.boldersreborn-1.0.json",
+   "sha256": "f52e16f471a5dc1c9d1662d00b6e6bfe8ea3578a13b6f56b1c25f96aa2057370"
+  },
+  {
+   "id": "com.jbjfnb666.classicfolders3",
+   "name": "ClassicFolders 3 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Light rounded panel behind folder icons, stock folder background hidden.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.classicfolders3-1.0.json",
+   "sha256": "82ed16912f280c2fb541781924768ad730cc29521c3581cbdbe49919ae8f194c"
   },
   {
    "id": "com.34306.cleardock",
@@ -134,6 +174,16 @@
    "sha256": "6be058469328c2e3b50417074d8dfd13912b8d5c7eb2ee2759ca801945648235"
   },
   {
+   "id": "com.jbjfnb666.exsto15",
+   "name": "Exsto15 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Roomier folders (5 x 4 slots) with rounded corners.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.exsto15-1.0.json",
+   "sha256": "d9c37d9fd5772df130fcc47a163b8330e791d8867a38d18c6d466776ea821baa"
+  },
+  {
    "id": "com.34306.fbpluslite",
    "name": "Facebook Plus Lite",
    "version": "1.1",
@@ -143,6 +193,26 @@
    "app": "com.facebook.Facebook",
    "file": "packages/com.34306.fbpluslite-1.1.json",
    "sha256": "bcfa73c2ff74cc431a2f57d47ffe1287632c0eaea3b286d0993e7991170bb580"
+  },
+  {
+   "id": "com.jbjfnb666.foldercontroller14",
+   "name": "FolderController14 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Custom folder corner radius and transparent folder background.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.foldercontroller14-1.0.json",
+   "sha256": "aaf9016f1cab4b517e4dbe416bbf7eb384b896b41621be3f04b3c1ce0e51b557"
+  },
+  {
+   "id": "com.jbjfnb666.folderplus",
+   "name": "FolderPlus (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Folder icon rows (4 columns) and optional hidden folder title.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.folderplus-1.0.json",
+   "sha256": "4e6c4ae3ed27103593c05da6edecff6628be044e3e64191cab1c7ddd3da8b137"
   },
   {
    "id": "com.jbjfnb666.glow",
@@ -163,6 +233,16 @@
    "section": "Tweaks",
    "file": "packages/com.jbjfnb666.hapticalert-1.0.json",
    "sha256": "19824db9c50ccf782d5ba16edd29c6084af96298ccf79873306ab8939f41ddae"
+  },
+  {
+   "id": "com.jbjfnb666.killbackground13",
+   "name": "KillBackground13 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Removes every app layout when SpringBoard's App Switcher appears.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.killbackground13-1.0.json",
+   "sha256": "4f842268b4eeff0d0a3c74e4c7f2eaf893b2a2631492d0647c788be268897239"
   },
   {
    "id": "com.ginsu.killcontrol",
@@ -256,6 +336,16 @@
    "section": "Tweaks",
    "file": "packages/com.jbjfnb666.tingelite-1.0.json",
    "sha256": "267257d3f1065aa10d8b9242e153b0ab346481127a7a580ef9ddf96959eea6b8"
+  },
+  {
+   "id": "com.jbjfnb666.vaon",
+   "name": "Vaon (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Battery percentage pill on App Switcher cards.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.vaon-1.0.json",
+   "sha256": "acd5ba209d4347cf446e25b52f9556042207359a0b3e7bcd9686204d909c6776"
   },
   {
    "id": "com.jbjfnb666.velvet2",

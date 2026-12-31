@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.classicfolders3",
+ "name": "ClassicFolders 3 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "description": "Light rounded panel behind folder icons, stock folder background hidden.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Classic folder panel",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "opacity",
+   "title": "Panel opacity",
+   "kind": "slider",
+   "default": 0.88,
+   "min": 0.3,
+   "max": 1.0,
+   "step": 0.02
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native ClassicFolders 3 lite (Cypwn xyz.cypwn.classicfolders3)."
+  }
+ ],
+ "script": "\nconst TAG = 0x434C4633;\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nhook(\"SBFolderView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"enabled\")) return;\n  try {\n    const b = self.call(\"bounds\"); if (!b || b.length < 4) return;\n    let panel = null; for (const sv of subs(self)) if (Number(sv.call(\"tag\")) === TAG) { panel = sv; break; }\n    if (!panel) {\n      const U = cls(\"UIView\"); if (!U) return;\n      panel = U.call(\"alloc\").call(\"init\"); panel.call(\"setTag:\", TAG); panel.call(\"setUserInteractionEnabled:\", false); self.call(\"insertSubview:atIndex:\", panel, 0);\n      const l = panel.call(\"layer\"); l.call(\"setCornerRadius:\", 28); try { if (panel.call(\"layer\").call(\"respondsToSelector:\", \"setCornerCurve:\")) l.call(\"setCornerCurve:\", \"continuous\"); } catch (e) { } l.call(\"setMasksToBounds:\", true);\n    }\n    let op = Number(pref(\"opacity\")); if (!(op > 0 && op <= 1)) op = 0.88;\n    panel.call(\"setFrame:\", [8, 70, b[2] - 16, b[3] - 130]);\n    panel.call(\"setBackgroundColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.93, op));\n  } catch (e) { log(\"panel: \" + e); }\n});\nhook(\"SBFolderBackgroundView\", \"setHidden:\", (self, orig, h) => orig(pref(\"enabled\") ? true : h));\nlog(\"started\");\n"
+}

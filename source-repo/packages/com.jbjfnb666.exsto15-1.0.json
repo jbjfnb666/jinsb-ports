@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.exsto15",
+ "name": "Exsto15 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "description": "Roomier folders (5 x 4 slots) with rounded corners.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Exsto folders (5 x 4, rounded)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Exsto15 lite (Cypwn xyz.cypwn.exsto15)."
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBIconListFlowLayout\", \"maximumIconCount\", (self, orig) => {\n  if (pref(\"enabled\")) { try { const cfg = self.call(\"layoutConfiguration\"); if (cfg && responds(cfg, \"isOldFolder\") && cfg.call(\"isOldFolder\")) return 20; } catch (e) { } }\n  return orig();\n});\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => pref(\"enabled\") ? 34 : orig());\nlog(\"started\");\n"
+}

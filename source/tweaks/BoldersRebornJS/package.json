@@ -1,0 +1,83 @@
+{
+ "id": "com.jbjfnb666.boldersreborn",
+ "name": "BoldersReborn (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Bigger borderless folders: hidden background, 0 corner radius, wider scaling view, rows x columns slots and large title.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "BoldersReborn folders",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rows",
+   "title": "Rows",
+   "kind": "slider",
+   "default": 4,
+   "min": 2,
+   "max": 8,
+   "step": 1
+  },
+  {
+   "key": "columns",
+   "title": "Columns",
+   "kind": "slider",
+   "default": 4,
+   "min": 2,
+   "max": 6,
+   "step": 1
+  },
+  {
+   "key": "titleScale",
+   "title": "Title size factor",
+   "kind": "slider",
+   "default": 0.64,
+   "min": 0.3,
+   "max": 1.5,
+   "step": 0.05
+  },
+  {
+   "key": "horizontalIconInset",
+   "title": "Horizontal icon inset",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "horizontalOffset",
+   "title": "Horizontal offset",
+   "kind": "slider",
+   "default": 0,
+   "min": -40,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "topIconInset",
+   "title": "Top icon inset",
+   "kind": "slider",
+   "default": 0,
+   "min": -40,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "verticalIconSpacing",
+   "title": "Vertical icon spacing",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native BoldersReborn subset (NightwindDev/BoldersReborn, GPLv3)."
+  }
+ ]
+}

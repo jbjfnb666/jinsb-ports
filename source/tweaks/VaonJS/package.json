@@ -1,0 +1,20 @@
+{
+ "id": "com.jbjfnb666.vaon",
+ "name": "Vaon (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Battery percentage pill on App Switcher cards.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Battery pill in App Switcher",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Vaon lite (Cypwn xyz.cypwn.vaon): device battery pill."
+  }
+ ]
+}

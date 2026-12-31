@@ -1,0 +1,35 @@
+{
+ "id": "com.jbjfnb666.foldercontroller14",
+ "name": "FolderController14 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Custom folder corner radius and transparent folder background.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Folder corner radius / background",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "radius",
+   "title": "Folder corner radius",
+   "kind": "slider",
+   "default": 30,
+   "min": 0,
+   "max": 60,
+   "step": 2
+  },
+  {
+   "key": "hideBackground",
+   "title": "Transparent folder background",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native FolderController14 lite (Cypwn xyz.cypwn.foldercontroller14)."
+  }
+ ]
+}

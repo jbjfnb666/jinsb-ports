@@ -1,0 +1,20 @@
+{
+ "id": "com.jbjfnb666.exsto15",
+ "name": "Exsto15 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Roomier folders (5 x 4 slots) with rounded corners.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Exsto folders (5 x 4, rounded)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Exsto15 lite (Cypwn xyz.cypwn.exsto15)."
+  }
+ ]
+}

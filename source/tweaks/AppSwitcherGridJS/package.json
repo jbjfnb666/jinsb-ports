@@ -1,0 +1,20 @@
+{
+ "id": "com.jbjfnb666.appswitchergrid",
+ "name": "AppSwitcherGrid (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Makes the App Switcher use SpringBoard's grid/deck style.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "iPad-style grid App Switcher",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native AppSwitcherGrid."
+  }
+ ]
+}

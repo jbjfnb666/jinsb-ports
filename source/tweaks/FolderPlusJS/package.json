@@ -1,0 +1,35 @@
+{
+ "id": "com.jbjfnb666.folderplus",
+ "name": "FolderPlus (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Folder icon rows (4 columns) and optional hidden folder title.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "FolderPlus (rows + hidden title)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rows",
+   "title": "Folder icon rows (4 columns)",
+   "kind": "slider",
+   "default": 5,
+   "min": 2,
+   "max": 8,
+   "step": 1
+  },
+  {
+   "key": "hideTitle",
+   "title": "Hide folder title",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native FolderPlus lite (Cypwn xyz.cypwn.folderplus)."
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "id": "com.jbjfnb666.classicfolders3",
+ "name": "ClassicFolders 3 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Light rounded panel behind folder icons, stock folder background hidden.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Classic folder panel",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "opacity",
+   "title": "Panel opacity",
+   "kind": "slider",
+   "default": 0.88,
+   "min": 0.3,
+   "max": 1.0,
+   "step": 0.02
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native ClassicFolders 3 lite (Cypwn xyz.cypwn.classicfolders3)."
+  }
+ ]
+}
