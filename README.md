@@ -42,3 +42,18 @@ A source of your own: `source_template/`.
 ## Licence
 
 terminus is GPL-3.0. Its third-party parts and the tweak sources keep their own licences. `jinsb/Cylinder` is from [ios-cylinder](https://github.com/vishalvinjapuri/ios-cylinder) (AGPL-3.0), with Lua (MIT) and the effect scripts of Cylinder and Cylinder Reborn (MIT); the licence texts are in that folder.
+
+---
+
+## Modified version (jbjfnb666)
+
+This repository is a **modified version of [34306/jinsb](https://github.com/34306/jinsb)** (upstream 1.0.11), with local ports, fixes and additions on top of the original project. It is not the official upstream repository; please report issues with the modifications here and refer to upstream for the original project.
+
+Additions include (all settings live in the app's 插件 / Tweaks tab):
+- Live video wallpaper (LiveWP), FLEXing floating runtime panel, iPad-style Dock (FloatingDock), Floating/JS ports
+- AppData clear-data panel, KeepAlive (PiP / location), AutoUnlockX, BoldersReborn subset, SnowBoardLite (with imported iOS 6 theme), Gravity (lite), Velvet 2 (lite, native colour picker), Alpine (lite), TingeLite, Lynx 2 subset, AppSwitcherGrid
+- Cypwn repo ports: HapticAlert, YourDismissedTY, AutoAlerts, GrowingBadges, Speedster, Lower, DualClock, ClassicFolders3, FolderPlus, FolderController14, Exsto15, LegiBilly14, BlankIcons, ExactTime, Glow, BatteryBuddy, Vivy2, ShowMyTouches, TouchFlow, Ersatz, Events, SwitchShades, Vaon, KillBackground13, SwipeDownScreenshot, ChargingAnimation, HardRespring
+- JS tweaks: Analog, Acies, Dodo, KillControl, DockSearch, AndroBar
+- Build/signing scripts and status notes are kept in the separate working folder of the author (not in this repository).
+
+The original project and its third-party parts keep their own licences (see the licence section above). Modifications are provided under the same terms as the original project.
