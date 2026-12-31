@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.vivy2",
+ "name": "Vivy 2 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "description": "Tints the status bar battery with a chosen colour.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Battery tint colour",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "batteryColor",
+   "title": "Battery colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#34C759"
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Vivy 2 lite (Cypwn xyz.cypwn.vivy2)."
+  }
+ ],
+ "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\n\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"_UIBatteryView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"enabled\")) return;\n  try { const c = hexColor(String(pref(\"batteryColor\") || \"#34C759\"), 1); if (c && responds(self, \"setTintColor:\")) self.call(\"setTintColor:\", c); } catch (e) { }\n});\nlog(\"started\");\n"
+}

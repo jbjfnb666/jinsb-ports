@@ -1,0 +1,31 @@
+{
+ "id": "com.jbjfnb666.exacttime",
+ "name": "ExactTime (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Notification headers show the exact arrival time instead of a relative date.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Exact notification time",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "format",
+   "title": "Time format",
+   "kind": "choice",
+   "default": "HH:mm",
+   "options": [
+    "HH:mm",
+    "HH:mm:ss",
+    "MM/dd HH:mm"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native ExactTime lite (Cypwn xyz.cypwn.exacttime)."
+  }
+ ]
+}

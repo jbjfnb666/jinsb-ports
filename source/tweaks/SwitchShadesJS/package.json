@@ -1,0 +1,29 @@
+{
+ "id": "com.jbjfnb666.switchshades",
+ "name": "SwitchShades (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Translucent colour overlay on App Switcher cards (hue from the card's hash).",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Colour App Switcher cards",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "opacity",
+   "title": "Shade opacity",
+   "kind": "slider",
+   "default": 0.22,
+   "min": 0.05,
+   "max": 0.6,
+   "step": 0.01
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native SwitchShades lite (Cypwn xyz.cypwn.switchshades)."
+  }
+ ]
+}

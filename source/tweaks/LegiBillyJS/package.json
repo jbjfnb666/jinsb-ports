@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.legibilly",
+ "name": "LegiBilly14 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Custom colour for Lock Screen date labels.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Colour Lock Screen date labels",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "labelColor",
+   "title": "Date label colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#FFFFFF"
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native LegiBilly14 lite (Cypwn xyz.cypwn.legibilly14)."
+  }
+ ]
+}

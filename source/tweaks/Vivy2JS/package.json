@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.vivy2",
+ "name": "Vivy 2 (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Tints the status bar battery with a chosen colour.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Battery tint colour",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "batteryColor",
+   "title": "Battery colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#34C759"
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Vivy 2 lite (Cypwn xyz.cypwn.vivy2)."
+  }
+ ]
+}

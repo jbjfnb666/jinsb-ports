@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.glow",
+ "name": "Glow (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Soft coloured halo around the Lock Screen clock.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Glow around Lock Screen clock",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "glowColor",
+   "title": "Glow colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#FFFFFF"
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Glow (Cypwn xyz.cypwn.glow)."
+  }
+ ]
+}

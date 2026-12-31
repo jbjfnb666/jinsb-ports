@@ -1,6 +1,6 @@
 {
  "name": "jbjfnb666 jinsb ports",
- "description": "Script tweaks of the jinsb-ports modified build, including script ports of the native additions (Velvet 2, HapticAlert, YourDismissedTY, AutoAlerts, Speedster, Lower, Ersatz, BlankIcons, DualClock).",
+ "description": "Script tweaks of the jinsb-ports modified build, including script ports of the native additions (Velvet 2, HapticAlert, YourDismissedTY, AutoAlerts, Speedster, Lower, Ersatz, BlankIcons, DualClock, Glow, Events, LegiBilly14, ExactTime, BatteryBuddy, Vivy2, SwitchShades, TingeLite).",
  "packages": [
   {
    "id": "com.ginsu.acies",
@@ -41,6 +41,16 @@
    "section": "Tweaks",
    "file": "packages/com.jbjfnb666.autoalerts-1.0.json",
    "sha256": "aff0896b5966901fcb4a077daaeac324038db444ec7e8abbe8dcd59262e8daa7"
+  },
+  {
+   "id": "com.jbjfnb666.batterybuddy",
+   "name": "BatteryBuddy (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Colours the status bar battery: green charging, red low, white otherwise.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.batterybuddy-1.0.json",
+   "sha256": "e322b0e09b6f4a86d9ba2e657ea2d8ed58ada441bc1754baac9a66a78efd96ec"
   },
   {
    "id": "com.jbjfnb666.blankicons",
@@ -104,6 +114,26 @@
    "sha256": "243e2a6d9b6392de86926744dad6adcee35122e51eb75b81411458653443d1da"
   },
   {
+   "id": "com.jbjfnb666.events",
+   "name": "Events (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Today pill under the Lock Screen date.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.events-1.0.json",
+   "sha256": "bfbd01a0c0c36a9ccf041be57df317208b5a7f1f688ffd4bd37c82b8104e528e"
+  },
+  {
+   "id": "com.jbjfnb666.exacttime",
+   "name": "ExactTime (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Notification headers show the exact arrival time instead of a relative date.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.exacttime-1.0.json",
+   "sha256": "6be058469328c2e3b50417074d8dfd13912b8d5c7eb2ee2759ca801945648235"
+  },
+  {
    "id": "com.34306.fbpluslite",
    "name": "Facebook Plus Lite",
    "version": "1.1",
@@ -113,6 +143,16 @@
    "app": "com.facebook.Facebook",
    "file": "packages/com.34306.fbpluslite-1.1.json",
    "sha256": "bcfa73c2ff74cc431a2f57d47ffe1287632c0eaea3b286d0993e7991170bb580"
+  },
+  {
+   "id": "com.jbjfnb666.glow",
+   "name": "Glow (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Soft coloured halo around the Lock Screen clock.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.glow-1.0.json",
+   "sha256": "a0295a9078ae714c08ff075f2c4286929d98ff7ff75c266643923e968a61bed2"
   },
   {
    "id": "com.jbjfnb666.hapticalert",
@@ -146,6 +186,16 @@
    "icon": "icons/com.34306.labelfade.png"
   },
   {
+   "id": "com.jbjfnb666.legibilly",
+   "name": "LegiBilly14 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Custom colour for Lock Screen date labels.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.legibilly-1.0.json",
+   "sha256": "1ce2b02d03697d82f2dbc19a52c99bda87c10894f0c7b671904561cdc4e47921"
+  },
+  {
    "id": "com.jbjfnb666.lower",
    "name": "Lower (script port)",
    "version": "1.0",
@@ -177,6 +227,16 @@
    "sha256": "70432702b3df16a0e3fd1a9129b619d134a430a3dbbded8de42e8ce216f8b78f"
   },
   {
+   "id": "com.jbjfnb666.switchshades",
+   "name": "SwitchShades (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Translucent colour overlay on App Switcher cards (hue from the card's hash).",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.switchshades-1.0.json",
+   "sha256": "453f70c7f9726b4dcf2206accc66073808a67b7335765e7be3ddf19b95face1f"
+  },
+  {
    "id": "com.34306.tiktoklite",
    "name": "TikTok Lite",
    "version": "1.0",
@@ -188,6 +248,16 @@
    "sha256": "032e53bf24e0dd838773a24107c0afcb4989abb1ad68aaf9329e4caa6a944541"
   },
   {
+   "id": "com.jbjfnb666.tingelite",
+   "name": "TingeLite (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Colours Home Screen notification badges (SBIconBadgeView overrideBadgeBackgroundColor).",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.tingelite-1.0.json",
+   "sha256": "267257d3f1065aa10d8b9242e153b0ab346481127a7a580ef9ddf96959eea6b8"
+  },
+  {
    "id": "com.jbjfnb666.velvet2",
    "name": "Velvet 2 (script port)",
    "version": "1.0",
@@ -196,6 +266,16 @@
    "section": "Tweaks",
    "file": "packages/com.jbjfnb666.velvet2-1.0.json",
    "sha256": "f4d3a4bdad20025a5dc1ec9286c24eca8ca522536eeea905a1e30860d5d95093"
+  },
+  {
+   "id": "com.jbjfnb666.vivy2",
+   "name": "Vivy 2 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Tints the status bar battery with a chosen colour.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.vivy2-1.0.json",
+   "sha256": "6da02410d0bdab61c3b5ab534ef357b6e73307a8960a68cb05793f26bf48fdcb"
   },
   {
    "id": "com.34306.xlite",

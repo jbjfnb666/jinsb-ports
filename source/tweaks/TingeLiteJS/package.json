@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.tingelite",
+ "name": "TingeLite (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666 (script port)",
+ "section": "Tweaks",
+ "description": "Colours Home Screen notification badges (SBIconBadgeView overrideBadgeBackgroundColor).",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Colour Home Screen badges",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "badgeColor",
+   "title": "Badge colour (#RRGGBB)",
+   "kind": "text",
+   "default": "#FF3B30"
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native TingeLite (Tinge 26 badge colour subset)."
+  }
+ ]
+}
