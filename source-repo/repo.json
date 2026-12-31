@@ -1,0 +1,67 @@
+{
+ "name": "jbjfnb666 jinsb ports",
+ "description": "Script tweaks added in the jinsb-ports modified build (Acies, Analog, AndroBar, DockSearch, Dodo, KillControl).",
+ "packages": [
+  {
+   "id": "com.ginsu.acies",
+   "name": "Acies",
+   "version": "1.0",
+   "author": "Ginsu (ported to jinsb)",
+   "description": "A new Lock Screen media player: artwork, title and artist, progress and transport controls on a card of its own. Ported from ginsu/Acies.",
+   "section": "Lock Screen",
+   "file": "packages/com.ginsu.acies-1.0.json",
+   "sha256": "5b3247949be7d457ed2b182610965e80cd5407d144c96524913a33829ab56be0"
+  },
+  {
+   "id": "com.ginsu.analog",
+   "name": "Analog",
+   "version": "1.0",
+   "author": "Ginsu (ported to jinsb)",
+   "description": "An analog clock on the Lock Screen in place of the digital one. Ported from ginsu/Analog and built from UIKit views and layers.",
+   "section": "Lock Screen",
+   "file": "packages/com.ginsu.analog-1.0.json",
+   "sha256": "b92458e2b17c55487576a8fc24ee5a465ea48610a985d7375fa039248f2ef867"
+  },
+  {
+   "id": "com.ginsu.androbar",
+   "name": "AndroBar",
+   "version": "1.0",
+   "author": "Ginsu (ported to jinsb)",
+   "description": "Android-style navigation bar: a floating bar with Back, Home and Recents buttons over SpringBoard, apps and (optionally) the Home Screen. Apps end above the bar and the system home bar is hidden.",
+   "section": "Navigation",
+   "file": "packages/com.ginsu.androbar-1.0.json",
+   "sha256": "75c46cb9f9316e07d065fe59fd7b294066ec9920707adb24cea69733a91a6b03"
+  },
+  {
+   "id": "com.ginsu.docksearch",
+   "name": "DockSearch",
+   "version": "1.0",
+   "author": "Ginsu (ported to jinsb)",
+   "description": "Adds a search bar to the dock. Tap it, type a query or a web address and press return to search or open it. A port of Ginsu's DockSearch.",
+   "section": "Dock",
+   "file": "packages/com.ginsu.docksearch-1.0.json",
+   "sha256": "bd3a28e47d845eb14421a6406e7d88542072263b830aeed2c9593ab51b1d1d27"
+  },
+  {
+   "id": "com.ginsu.dodo",
+   "name": "Dodo",
+   "version": "1.0",
+   "author": "Ginsu (ported to jinsb)",
+   "description": "Dodo-style Lock Screen: moves the clock and date to the bottom-left with a custom format, hides the stock lock-screen chrome (clock, quick actions, lock icon, hints, home bar), and lifts notifications above the clock. The stock media player and notifications are kept.",
+   "section": "Lock Screen",
+   "file": "packages/com.ginsu.dodo-1.0.json",
+   "sha256": "e977e9bb2ad929307c6fe279aaf6848c1ddd72fe75b71191b9732762d9accc76"
+  },
+  {
+   "id": "com.ginsu.killcontrol",
+   "name": "KillControl",
+   "version": "1.0",
+   "author": "Ginsu (ported to jinsb)",
+   "description": "Swipe down on a card in the app switcher to kill every app, optionally asking first, and kill apps when the device locks. A port of Ginsu's KillControl.",
+   "section": "App Switcher",
+   "file": "packages/com.ginsu.killcontrol-1.0.json",
+   "sha256": "1336d986f9ee55cb79b6b3bdda82ea79ccef7717d38483c6109a9676d5dc7aa1"
+  }
+ ],
+ "icon": "icon.png"
+}
