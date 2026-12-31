@@ -5,6 +5,7 @@
 #import "Sources.h"
 #import "Script.h"
 #import "FlexExplorer.h"
+#import "AppInject.h"
 @import PhotosUI;
 @import UniformTypeIdentifiers;
 
@@ -212,7 +213,7 @@ static NSString *pref_hex_from_color(UIColor *color) {
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(reload) name:SourcesChanged object:nil];
 }
 - (void)reload {
-    NSMutableArray *a = [NSMutableArray array]; for (NSDictionary *p in sources_installed()) if (rl_device_fits(p[@"only"])) [a addObject:p];
+    NSMutableArray *a = [NSMutableArray array]; for (NSDictionary *p in sources_installed()) if (rl_device_fits(p[@"only"]) && !p[@"app"]) [a addObject:p];       // (tweaks for an app: "Apps" tab)
     _installed = a; [self.tableView reloadData];
 }
 - (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; [self reload]; }
@@ -236,7 +237,7 @@ static NSString *pref_hex_from_color(UIColor *color) {
             [c setNeedsLayout]; }); }
     UISwitch *sw = [UISwitch new]; sw.on = rl_tweak_on(name);
     [sw addAction:[UIAction actionWithHandler:^(UIAction *a) { BOOL on = ((UISwitch *)a.sender).on; rl_tweak_set(name, on);
-        if (package) dispatch_async(rl_tweak_queue(), ^{ script_set_active(name, on); }); }] forControlEvents:UIControlEventValueChanged];
+        if (package) dispatch_async(rl_tweak_queue(), ^{ tweak_script_set_active(name, on); }); }] forControlEvents:UIControlEventValueChanged];
     if (settings) {          // the switch, and a chevron beside it
         UIImageView *chevron = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"chevron.right" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:13 weight:UIImageSymbolWeightSemibold]]];
         chevron.tintColor = UIColor.tertiaryLabelColor;

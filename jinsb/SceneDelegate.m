@@ -6,6 +6,7 @@
 #import "Sources.h"
 #import "KeepAlive.h"
 #import "FlexExplorer.h"
+#import "AppInject.h"
 
 @interface SceneDelegate ()
 
@@ -26,12 +27,15 @@
     tweaks.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Tweaks") image:[UIImage systemImageNamed:@"slider.horizontal.3"] tag:1];
     UINavigationController *sources = [[UINavigationController alloc] initWithRootViewController:[SourcesViewController new]];
     sources.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Sources") image:[UIImage systemImageNamed:@"shippingbox"] tag:2];
+    UINavigationController *apps = [[UINavigationController alloc] initWithRootViewController:[AppsViewController new]];
+    apps.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Apps") image:[UIImage systemImageNamed:@"app.badge.checkmark"] tag:2];
     UINavigationController *settings = [[UINavigationController alloc] initWithRootViewController:[SettingsViewController new]];
-    settings.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Settings") image:[UIImage systemImageNamed:@"gearshape"] tag:3];
-    UITabBarController *tabs = [UITabBarController new]; tabs.viewControllers = @[log, tweaks, sources, settings];
+    settings.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Settings") image:[UIImage systemImageNamed:@"gearshape"] tag:4];
+    UITabBarController *tabs = [UITabBarController new]; tabs.viewControllers = @[log, tweaks, apps, sources, settings];
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=apps"]) tabs.selectedIndex = 2;
     if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=tweaks"]) tabs.selectedIndex = 1;
-    if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=sources"]) tabs.selectedIndex = 2;
-    if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=settings"]) tabs.selectedIndex = 3;
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=sources"]) tabs.selectedIndex = 3;
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=settings"]) tabs.selectedIndex = 4;
     self.window.rootViewController = tabs;
     for (NSURL *u in connectionOptions.URLContexts) if ([u.scheme.lowercaseString isEqualToString:@"jinsb"] && [u.host.lowercaseString isEqualToString:@"flex"]) { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self openFlexExplorer]; }); break; }
     for (NSString *a in NSProcessInfo.processInfo.arguments) if ([a hasPrefix:@"prefs="]) {      // testing / deep link: prefs=LiveWP

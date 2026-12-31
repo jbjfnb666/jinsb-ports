@@ -230,6 +230,7 @@ unsigned int rl_method_getNumberOfArguments(Method m) {
     @try { return (unsigned int)[NSMethodSignature signatureWithObjCTypes:t->types].numberOfArguments; } @catch (id e) { return 0; }
 }
 
+#ifndef RL_APP_ENGINE   // main TweakRT.o only: the app-engine copies rename upstream symbols, not these helpers
 // Type strings of a remote method into a caller buffer (method_getReturnType / method_getArgumentType of the
 // system runtime would read a synthetic rl_meth or a SpringBoard pointer as if it were a local Method).
 BOOL rl_method_getReturnType(Method m, char *buf, size_t size) {
@@ -255,6 +256,8 @@ void rl_object_setIvar(id o, Ivar ivar, id value) {
     rl_c("object_setIvar", 3, p.remote, t->riv, rv);     // object_setIvar retains the new value in SpringBoard
     rl_release_owned(owned);
 }
+
+#endif
 
 // ---------------- UIKit's C functions on an image of SpringBoard ----------------
 NSData *rl_UIImagePNGRepresentation(UIImage *image) { RLProxy *p = rl_as_proxy(image); if (!p) return (UIImagePNGRepresentation)(image); uint64_t r = p.remote; return r ? rl_import(c_retained("UIImagePNGRepresentation", r, 0), 0, 1) : nil; }
