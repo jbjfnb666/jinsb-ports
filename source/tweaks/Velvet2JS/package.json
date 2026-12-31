@@ -1,0 +1,26 @@
+{
+  "id": "com.jbjfnb666.velvet2",
+  "name": "Velvet 2 (script port)",
+  "version": "1.0",
+  "author": "jbjfnb666 (script port of the Velvet 2 lite native tweak)",
+  "section": "Tweaks",
+  "description": "Notification banner / Notification Centre styling as a jinsb script tweak: rounded replacement background, hidden native material, border, outer glow halos and label text colour. Colours are #RRGGBB text fields.",
+  "prefs": [
+    { "key": "enabled", "title": "Velvet notifications (script)", "kind": "switch", "default": false },
+    { "key": "bgEnabled", "title": "Custom banner background", "kind": "switch", "default": true },
+    { "key": "bgColor", "title": "Background colour (#RRGGBB)", "kind": "text", "default": "#1C1C1E" },
+    { "key": "bgAlpha", "title": "Background opacity (%)", "kind": "slider", "default": 92, "min": 0, "max": 100, "step": 1 },
+    { "key": "hideNative", "title": "Hide native banner background", "kind": "switch", "default": true },
+    { "key": "radiusEnabled", "title": "Custom corner radius", "kind": "switch", "default": true },
+    { "key": "radius", "title": "Corner radius", "kind": "slider", "default": 26, "min": 0, "max": 44, "step": 1 },
+    { "key": "borderEnabled", "title": "Banner border", "kind": "switch", "default": false },
+    { "key": "borderColor", "title": "Border colour (#RRGGBB)", "kind": "text", "default": "#FFFFFF" },
+    { "key": "borderWidth", "title": "Border width", "kind": "slider", "default": 1.5, "min": 0, "max": 6, "step": 0.5 },
+    { "key": "textColor", "title": "Notification text colour (#RRGGBB, empty = stock)", "kind": "text", "default": "#FFFFFF" },
+    { "key": "shadowEnabled", "title": "Outer glow", "kind": "switch", "default": false },
+    { "key": "shadowColor", "title": "Glow colour (#RRGGBB)", "kind": "text", "default": "#FFFFFF" },
+    { "key": "shadowRadius", "title": "Glow radius", "kind": "slider", "default": 8, "min": 0, "max": 24, "step": 1 },
+    { "key": "shadowOpacity", "title": "Glow opacity (%)", "kind": "slider", "default": 55, "min": 0, "max": 100, "step": 5 },
+    { "kind": "note", "title": "Script version of the Velvet 2 lite native tweak. Works on SpringBoard-hosted notification banners and Notification Centre rows." }
+  ]
+}

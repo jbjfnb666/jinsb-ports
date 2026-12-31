@@ -1,6 +1,6 @@
 {
  "name": "jbjfnb666 jinsb ports",
- "description": "All script tweaks in the jinsb-ports modified build (SpringBoard and app tweaks).",
+ "description": "Script tweaks of the jinsb-ports modified build (SpringBoard, app tweaks and the Velvet 2 script port).",
  "packages": [
   {
    "id": "com.ginsu.acies",
@@ -116,6 +116,16 @@
    "app": "com.ss.iphone.ugc.Ame",
    "file": "packages/com.34306.tiktoklite-1.0.json",
    "sha256": "032e53bf24e0dd838773a24107c0afcb4989abb1ad68aaf9329e4caa6a944541"
+  },
+  {
+   "id": "com.jbjfnb666.velvet2",
+   "name": "Velvet 2 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port of the Velvet 2 lite native tweak)",
+   "description": "Notification banner / Notification Centre styling as a jinsb script tweak: rounded replacement background, hidden native material, border, outer glow halos and label text colour. Colours are #RRGGBB text fields.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.velvet2-1.0.json",
+   "sha256": "f4d3a4bdad20025a5dc1ec9286c24eca8ca522536eeea905a1e30860d5d95093"
   },
   {
    "id": "com.34306.xlite",
