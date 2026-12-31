@@ -1,0 +1,32 @@
+{
+ "id": "com.jbjfnb666.hapticalert",
+ "name": "HapticAlert (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "description": "Plays a haptic tap when a SpringBoard-hosted UIAlertController appears.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Haptic tap when an alert appears",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "style",
+   "title": "Haptic strength",
+   "kind": "choice",
+   "default": "Medium",
+   "options": [
+    "Light",
+    "Medium",
+    "Heavy"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native HapticAlert (Cypwn xyz.cypwn.hapticalert)."
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nconst STYLES = [\"Light\", \"Medium\", \"Heavy\"];\nhook(\"UIAlertController\", \"viewWillAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  try {\n    let st = STYLES.indexOf(String(pref(\"style\"))); if (st < 0) st = 1;\n    const G = cls(\"UIImpactFeedbackGenerator\"); if (!G) return;\n    const gen = G.call(\"alloc\").call(\"initWithStyle:\", st);\n    if (gen && responds(gen, \"impactOccurred\")) gen.call(\"impactOccurred\");\n  } catch (e) { log(\"haptic: \" + e); }\n});\nlog(\"started\");\n"
+}

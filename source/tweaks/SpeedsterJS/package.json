@@ -1,0 +1,29 @@
+{
+ "id": "com.jbjfnb666.speedster",
+ "name": "Speedster (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Scales the Core Animation time base (layer.speed) of SpringBoard windows: 1.0 stock, 2.0 twice as fast.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Faster animations",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "speed",
+   "title": "Animation speed",
+   "kind": "slider",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 3.0,
+   "step": 0.1
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Speedster (Cypwn xyz.cypwn.speedster)."
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.ersatz",
+ "name": "Ersatz (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "description": "Replaces text in SpringBoard labels and button titles using old=>new rules (one per line).",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Text replacements",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rules",
+   "title": "Rules (old=>new, one per line)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Ersatz (Cypwn xyz.cypwn.ersatz)."
+  }
+ ],
+ "script": "\nfunction applyRules(s) {\n  if (typeof s !== \"string\" || !pref(\"enabled\")) return s;\n  const rules = String(pref(\"rules\") || \"\"); if (!rules.length) return s;\n  for (const line of rules.split(/\\r?\\n/)) {\n    const i = line.indexOf(\"=>\"); if (i < 0) continue;\n    const a = line.slice(0, i), b = line.slice(i + 2);\n    if (a.length && s.indexOf(a) >= 0) s = s.split(a).join(b);\n  }\n  return s;\n}\nhook(\"UILabel\", \"setText:\", (self, orig, text) => orig(applyRules(text)));\nhook(\"UIButton\", \"setTitle:forState:\", (self, orig, title, state) => orig(applyRules(title), state));\nlog(\"started\");\n"
+}

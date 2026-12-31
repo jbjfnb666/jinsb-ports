@@ -1,0 +1,29 @@
+{
+ "id": "com.jbjfnb666.dualclock",
+ "name": "DualClock (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Shows a small second time-zone pill under the Lock Screen clock.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Second time zone under the Lock Screen clock",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "offset",
+   "title": "Second clock UTC offset (hours)",
+   "kind": "slider",
+   "default": 0,
+   "min": -12,
+   "max": 14,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native DualClock (Cypwn xyz.cypwn.dualclock)."
+  }
+ ]
+}

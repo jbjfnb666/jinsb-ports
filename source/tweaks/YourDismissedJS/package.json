@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.yourdismissed",
+ "name": "YourDismissedTY (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Adds a Cancel action to alerts (and optionally action sheets) that have no cancel action yet.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Add Cancel to alerts without one",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "sheets",
+   "title": "Also action sheets",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native YourDismissedTY (Cypwn xyz.cypwn.yourdismissedty)."
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.blankicons",
+ "name": "BlankIcons (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "description": "Hides the icons of the listed bundle IDs while keeping their grid slots.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Blank listed icons",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bundles",
+   "title": "Bundle IDs to blank (comma separated)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native BlankIcons (Cypwn xyz.cypwn.blankicons)."
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction listed(bid) {\n  const list = String(pref(\"bundles\") || \"\"); if (!list.length || !bid) return false;\n  for (const s of list.split(/[,\\s]+/)) if (s && s === bid) return true;\n  return false;\n}\nfunction apply(v) {\n  if (!v || !responds(v, \"icon\")) return;\n  try {\n    const ic = v.call(\"icon\"); if (!ic || !responds(ic, \"applicationBundleID\")) return;\n    const bid = String(ic.call(\"applicationBundleID\"));\n    const hide = !!pref(\"enabled\") && listed(bid);\n    if (responds(v, \"setAlpha:\")) v.call(\"setAlpha:\", hide ? 0.0 : 1.0);\n  } catch (e) { }\n}\nhook(\"SBIconView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"SBIconView\", \"didMoveToWindow\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+}

@@ -1,0 +1,31 @@
+{
+ "id": "com.jbjfnb666.hapticalert",
+ "name": "HapticAlert (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Plays a haptic tap when a SpringBoard-hosted UIAlertController appears.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Haptic tap when an alert appears",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "style",
+   "title": "Haptic strength",
+   "kind": "choice",
+   "default": "Medium",
+   "options": [
+    "Light",
+    "Medium",
+    "Heavy"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native HapticAlert (Cypwn xyz.cypwn.hapticalert)."
+  }
+ ]
+}

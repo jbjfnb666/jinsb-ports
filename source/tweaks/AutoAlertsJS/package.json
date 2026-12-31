@@ -1,0 +1,29 @@
+{
+ "id": "com.jbjfnb666.autoalerts",
+ "name": "AutoAlerts (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Automatically dismisses a SpringBoard-hosted alert after a configurable delay.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Auto-dismiss alerts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "seconds",
+   "title": "Dismiss after (seconds)",
+   "kind": "slider",
+   "default": 5,
+   "min": 1,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native AutoAlerts (Cypwn xyz.cypwn.autoalerts)."
+  }
+ ]
+}

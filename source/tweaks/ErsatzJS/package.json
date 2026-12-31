@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.ersatz",
+ "name": "Ersatz (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Replaces text in SpringBoard labels and button titles using old=>new rules (one per line).",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Text replacements",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rules",
+   "title": "Rules (old=>new, one per line)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Ersatz (Cypwn xyz.cypwn.ersatz)."
+  }
+ ]
+}

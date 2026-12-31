@@ -1,0 +1,26 @@
+{
+ "id": "com.jbjfnb666.blankicons",
+ "name": "BlankIcons (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "section": "Tweaks",
+ "description": "Hides the icons of the listed bundle IDs while keeping their grid slots.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Blank listed icons",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bundles",
+   "title": "Bundle IDs to blank (comma separated)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native BlankIcons (Cypwn xyz.cypwn.blankicons)."
+  }
+ ]
+}

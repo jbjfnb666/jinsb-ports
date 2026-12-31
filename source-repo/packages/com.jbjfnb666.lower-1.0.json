@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.lower",
+ "name": "Lower (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "description": "Shows text set on SpringBoard labels and button titles in lowercase.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Lowercase SpringBoard text",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native Lower (Cypwn xyz.cypwn.lower)."
+  }
+ ],
+ "script": "\nhook(\"UILabel\", \"setText:\", (self, orig, text) => {\n  try { if (pref(\"enabled\") && typeof text === \"string\") text = text.toLowerCase(); } catch (e) { }\n  return orig(text);\n});\nhook(\"UIButton\", \"setTitle:forState:\", (self, orig, title, state) => {\n  try { if (pref(\"enabled\") && typeof title === \"string\") title = title.toLowerCase(); } catch (e) { }\n  return orig(title, state);\n});\nlog(\"started\");\n"
+}

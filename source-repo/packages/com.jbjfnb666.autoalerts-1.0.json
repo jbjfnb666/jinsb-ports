@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.autoalerts",
+ "name": "AutoAlerts (script port)",
+ "version": "1.0",
+ "author": "jbjfnb666",
+ "description": "Automatically dismisses a SpringBoard-hosted alert after a configurable delay.",
+ "section": "Tweaks",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Auto-dismiss alerts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "seconds",
+   "title": "Dismiss after (seconds)",
+   "kind": "slider",
+   "default": 5,
+   "min": 1,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Script port of the native AutoAlerts (Cypwn xyz.cypwn.autoalerts)."
+  }
+ ],
+ "script": "\nhook(\"UIAlertController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  let sec = Number(pref(\"seconds\")); if (!(sec >= 1)) sec = 5; if (sec > 60) sec = 60;\n  after(sec, () => {\n    try {\n      if (!pref(\"enabled\")) return;\n      const v = self.call(\"view\"); if (!v) return;\n      const w = v.call(\"window\"); if (!w) return;\n      self.call(\"dismissViewControllerAnimated:completion:\", true, null);\n      log(\"dismissed\");\n    } catch (e) { log(\"dismiss: \" + e); }\n  });\n});\nlog(\"started\");\n"
+}

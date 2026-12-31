@@ -1,6 +1,6 @@
 {
  "name": "jbjfnb666 jinsb ports",
- "description": "Script tweaks of the jinsb-ports modified build (SpringBoard, app tweaks and the Velvet 2 script port).",
+ "description": "Script tweaks of the jinsb-ports modified build, including script ports of the native additions (Velvet 2, HapticAlert, YourDismissedTY, AutoAlerts, Speedster, Lower, Ersatz, BlankIcons, DualClock).",
  "packages": [
   {
    "id": "com.ginsu.acies",
@@ -31,6 +31,26 @@
    "section": "Navigation",
    "file": "packages/com.ginsu.androbar-1.0.json",
    "sha256": "75c46cb9f9316e07d065fe59fd7b294066ec9920707adb24cea69733a91a6b03"
+  },
+  {
+   "id": "com.jbjfnb666.autoalerts",
+   "name": "AutoAlerts (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Automatically dismisses a SpringBoard-hosted alert after a configurable delay.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.autoalerts-1.0.json",
+   "sha256": "aff0896b5966901fcb4a077daaeac324038db444ec7e8abbe8dcd59262e8daa7"
+  },
+  {
+   "id": "com.jbjfnb666.blankicons",
+   "name": "BlankIcons (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Hides the icons of the listed bundle IDs while keeping their grid slots.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.blankicons-1.0.json",
+   "sha256": "98ea8b546f491c0bfe051cd2bece56fab17c4e434164fbda1e672ca4f392a17d"
   },
   {
    "id": "com.34306.cleardock",
@@ -64,6 +84,26 @@
    "sha256": "e977e9bb2ad929307c6fe279aaf6848c1ddd72fe75b71191b9732762d9accc76"
   },
   {
+   "id": "com.jbjfnb666.dualclock",
+   "name": "DualClock (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Shows a small second time-zone pill under the Lock Screen clock.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.dualclock-1.0.json",
+   "sha256": "3af61566db8134b717089618715b65ec0bc5e61b83b5a0c158839a4f7196d1c6"
+  },
+  {
+   "id": "com.jbjfnb666.ersatz",
+   "name": "Ersatz (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Replaces text in SpringBoard labels and button titles using old=>new rules (one per line).",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.ersatz-1.0.json",
+   "sha256": "243e2a6d9b6392de86926744dad6adcee35122e51eb75b81411458653443d1da"
+  },
+  {
    "id": "com.34306.fbpluslite",
    "name": "Facebook Plus Lite",
    "version": "1.1",
@@ -73,6 +113,16 @@
    "app": "com.facebook.Facebook",
    "file": "packages/com.34306.fbpluslite-1.1.json",
    "sha256": "bcfa73c2ff74cc431a2f57d47ffe1287632c0eaea3b286d0993e7991170bb580"
+  },
+  {
+   "id": "com.jbjfnb666.hapticalert",
+   "name": "HapticAlert (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Plays a haptic tap when a SpringBoard-hosted UIAlertController appears.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.hapticalert-1.0.json",
+   "sha256": "19824db9c50ccf782d5ba16edd29c6084af96298ccf79873306ab8939f41ddae"
   },
   {
    "id": "com.ginsu.killcontrol",
@@ -96,6 +146,16 @@
    "icon": "icons/com.34306.labelfade.png"
   },
   {
+   "id": "com.jbjfnb666.lower",
+   "name": "Lower (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Shows text set on SpringBoard labels and button titles in lowercase.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.lower-1.0.json",
+   "sha256": "bc2f81bb6b519b8536208c27cdd78b3603e3b335717e545d1be85e97fd72da21"
+  },
+  {
    "id": "com.34306.nopagedots",
    "name": "NoPageDots",
    "version": "1.0",
@@ -105,6 +165,16 @@
    "file": "packages/com.34306.nopagedots-1.0.json",
    "sha256": "5dfa94902137ec46532fef7896af092316ed56e10a2e843054d1312bf4a4feec",
    "icon": "icons/com.34306.nopagedots.png"
+  },
+  {
+   "id": "com.jbjfnb666.speedster",
+   "name": "Speedster (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Scales the Core Animation time base (layer.speed) of SpringBoard windows: 1.0 stock, 2.0 twice as fast.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.speedster-1.0.json",
+   "sha256": "70432702b3df16a0e3fd1a9129b619d134a430a3dbbded8de42e8ce216f8b78f"
   },
   {
    "id": "com.34306.tiktoklite",
@@ -148,6 +218,16 @@
    "app": "com.google.ios.youtube",
    "file": "packages/com.34306.youtubelite-1.0.json",
    "sha256": "c9952e52ad39d2b3ca0c661737b5b737f4b43702c89a7accf4fede5ee3776e55"
+  },
+  {
+   "id": "com.jbjfnb666.yourdismissed",
+   "name": "YourDismissedTY (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Adds a Cancel action to alerts (and optionally action sheets) that have no cancel action yet.",
+   "section": "Tweaks",
+   "file": "packages/com.jbjfnb666.yourdismissed-1.0.json",
+   "sha256": "84bb46d693d772b20efb03946691bb35a48135a76b508a116b3a7c36814450aa"
   }
  ],
  "icon": "icon.png"
