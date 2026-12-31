@@ -142,7 +142,7 @@ static NSString *pref_hex_from_color(UIColor *color) {
     } else if ([key isEqualToString:@"shake"]) {
         prefs_set(@"Gravity", @"shake", @([[NSDate date] timeIntervalSince1970]));
     } else if ([key isEqualToString:@"testAlert"]) {
-        prefs_set(@"Alpine", @"testToken", @([[NSDate date] timeIntervalSince1970]));
+        prefs_set(_tweak, @"testToken", @([[NSDate date] timeIntervalSince1970]));
     } else if ([key isEqualToString:@"testBanner"]) {
         prefs_set(@"Velvet2", @"testToken", @([[NSDate date] timeIntervalSince1970]));
     } else if ([key isEqualToString:@"showPanelToggle"]) {

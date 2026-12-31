@@ -147,6 +147,139 @@ static NSDictionary<NSString *, NSArray<NSDictionary *> *> *Schema(void) {
             ACT(@"testAlert", @"Preview: show a test alert"),
             NOTE(@"Port of MTAC's Alpine: turns SpringBoard-hosted UIAlertControllers into dark tvOS-style alerts (Apple TV visual style on the action group, rounded translucent TV background). Only alerts presented by SpringBoard itself (system prompts; the Preview button) can be styled - alerts inside other apps are outside jinsb."),
         ],
+        @"HapticAlert": @[
+            SW(@"enabled", @"Haptic tap when an alert appears", NO),
+            CH(@"style", @"Haptic strength", @"Medium", @"Light", @"Medium", @"Heavy"),
+            ACT(@"testAlert", @"Preview: show a test alert"),
+            NOTE(@"Cypwn HapticAlert (lite): plays a UIImpactFeedbackGenerator tap when a SpringBoard-hosted UIAlertController is about to appear. Alerts inside other apps are outside jinsb."),
+        ],
+        @"YourDismissedTY": @[
+            SW(@"enabled", @"Add Cancel to alerts without one", NO),
+            SW(@"sheets", @"Also action sheets", NO),
+            ACT(@"testAlert", @"Preview: show a test alert"),
+            NOTE(@"Cypwn YourDismissedTY (lite): when an alert (or optionally an action sheet) has no cancel action, a Cancel button is added before it appears."),
+        ],
+        @"GrowingBadges": @[
+            SW(@"enabled", @"Badges grow with the count", NO),
+            SL(@"maxScale", @"Maximum scale", 1.4, 1.0, 2.0, 0.05),
+            SL(@"strength", @"Growth strength", 0.12, 0.0, 0.3, 0.02),
+            NOTE(@"Cypwn GrowingBadges (lite): Home Screen notification badges are scaled by 1 + strength * log10(count), capped at the maximum scale."),
+        ],
+        @"Speedster": @[
+            SW(@"enabled", @"Faster animations", NO),
+            SL(@"speed", @"Animation speed", 1.5, 0.5, 3.0, 0.1),
+            NOTE(@"Cypwn Speedster (lite): scales the Core Animation time base (layer.speed) of SpringBoard's windows: 1.0 stock, 2.0 twice as fast. Applied again every 3 s to new windows."),
+        ],
+        @"Lower": @[
+            SW(@"enabled", @"Lowercase SpringBoard text", NO),
+            NOTE(@"Cypwn Lower (lite): lowercases text set on SpringBoard's UILabel and UIButton titles (alerts, dialogs, system labels). Icon labels are images and are not affected."),
+        ],
+        @"AutoAlerts": @[
+            SW(@"enabled", @"Auto-dismiss alerts", NO),
+            SL(@"seconds", @"Dismiss after (seconds)", 5, 1, 30, 1),
+            ACT(@"testAlert", @"Preview: show a self-dismissing alert"),
+            NOTE(@"Cypwn AutoAlerts (lite): SpringBoard-hosted UIAlertControllers dismiss themselves after the chosen delay."),
+        ],
+        @"DualClock": @[
+            SW(@"enabled", @"Second time zone under the Lock Screen clock", NO),
+            SL(@"offset", @"Second clock UTC offset (hours)", 0, -12, 14, 1),
+            NOTE(@"Cypwn DualClock (lite): a second clock (UTC offset, e.g. UTC+0 for China) is shown under the Lock Screen clock."),
+        ],
+        @"ClassicFolders3": @[
+            SW(@"enabled", @"Classic folder panel", NO),
+            SL(@"opacity", @"Panel opacity", 0.88, 0.3, 1.0, 0.02),
+            NOTE(@"Cypwn ClassicFolders 3 (lite): light rounded panel behind folder icons instead of the stock folder background."),
+        ],
+        @"FolderPlus": @[
+            SW(@"enabled", @"FolderPlus (rows + hidden title)", NO),
+            SL(@"rows", @"Folder icon rows (4 columns)", 5, 2, 8, 1),
+            SW(@"hideTitle", @"Hide folder title", NO),
+            NOTE(@"Cypwn FolderPlus (lite): folder pages hold rows x 4 icons and the folder title can be hidden."),
+        ],
+        @"FolderController14": @[
+            SW(@"enabled", @"Folder corner radius / background", NO),
+            SL(@"radius", @"Folder corner radius", 30, 0, 60, 2),
+            SW(@"hideBackground", @"Transparent folder background", YES),
+            NOTE(@"Cypwn FolderController14 (lite): custom folder corner radius and hidden folder background."),
+        ],
+        @"Exsto15": @[
+            SW(@"enabled", @"Exsto folders (5 x 4, rounded, no dots)", NO),
+            NOTE(@"Cypwn Exsto15 (lite): folder pages show 5 rows x 4 icons, rounded folder corners (34 pt) and hidden page dots."),
+        ],
+        @"LegiBilly14": @[
+            SW(@"enabled", @"Colour Lock Screen date labels", NO),
+            CL(@"labelColor", @"Date label colour", @"#FFFFFF"),
+            NOTE(@"Cypwn LegiBilly14 (lite): recolours Lock Screen date labels."),
+        ],
+        @"BlankIcons": @[
+            SW(@"enabled", @"Blank listed icons", NO),
+            TX(@"bundles", @"Bundle IDs to blank (comma separated)", @""),
+            NOTE(@"Cypwn BlankIcons (lite): icons whose bundle ID is listed become invisible while keeping their grid slots (e.g. com.apple.Preferences)."),
+        ],
+        @"ExactTime": @[
+            SW(@"enabled", @"Exact notification time", NO),
+            CH(@"format", @"Time format", @"HH:mm", @"HH:mm", @"HH:mm:ss", @"MM/dd HH:mm"),
+            NOTE(@"Cypwn ExactTime (lite): notification headers show the exact arrival time instead of a relative date."),
+        ],
+        @"ShowMyTouches": @[
+            SW(@"enabled", @"Show touch dots", NO),
+            CL(@"color", @"Touch dot colour", @"#FFFFFF"),
+            SL(@"size", @"Touch dot size", 22, 8, 60, 2),
+            NOTE(@"Cypwn ShowMyTouches (lite): a dot appears where SpringBoard receives a touch."),
+        ],
+        @"TouchFlow": @[
+            SW(@"enabled", @"Glowing touch trails", NO),
+            CL(@"color", @"Trail colour", @"#0A84FF"),
+            NOTE(@"Cypwn TouchFlow (lite): soft fading halo trails follow touches."),
+        ],
+        @"Ersatz": @[
+            SW(@"enabled", @"Text replacements", NO),
+            TX(@"rules", @"Rules (old=>new, one per line)", @""),
+            NOTE(@"Cypwn Ersatz (lite): replaces text set on SpringBoard labels and button titles using the rules list."),
+        ],
+        @"Glow": @[
+            SW(@"enabled", @"Glow around Lock Screen clock", NO),
+            CL(@"glowColor", @"Glow colour", @"#FFFFFF"),
+            NOTE(@"Cypwn Glow (lite): two translucent rounded halos behind the Lock Screen clock."),
+        ],
+        @"BatteryBuddy": @[
+            SW(@"enabled", @"Cute battery colours", NO),
+            NOTE(@"Cypwn BatteryBuddy (lite): status bar battery tinted green while charging, red when low, white otherwise."),
+        ],
+        @"Vivy2": @[
+            SW(@"enabled", @"Battery tint colour", NO),
+            CL(@"batteryColor", @"Battery colour", @"#34C759"),
+            NOTE(@"Cypwn Vivy 2 (lite): tints the status bar battery with the chosen colour."),
+        ],
+        @"KillBackground13": @[
+            SW(@"enabled", @"Kill all apps when the App Switcher appears", NO),
+            NOTE(@"Cypwn KillBackground13 (lite): removes every app layout when SpringBoard's App Switcher appears (also see KillControl)."),
+        ],
+        @"SwipeDownScreenshot": @[
+            SW(@"enabled", @"Two-finger swipe down from the top to screenshot", NO),
+            NOTE(@"Cypwn SwipeDownScreenshot (lite): two fingers starting at the top edge and swiping down trigger SBScreenShotter."),
+        ],
+        @"SwitchShades": @[
+            SW(@"enabled", @"Colour App Switcher cards", NO),
+            SL(@"opacity", @"Shade opacity", 0.22, 0.05, 0.6, 0.01),
+            NOTE(@"Cypwn SwitchShades (lite): translucent colour card overlay per App Switcher item."),
+        ],
+        @"Vaon": @[
+            SW(@"enabled", @"Battery pill in App Switcher", NO),
+            NOTE(@"Cypwn Vaon (lite): small battery percentage pill on App Switcher cards (Bluetooth device battery is not available here)."),
+        ],
+        @"Events": @[
+            SW(@"enabled", @"Today pill under the Lock Screen date", NO),
+            NOTE(@"Cypwn Events (lite): shows today's date/weekday pill under the Lock Screen date (EventKit calendar lookup is not available in jinsb)."),
+        ],
+        @"ChargingAnimation": @[
+            SW(@"enabled", @"Charging toast animation", NO),
+            NOTE(@"Cypwn ChargingAnimation (lite): a green 'Charging N%' pill appears and fades when the charger is connected."),
+        ],
+        @"HardRespring": @[
+            SW(@"enabled", @"Quadruple-press power button to respring", NO),
+            NOTE(@"Cypwn HardRespring (lite): four quick single presses of the side button ask SBUIController to relaunch SpringBoard."),
+        ],
         @"Lynx": @[
             SW(@"hideBadges", @"Hide notification badges (Lynx subset)", NO),
             SW(@"hidePageDots", @"Hide Home Screen page dots (Lynx subset)", NO),
