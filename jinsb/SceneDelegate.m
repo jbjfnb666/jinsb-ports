@@ -45,6 +45,7 @@
     }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [[KeepAlive shared] apply]; });
     [log.viewControllers.firstObject loadViewIfNeeded];      // the log's controller reads the launch arguments, whichever tab is in front
+    [sources.viewControllers.firstObject loadViewIfNeeded];  // it looks for updates and puts their number on its tab
 }
 
 
