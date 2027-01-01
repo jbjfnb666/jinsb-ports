@@ -61,7 +61,7 @@ Ltmp1:
 	mov	x20, x0
 	mov	x0, x19
 	mov	x1, x20
-	bl	_dispatch_source_set_event_handler
+	bl	_jinsb_timer_handler
 	mov	x0, x20
 	bl	_objc_release
 	mov	x0, x19

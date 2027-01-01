@@ -415,7 +415,7 @@ Ltmp35:
 	mov	x21, x0
 	mov	x0, x20
 	mov	x1, x21
-	bl	_dispatch_source_set_event_handler
+	bl	_jinsb_timer_handler
 Ltmp37:
 	mov	x0, x21
 	bl	_objc_release

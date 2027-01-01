@@ -88,7 +88,7 @@ Lloh9:
 	mov	x19, x0
 	mov	x0, x20
 	mov	x1, x19
-	bl	_dispatch_source_set_event_handler
+	bl	_jinsb_timer_handler
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20

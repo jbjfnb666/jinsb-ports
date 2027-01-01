@@ -196,6 +196,249 @@
    "script": "// AndroBar - Android-style Back / Home / Recents bar for SpringBoard (JavaScript port of Ginsu's AndroBar).\n//\n// A small high-level window (SpringBoard's own pass-through window class when available) carries a full-width bar\n// with three buttons. A script cannot give a UIButton a target/action of its own, so a hook on\n// -[UIControl sendAction:to:forEvent:] picks up taps on the bar's buttons (tags 101-103, checked against our window)\n// and runs the action from JavaScript. The actions use SpringBoard's own methods:\n//   Home    -[SpringBoard _simulateHomeButtonPressWithCompletion:] (plain selector as fallback)\n//   Recents  +[AXPISystemActionHelper sharedInstance] -toggleAppSwitcher\n//   Back    adapted from AndroBar's BackUseCase: close Siri / Control Centre / transient overlays / cover sheet /\n//           app switcher, close Home Screen overlays, follow the status-bar breadcrumb back to the opener app, else Home.\n// Apps end above the bar through SBDeviceApplicationSceneHandle's settings method (iOS 27 name, pre-27 name tried\n// too); the system home bar is hidden through -[SBFHomeGrabberSettings isEnabled].\n// SpringBoard's own windows (Home Screen, Control Center, alerts) are not resized in this port.\n\nconst C = {};\nconst warned = {};\nfunction K(name) {\n  if (C[name]) return C[name];\n  const c = cls(name);\n  if (c) C[name] = c;\n  return c;\n}\nfunction warn(key, msg) {\n  if (warned[key]) return;\n  warned[key] = true;\n  try { log(msg); } catch (e) {}\n}\nfunction has(obj, sel) {\n  if (!obj) return false;\n  try { return !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; }\n}\n\nconst CORNER = 15;                                   // height of the curved top of the bar (upstream constant)\nconst BAR_ITEMS = [\n  { tag: 101, sym: \"chevron.left\", label: \"Back\" },\n  { tag: 102, sym: \"house.fill\", label: \"Home\" },\n  { tag: 103, sym: \"square.on.square\", label: \"Recents\" }\n];\n\n// ---------------- settings ----------------\nconst P = { showOnHome: true, showOnLock: false, height: 40, bottomOffset: 0, reserveApps: true, hideHomeBar: true };\nfunction readPrefs() {\n  P.showOnHome = !!pref(\"showOnHome\");\n  P.showOnLock = !!pref(\"showOnLock\");\n  let h = Number(pref(\"height\"));\n  if (!(h >= 20 && h <= 90)) h = 40;\n  P.height = Math.round(h);\n  let o = Number(pref(\"bottomOffset\"));\n  if (!(o >= 0 && o <= 160)) o = 0;\n  P.bottomOffset = Math.round(o);\n  P.reserveApps = !!pref(\"reserveApps\");\n  P.hideHomeBar = !!pref(\"hideHomeBar\");\n}\n\nlet on = true;                                        // the tweak's switch\n\n// ---------------- SpringBoard lookups ----------------\nlet sbAppRef = null;\nfunction sbApp() {\n  if (sbAppRef) return sbAppRef;\n  try {\n    const c = K(\"UIApplication\");\n    if (c) { const a = c.sharedApplication(); if (a) { sbAppRef = a; return a; } }\n  } catch (e) { warn(\"sbapp\", \"UIApplication.sharedApplication: \" + e); }\n  try {\n    const c = K(\"SpringBoard\");\n    if (c) { const a = c.sharedApplication(); if (a) { sbAppRef = a; return a; } }\n  } catch (e) { warn(\"sbapp2\", \"SpringBoard.sharedApplication: \" + e); }\n  return null;\n}\n\nfunction mainScene() {\n  const app = sbApp();\n  if (!app) return null;\n  if (has(app, \"embeddedDisplayWindowScene\")) {\n    try { const s = app.embeddedDisplayWindowScene(); if (s) return s; } catch (e) {}\n  }\n  try {\n    const mgr = has(app, \"windowSceneManager\") ? app.windowSceneManager() : null;\n    if (mgr) {\n      for (const sel of [\"activeDisplayWindowScene\", \"embeddedDisplayWindowScene\"]) {\n        if (has(mgr, sel)) {\n          try { const s = mgr.call(sel); if (s) return s; } catch (e) {}\n        }\n      }\n    }\n  } catch (e) {}\n  return null;\n}\n\nfunction coverSheetManager() {\n  const scene = mainScene();\n  if (scene && has(scene, \"coverSheetPresentationManager\")) {\n    try { const m = scene.coverSheetPresentationManager(); if (m) return m; } catch (e) {}\n  }\n  try {\n    const c = K(\"SBCoverSheetPresentationManager\");\n    if (c && has(c, \"sharedInstance\")) { const m = c.sharedInstance(); if (m) return m; }\n  } catch (e) {}\n  return null;\n}\n\nfunction coverSheetPresented() {\n  const m = coverSheetManager();\n  if (!m || !has(m, \"isPresented\")) return false;\n  try { return !!m.isPresented(); } catch (e) { return false; }\n}\n\nfunction sceneManager() {\n  const app = sbApp();\n  if (app && has(app, \"sceneManager\")) {\n    try { const sm = app.sceneManager(); if (sm) return sm; } catch (e) {}\n  }\n  try {\n    const c = K(\"SBSceneManagerCoordinator\");\n    if (c && has(c, \"mainDisplaySceneManager\")) return c.mainDisplaySceneManager();\n  } catch (e) {}\n  return null;\n}\n\nfunction frontHandles() {\n  const sm = sceneManager();\n  if (!sm || !has(sm, \"externalForegroundApplicationSceneHandles\")) return [];\n  try {\n    const set = sm.externalForegroundApplicationSceneHandles();\n    if (!set) return [];\n    if (Array.isArray(set)) return set;\n    if (has(set, \"allObjects\")) {\n      const a = set.allObjects();\n      if (Array.isArray(a)) return a;\n    }\n  } catch (e) { warn(\"handles\", \"externalForegroundApplicationSceneHandles: \" + e); }\n  return [];\n}\n\nfunction frontApplication() {\n  for (const h of frontHandles()) {\n    try { const a = h.application(); if (a) return a; } catch (e) {}\n  }\n  const app = sbApp();\n  if (app && has(app, \"_accessibilityFrontMostApplication\")) {\n    try { const a = app._accessibilityFrontMostApplication(); if (a) return a; } catch (e) {}\n  }\n  return null;\n}\n\nfunction homeScreenController() {\n  const scene = mainScene();\n  if (scene && has(scene, \"homeScreenController\")) {\n    try { const c = scene.homeScreenController(); if (c) return c; } catch (e) {}\n  }\n  try {\n    const c = K(\"SBIconController\");\n    if (c && has(c, \"sharedInstance\")) return c.sharedInstance();\n  } catch (e) {}\n  return null;\n}\n\nfunction controlCentreController() {\n  const scene = mainScene();\n  if (scene && has(scene, \"controlCenterController\")) {\n    try { const c = scene.controlCenterController(); if (c) return c; } catch (e) {}\n  }\n  try {\n    const c = K(\"SBControlCenterController\");\n    if (c && has(c, \"sharedInstance\")) return c.sharedInstance();\n  } catch (e) {}\n  return null;\n}\n\nfunction switcherController() {\n  try {\n    const c = K(\"SBMainSwitcherControllerCoordinator\");\n    if (c && has(c, \"sharedInstance\")) return c.sharedInstance();\n  } catch (e) {}\n  return null;\n}\n\n// ---------------- actions ----------------\nfunction doHome() {\n  const app = sbApp();\n  if (!app) { warn(\"home-noapp\", \"Home: SpringBoard's application object is not available\"); return; }\n  if (has(app, \"_simulateHomeButtonPressWithCompletion:\")) {\n    try { app.call(\"_simulateHomeButtonPressWithCompletion:\", null); return; }\n    catch (e) { warn(\"home1\", \"Home: _simulateHomeButtonPressWithCompletion: \" + e); }\n  }\n  if (has(app, \"_simulateHomeButtonPress\")) {\n    try { app.call(\"_simulateHomeButtonPress\"); return; }\n    catch (e) { warn(\"home2\", \"Home: _simulateHomeButtonPress: \" + e); }\n  }\n  warn(\"home3\", \"Home: SpringBoard has no home button press selector\");\n}\n\nfunction doRecents() {\n  try {\n    const c = K(\"AXPISystemActionHelper\");\n    if (c && has(c, \"sharedInstance\")) {\n      const helper = c.sharedInstance();\n      if (helper && has(helper, \"toggleAppSwitcher\")) { helper.toggleAppSwitcher(); return; }\n    }\n  } catch (e) { warn(\"recents\", \"Recents: \" + e); }\n  warn(\"recents-na\", \"Recents: AXPISystemActionHelper toggleAppSwitcher is not available\");\n}\n\nfunction topDisplayIsPowerDown() {\n  try {\n    const app = sbApp();\n    const pd = K(\"SBPowerDownViewController\");\n    if (app && pd && has(app, \"_accessibilityTopDisplay\")) {\n      const d = app._accessibilityTopDisplay();\n      if (d && d.isKindOfClass_(pd)) return true;\n    }\n  } catch (e) {}\n  return false;\n}\n\n// Closes whatever is covering the app or Home Screen, in the order AndroBar's BackUseCase uses.\nfunction closeFrontScreen() {\n  // Siri / assistant\n  try {\n    const A = K(\"SBAssistantController\");\n    if (A) {\n      const inst = has(A, \"sharedInstance\") ? A.sharedInstance() : null;\n      let visible = false;\n      if (inst && has(inst, \"isVisible\")) visible = !!inst.isVisible();\n      else if (has(A, \"isVisible\")) visible = !!A.isVisible();\n      if (visible) {\n        if (inst && has(inst, \"dismissAssistantViewInEverySceneIfNecessary\")) inst.dismissAssistantViewInEverySceneIfNecessary();\n        return true;\n      }\n    }\n  } catch (e) { warn(\"back-siri\", \"Back: assistant: \" + e); }\n\n  // Control Centre\n  try {\n    const cc = controlCentreController();\n    if (cc && has(cc, \"handleMenuButtonTap\") && cc.handleMenuButtonTap()) return true;\n  } catch (e) { warn(\"back-cc\", \"Back: Control Centre: \" + e); }\n\n  // transient overlays (full-screen calls, Voice Control, ...)\n  try {\n    const ws = K(\"SBMainWorkspace\");\n    const w = ws && has(ws, \"sharedInstance\") ? ws.sharedInstance() : null;\n    const ov = w && has(w, \"transientOverlayPresentationManager\") ? w.transientOverlayPresentationManager() : null;\n    if (ov && has(ov, \"hasActivePresentation\") && ov.hasActivePresentation()) {\n      if (has(ov, \"handleHomeButtonPress\")) ov.handleHomeButtonPress();\n      return true;\n    }\n  } catch (e) { warn(\"back-tov\", \"Back: transient overlay: \" + e); }\n\n  // cover sheet (Lock Screen, Notification Centre)\n  try {\n    const cs = coverSheetManager();\n    if (cs && has(cs, \"isPresented\") && cs.isPresented()) {\n      if (has(cs, \"setCoverSheetPresented:animated:withCompletion:\")) {\n        cs.call(\"setCoverSheetPresented:animated:withCompletion:\", false, true, null);\n      }\n      return true;\n    }\n  } catch (e) { warn(\"back-cs\", \"Back: cover sheet: \" + e); }\n\n  // app switcher\n  try {\n    const sw = switcherController();\n    if (sw && has(sw, \"isAnySwitcherVisible\") && sw.isAnySwitcherVisible()) {\n      if (has(sw, \"handleHomeButtonPress\")) sw.handleHomeButtonPress();\n      return true;\n    }\n  } catch (e) { warn(\"back-sw\", \"Back: app switcher: \" + e); }\n  return false;\n}\n\n// Closes folders, Spotlight, context menus and other Home Screen overlays; does nothing on a plain page.\nfunction closeHomeScreenOverlay() {\n  try {\n    const c = homeScreenController();\n    if (!c) return;\n    let open = false;\n    for (const sel of [\"areAnyIconViewContextMenusShowing\", \"isMainDisplayLibraryViewVisible\", \"isTodayOverlaySpotlightVisible\", \"isTodayOverlayPresented\"]) {\n      if (has(c, sel)) { try { if (c.call(sel)) { open = true; break; } } catch (e) {} }\n    }\n    if (!open && has(c, \"iconManager\")) {\n      const m = c.iconManager();\n      if (m) {\n        for (const sel of [\"hasOpenFolder\", \"isEditing\", \"isShowingModalInteraction\", \"isFolderPageManagementUIVisible\", \"isShowingPullDownSearchOrTransitioningToVisible\", \"isShowingLeadingCustomView\"]) {\n          if (has(m, sel)) { try { if (m.call(sel)) { open = true; break; } } catch (e) {} }\n        }\n      }\n    }\n    if (open && has(c, \"handleHomeButtonTap\")) c.handleHomeButtonTap();\n  } catch (e) { warn(\"back-home\", \"Back: Home Screen overlays: \" + e); }\n}\n\n// Follows the status-bar link back to the app that opened this one (\"< Safari\"). No listener exists inside third-party\n// apps in this port, so Back falls through to Home when there is no such link.\nfunction returnToOpener(app) {\n  try {\n    for (const h of frontHandles()) {\n      let ha = null;\n      try { ha = h.application(); } catch (e) { continue; }\n      let same = false;\n      try { same = !!(ha && ha.isEqual_(app)); } catch (e) { same = false; }\n      if (!same) continue;\n      let prov = null;\n      try { prov = h.breadcrumbProvider(); } catch (e) {}\n      if (!prov) return false;\n      let ok = false;\n      if (has(prov, \"_hasPrimaryBreadcrumb\")) ok = !!prov._hasPrimaryBreadcrumb();\n      else if (has(prov, \"hasBreadcrumb\")) ok = !!prov.hasBreadcrumb();\n      else ok = true;\n      if (!ok) return false;\n      if (has(prov, \"activateBreadcrumbIfPossible\")) {\n        const r = prov.activateBreadcrumbIfPossible();\n        return !(r === null || r === false || r === 0);\n      }\n      return false;\n    }\n  } catch (e) { warn(\"back-bc\", \"Back: breadcrumb: \" + e); }\n  return false;\n}\n\nfunction doBack() {\n  if (topDisplayIsPowerDown()) return;\n  const cs = coverSheetManager();\n  let dismissed = true;\n  if (cs && has(cs, \"hasBeenDismissedSinceKeybagLock\")) {\n    try { dismissed = !!cs.hasBeenDismissedSinceKeybagLock(); } catch (e) { dismissed = true; }\n  }\n  if (!dismissed) return;                               // Lock Screen before the first unlock: Back does nothing\n  if (closeFrontScreen()) return;\n  const app = frontApplication();\n  if (!app) { closeHomeScreenOverlay(); return; }\n  if (!returnToOpener(app)) doHome();\n}\n\n// ---------------- window and bar ----------------\nlet win = null, rootVC = null, rootView = null, bar = null, mask = null;\nlet btns = [];\nlet pathHolder = null;\nlet stripMode = false;                                  // true when the window only covers the bar (no pass-through window)\nlet layoutSig = \"\";\nlet lastShown = null;\n\nfunction barHeight() { return P.height + CORNER; }\n\nfunction makeBarPath(w, h) {\n  try {\n    const B = K(\"UIBezierPath\");\n    if (!B) return 0;\n    const p = B.bezierPath();\n    const cw = 12, ch = CORNER;\n    p.moveToPoint_([0, 0]);\n    p.addLineToPoint_([0, h]);\n    p.addLineToPoint_([w, h]);\n    p.addLineToPoint_([w, 0]);\n    p.call(\"addCurveToPoint:controlPoint1:controlPoint2:\", [w - cw, ch], [w, 0], [w, 12.5]);\n    p.addLineToPoint_([cw, ch]);\n    p.call(\"addCurveToPoint:controlPoint1:controlPoint2:\", [0, 0], [cw, 12.5], [0, 0]);\n    p.closePath();\n    pathHolder = p;                                     // keep the UIBezierPath (and its CGPath) alive while the layer uses it\n    return p.CGPath();\n  } catch (e) { warn(\"path\", \"bar shape path: \" + e); return 0; }\n}\n\nfunction setButtonImage(btn, name) {\n  try {\n    const U = K(\"UIImage\");\n    if (!U) return;\n    let img = null;\n    try {\n      const cf = K(\"UIImageSymbolConfiguration\");\n      const pt = Math.max(12, P.height * 0.5);\n      let cfg = null;\n      if (cf) {\n        try { cfg = cf.call(\"configurationWithPointSize:weight:\", pt, 0); }\n        catch (e) { cfg = cf.configurationWithPointSize_(pt); }\n      }\n      img = cfg ? U.call(\"systemImageNamed:withConfiguration:\", name, cfg) : null;\n    } catch (e) { img = null; }\n    if (!img) img = U.systemImageNamed_(name);\n    if (!img) { warn(\"img:\" + name, \"SF Symbol not available: \" + name); return; }\n    btn.call(\"setImage:forState:\", img, 0);\n  } catch (e) { warn(\"btnimg\", \"button image: \" + e); }\n}\n\nfunction buildBar() {\n  try {\n    const W = device.width, bh = barHeight();\n    const U = K(\"UIView\"), L = K(\"UIColor\"), B = K(\"UIButton\");\n    if (!U || !L || !B) { warn(\"noclasses\", \"bar: UIView, UIColor or UIButton is missing\"); return false; }\n    const container = U.alloc().initWithFrame_([0, 0, W, bh]);\n    container.setBackgroundColor_(L.blackColor());\n\n    // The bar's curved outline masks the black background (as in upstream BarView).\n    try {\n      const SL = K(\"CAShapeLayer\");\n      if (SL) {\n        const shape = SL.layer();\n        if (shape) {\n          shape.setFrame_([0, 0, W, bh]);\n          const path = makeBarPath(W, bh);\n          if (path) {\n            shape.setPath_(path);\n            container.layer().setMask_(shape);\n            mask = shape;\n          }\n        }\n      }\n    } catch (e) { warn(\"mask\", \"bar mask: \" + e); }\n\n    const white = L.whiteColor();\n    for (let i = 0; i < BAR_ITEMS.length; i++) {\n      const it = BAR_ITEMS[i];\n      let btn = null;\n      try { btn = B.buttonWithType_(0); } catch (e) { warn(\"button\", \"UIButton: \" + e); }\n      if (!btn) continue;\n      try { btn.setTag_(it.tag); } catch (e) {}\n      try { btn.setTintColor_(white); } catch (e) {}\n      // The action never runs: -[UIControl sendAction:to:forEvent:] is hooked below and consumes taps on our buttons.\n      try { btn.call(\"addTarget:action:forControlEvents:\", btn, \"description\", 64); } catch (e) { warn(\"btn-target\", \"button target: \" + e); }\n      try { btn.setShowsTouchWhenHighlighted_(true); } catch (e) {}\n      try { btn.call(\"setAccessibilityLabel:\", it.label); } catch (e) {}\n      try { btn.call(\"setFrame:\", [i * W / 3, CORNER, W / 3, P.height]); } catch (e) {}\n      setButtonImage(btn, it.sym);\n      try { container.addSubview_(btn); } catch (e) { warn(\"btn-add\", \"adding button: \" + e); }\n      btns.push(btn);\n    }\n    if (!btns.length) { warn(\"nobtns\", \"no bar buttons could be made\"); return false; }\n    bar = container;\n    return true;\n  } catch (e) { warn(\"buildbar\", \"building the bar: \" + e); return false; }\n}\n\nfunction layout(force) {\n  if (!bar) return;\n  const bh = barHeight();\n  const Wf = device.width, Hf = device.height;\n  let W = 0, H = 0, barY = 0;\n  if (stripMode) {\n    let landscape = false;\n    try {\n      const sc = mainScene();\n      if (sc && has(sc, \"interfaceOrientation\")) {\n        const o = sc.interfaceOrientation();\n        landscape = (o === 3 || o === 4);\n      }\n    } catch (e) {}\n    W = landscape ? Hf : Wf;\n    H = landscape ? Wf : Hf;\n    barY = H - bh - P.bottomOffset;\n  } else {\n    let b = null;\n    try { b = rootView.bounds(); } catch (e) {}\n    if (!b) return;\n    W = b[2]; H = b[3];\n    barY = H - bh - P.bottomOffset;\n  }\n  if (!(W > 0 && H > 0)) return;\n  const sig = [W, H, bh, P.bottomOffset, stripMode ? 1 : 0, barY].join(\",\");\n  if (!force && sig === layoutSig) return;\n  layoutSig = sig;\n  try {\n    if (stripMode) {\n      win.setFrame_([0, barY, W, bh]);\n      rootView.setFrame_([0, 0, W, bh]);\n      bar.setFrame_([0, 0, W, bh]);\n    } else {\n      bar.setFrame_([0, barY, W, bh]);\n    }\n    if (mask) {\n      mask.setFrame_([0, 0, W, bh]);\n      const path = makeBarPath(W, bh);\n      if (path) mask.setPath_(path);\n    }\n    const bw = W / 3;\n    for (let i = 0; i < btns.length; i++) {\n      try { btns[i].call(\"setFrame:\", [i * bw, CORNER, bw, P.height]); } catch (e) {}\n    }\n  } catch (e) { warn(\"layout\", \"bar layout: \" + e); }\n}\n\n// UIKit may reset a scene window's frame behind our back; in the bar-sized fallback mode keep it at the bottom.\nfunction ensureStripFrame() {\n  if (!stripMode || !win || !bar || !rootView) return;\n  const bh = barHeight();\n  let landscape = false;\n  try {\n    const sc = mainScene();\n    if (sc && has(sc, \"interfaceOrientation\")) {\n      const o = sc.interfaceOrientation();\n      landscape = (o === 3 || o === 4);\n    }\n  } catch (e) {}\n  const W = landscape ? device.height : device.width;\n  const H = landscape ? device.width : device.height;\n  const want = [0, H - bh - P.bottomOffset, W, bh];\n  let f = null;\n  try { f = win.frame(); } catch (e) {}\n  if (!f || f.length < 4 || Math.abs(f[0] - want[0]) > 0.5 || Math.abs(f[1] - want[1]) > 0.5 ||\n      Math.abs(f[2] - want[2]) > 0.5 || Math.abs(f[3] - want[3]) > 0.5) {\n    try {\n      win.setFrame_(want);\n      rootView.setFrame_([0, 0, W, bh]);\n      bar.setFrame_([0, 0, W, bh]);\n      layoutSig = \"\";\n      layout(true);\n    } catch (e) { warn(\"strip-frame\", \"keeping the bar window at the bottom: \" + e); }\n  }\n}\n\nfunction resetWindow() {\n  try { if (win) win.setHidden_(true); } catch (e) {}\n  win = null; rootVC = null; rootView = null; bar = null; mask = null; btns = []; pathHolder = null;\n  layoutSig = \"\"; lastShown = null; stripMode = false;\n}\n\nfunction ensureWindow() {\n  if (win && rootView && bar) return true;\n  const scene = mainScene();\n  const passWin = K(\"SBFTouchPassThroughWindow\");\n  if (!scene && passWin) { warn(\"scene\", \"waiting for SpringBoard's main window scene\"); return false; }\n  const W = device.width, H = device.height;\n  const winCls = passWin || K(\"UIWindow\");\n  if (!winCls) { warn(\"nowin\", \"no UIWindow class in SpringBoard\"); return false; }\n  let w = null;\n  if (passWin && scene) {\n    try { w = passWin.alloc().call(\"initWithWindowScene:role:debugName:\", scene, null, \"AndroBar\"); }\n    catch (e) { warn(\"passwin\", \"pass-through window: \" + e); w = null; }\n  }\n  if (!w) {\n    try {\n      const plain = K(\"UIWindow\");\n      if (!plain) { warn(\"nowin\", \"no UIWindow class in SpringBoard\"); return false; }\n      w = scene ? plain.alloc().initWithWindowScene_(scene) : plain.alloc().initWithFrame_([0, 0, W, H]);\n    } catch (e) { warn(\"win\", \"window creation: \" + e); return false; }\n  }\n  if (!w) { warn(\"win-nil\", \"window creation returned nothing\"); return false; }\n  win = w;\n  if (has(win, \"_setSecure:\")) { try { win.call(\"_setSecure:\", true); } catch (e) { warn(\"secure\", \"window _setSecure:: \" + e); } }\n  try { win.setWindowLevel_(10001000); } catch (e) { warn(\"level\", \"window level: \" + e); }\n  try { win.setBackgroundColor_(K(\"UIColor\").clearColor()); } catch (e) {}\n  try { win.setHidden_(true); } catch (e) {}\n\n  try {\n    const vcCls = K(\"SBFTouchPassThroughViewController\") || K(\"UIViewController\");\n    if (vcCls) rootVC = vcCls.alloc().init();\n  } catch (e) { warn(\"vc\", \"root view controller: \" + e); }\n  if (!rootVC) { resetWindow(); return false; }\n  try {\n    rootView = rootVC.view();\n    if (!rootView) { resetWindow(); return false; }\n    rootView.setBackgroundColor_(K(\"UIColor\").clearColor());\n  } catch (e) { warn(\"vcview\", \"root view: \" + e); resetWindow(); return false; }\n  try { win.setFrame_([0, 0, W, H]); } catch (e) {}\n  try { win.setRootViewController_(rootVC); } catch (e) { warn(\"rootvc\", \"setRootViewController:: \" + e); }\n  if (!buildBar()) { resetWindow(); return false; }\n  try { rootView.addSubview_(bar); } catch (e) { warn(\"addbar\", \"adding the bar: \" + e); resetWindow(); return false; }\n  // The window has to be visible for hitTest:withEvent: (hidden views are skipped). tick() hides it again if needed.\n  try { win.setHidden_(false); } catch (e) {}\n  try { win.layoutIfNeeded(); } catch (e) {}\n  layout(true);\n\n  // Does a touch above the bar pass through the window? Only a nil hit means it does; on any doubt the window is\n  // made bar-sized below, so that it can never swallow touches meant for SpringBoard or an app.\n  let hit = undefined;\n  try { hit = win.call(\"hitTest:withEvent:\", [W / 2, H * 0.35], null); } catch (e) { hit = undefined; }\n  if (hit !== null) {\n    stripMode = true;\n    layout(true);\n    warn(\"stripmode\", \"touch pass-through is not available; the bar window covers only the bar\");\n  }\n  whenGone(win, \"setHidden:\", 1);\n  return true;\n}\n\nfunction onControlAction(self, orig, action, target, event) {\n  if (on && win) {\n    try {\n      const tag = self.tag();\n      if (tag >= 101 && tag <= 103) {\n        let mine = false;\n        const w = self.window();\n        if (w) mine = !!win.isEqual_(w);\n        if (mine) {\n          if (tag === 101) doBack();\n          else if (tag === 102) doHome();\n          else doRecents();\n          return;                                       // consume: the dummy action is never sent\n        }\n      }\n    } catch (e) { warn(\"btn\", \"button action: \" + e); return orig(); }\n  }\n  return orig();\n}\n\n// ---------------- hooks ----------------\nfunction installHooks() {\n  try {\n    const ok = hook(\"UIControl\", \"sendAction:to:forEvent:\", onControlAction);\n    if (!ok) warn(\"uicontrol-hook\", \"hook not installed: UIControl sendAction:to:forEvent:\");\n  } catch (e) { warn(\"uicontrol-hook\", \"hooking UIControl: \" + e); }\n  try {\n    const ok = hook(\"SBFHomeGrabberSettings\", \"isEnabled\", (self, orig) => {\n      if (on && P.hideHomeBar) return false;\n      return orig();\n    });\n    if (!ok) warn(\"grabber-hook\", \"hook not installed: SBFHomeGrabberSettings isEnabled (the system home bar stays)\");\n  } catch (e) { warn(\"grabber-hook\", \"hooking SBFHomeGrabberSettings: \" + e); }\n}\n\nfunction installSceneHooks() {\n  const sceneHook = (self, orig, settings, context, entity) => {\n    orig();\n    try {\n      // The bar is shown in every app whenever the tweak is on, so any full-screen app scene gives up the bar's height.\n      if (!on || !P.reserveApps) return;\n      const app = self.application();\n      if (!app || app.isClassic()) return;\n      const f = settings.frame();\n      if (!f || f.length < 4) return;\n      const W = device.width, H = device.height;\n      // Only untouched full-screen scenes are shortened (Scene frames are always in portrait).\n      if (Math.abs(f[2] - W) > 0.5 || Math.abs(f[3] - H) > 0.5) return;\n      settings.setFrame_([f[0], f[1], f[2], f[3] - P.height]);\n      const ins = settings.safeAreaInsetsPortrait();\n      if (ins && ins.length >= 4) settings.setSafeAreaInsetsPortrait_([ins[0], ins[1], 0, ins[3]]);\n      settings.setHomeAffordanceOverlayAllowance_(0);\n    } catch (e) { warn(\"scene\", \"resizing an app scene: \" + e); }\n  };\n  let ok = false;\n  try { ok = hook(\"SBDeviceApplicationSceneHandle\", \"_modifyApplicationSceneAndSceneSettings:fromRequestContext:entity:\", sceneHook); } catch (e) {}\n  if (!ok) {\n    try { ok = hook(\"SBDeviceApplicationSceneHandle\", \"_modifyApplicationSceneSettings:fromRequestContext:entity:\", sceneHook); } catch (e) {}\n  }\n  if (!ok) warn(\"scene-hook\", \"app scene hook not installed; apps run underneath the bar\");\n}\n\n// ---------------- visibility and preferences ----------------\nfunction tick() {\n  if (!on) return;\n  if (!win || !bar || !rootView) { if (!ensureWindow()) return; }\n  let show = true;\n  try {\n    if (coverSheetPresented()) show = P.showOnLock;\n    else if (frontApplication()) show = true;\n    else show = P.showOnHome;\n  } catch (e) { show = true; }\n  if (show !== lastShown) {\n    lastShown = show;\n    try { win.setHidden_(!show); } catch (e) { warn(\"hide\", \"showing/hiding the bar: \" + e); }\n  }\n  layout(false);\n  if (stripMode && show) ensureStripFrame();\n}\n\nfunction applyPrefs() {\n  if (!on) return;\n  if (!win || !bar || !rootView) { if (!ensureWindow()) return; }\n  for (let i = 0; i < btns.length && i < BAR_ITEMS.length; i++) setButtonImage(btns[i], BAR_ITEMS[i].sym);\n  layout(true);\n  tick();\n}\n\nfunction setEnabled(state) {\n  on = !!state;\n  if (!on) {\n    lastShown = null; layoutSig = \"\";\n    try { if (win) win.setHidden_(true); } catch (e) {}\n    if (bar) { try { bar.removeFromSuperview(); } catch (e) {} }\n    return;\n  }\n  readPrefs();\n  if (!win || !bar || !rootView) {\n    resetWindow();\n    if (ensureWindow()) tick();\n    return;\n  }\n  try { rootView.addSubview_(bar); } catch (e) { warn(\"readd\", \"re-adding the bar: \" + e); }\n  lastShown = null; layoutSig = \"\";\n  layout(true);\n  tick();\n}\n\n// ---------------- start ----------------\nreadPrefs();\ninstallHooks();\ninstallSceneHooks();\nif (ensureWindow()) tick();\nevery(1, tick);\nonPrefs(() => { readPrefs(); applyPrefs(); });\nonSwitch(state => setEnabled(state));\n"
   },
   {
+   "id": "com.jbjfnb666.appswitchergrid",
+   "name": "AppSwitcherGrid (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Makes the App Switcher use SpringBoard's grid/deck style.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "iPad-style grid App Switcher",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native AppSwitcherGrid."
+    }
+   ],
+   "script": "\nhook(\"SBAppSwitcherSettings\", \"switcherStyle\", (self, orig) => pref(\"enabled\") ? 2 : orig());\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.autoalerts",
+   "name": "AutoAlerts (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Automatically dismisses a SpringBoard-hosted alert after a configurable delay.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Auto-dismiss alerts",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "seconds",
+     "title": "Dismiss after (seconds)",
+     "kind": "slider",
+     "default": 5,
+     "min": 1,
+     "max": 30,
+     "step": 1
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native AutoAlerts (Cypwn xyz.cypwn.autoalerts)."
+    }
+   ],
+   "script": "\nhook(\"UIAlertController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  let sec = Number(pref(\"seconds\")); if (!(sec >= 1)) sec = 5; if (sec > 60) sec = 60;\n  after(sec, () => {\n    try {\n      if (!pref(\"enabled\")) return;\n      const v = self.call(\"view\"); if (!v) return;\n      const w = v.call(\"window\"); if (!w) return;\n      self.call(\"dismissViewControllerAnimated:completion:\", true, null);\n      log(\"dismissed\");\n    } catch (e) { log(\"dismiss: \" + e); }\n  });\n});\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.autounlockx",
+   "name": "AutoUnlockX (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Unlocks to the Home Screen when Face ID recognises you on the Lock Screen.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Unlock with Face ID",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "delay",
+     "title": "Delay (seconds)",
+     "kind": "slider",
+     "default": 0.6,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native AutoUnlockX (Spark's AutoUnlockX subset)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nlet last = 0;\nfunction unlock() {\n  if (!pref(\"enabled\")) return;\n  const now = Date.now(); if (now - last < 1500) return; last = now;\n  let d = Number(pref(\"delay\")); if (!(d >= 0)) d = 0.6; if (d > 3) d = 3;\n  after(d, () => {\n    try {\n      const C = cls(\"SBLockScreenManager\"); if (!C) return;\n      const ls = C.call(\"sharedInstance\"); if (!ls) return;\n      if (responds(ls, \"_attemptUnlockWithPasscode:mesa:finishUIUnlock:completion:\")) ls.call(\"_attemptUnlockWithPasscode:mesa:finishUIUnlock:completion:\", null, true, true, null);\n      else if (responds(ls, \"attemptUnlockWithMesa\")) ls.call(\"attemptUnlockWithMesa\");\n    } catch (e) { log(\"unlock: \" + e); }\n  });\n}\nhook(\"SBUIBiometricResource\", \"_setAuthenticated:\", (self, orig, authed) => { orig(authed); if (authed) unlock(); });\nhook(\"SBLockScreenManager\", \"biometricAuthenticationCoordinator:handleIdentityMatchSuccess:\", (self, orig, c, ok) => { orig(c, ok); unlock(); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.batterybuddy",
+   "name": "BatteryBuddy (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Colours the status bar battery: green charging, red low, white otherwise.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Cute battery colours",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native BatteryBuddy lite (Cypwn xyz.cypwn.batterybuddy)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"_UIBatteryView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"enabled\")) return;\n  try {\n    let st = 0; const D = cls(\"UIDevice\"); if (D) { const dev = D.call(\"currentDevice\"); if (dev && responds(dev, \"batteryState\")) st = Number(dev.call(\"batteryState\")); }\n    const U = cls(\"UIColor\"); if (!U) return;\n    const c = st === 2 ? U.call(\"systemGreenColor\") : (st === 1 ? U.call(\"systemRedColor\") : U.call(\"whiteColor\"));\n    if (c && responds(self, \"setTintColor:\")) self.call(\"setTintColor:\", c);\n  } catch (e) { }\n});\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.blankicons",
+   "name": "BlankIcons (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Hides the icons of the listed bundle IDs while keeping their grid slots.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Blank listed icons",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "bundles",
+     "title": "Bundle IDs to blank (comma separated)",
+     "kind": "text",
+     "default": ""
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native BlankIcons (Cypwn xyz.cypwn.blankicons)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction listed(bid) {\n  const list = String(pref(\"bundles\") || \"\"); if (!list.length || !bid) return false;\n  for (const s of list.split(/[,\\s]+/)) if (s && s === bid) return true;\n  return false;\n}\nfunction apply(v) {\n  if (!v || !responds(v, \"icon\")) return;\n  try {\n    const ic = v.call(\"icon\"); if (!ic || !responds(ic, \"applicationBundleID\")) return;\n    const bid = String(ic.call(\"applicationBundleID\"));\n    const hide = !!pref(\"enabled\") && listed(bid);\n    if (responds(v, \"setAlpha:\")) v.call(\"setAlpha:\", hide ? 0.0 : 1.0);\n  } catch (e) { }\n}\nhook(\"SBIconView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"SBIconView\", \"didMoveToWindow\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.boldersreborn",
+   "name": "BoldersReborn (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Bigger borderless folders: hidden background, 0 corner radius, wider scaling view, rows x columns slots and large title.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "BoldersReborn folders",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "rows",
+     "title": "Rows",
+     "kind": "slider",
+     "default": 4,
+     "min": 2,
+     "max": 8,
+     "step": 1
+    },
+    {
+     "key": "columns",
+     "title": "Columns",
+     "kind": "slider",
+     "default": 4,
+     "min": 2,
+     "max": 6,
+     "step": 1
+    },
+    {
+     "key": "titleScale",
+     "title": "Title size factor",
+     "kind": "slider",
+     "default": 0.64,
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.05
+    },
+    {
+     "key": "horizontalIconInset",
+     "title": "Horizontal icon inset",
+     "kind": "slider",
+     "default": 0,
+     "min": -20,
+     "max": 40,
+     "step": 1
+    },
+    {
+     "key": "horizontalOffset",
+     "title": "Horizontal offset",
+     "kind": "slider",
+     "default": 0,
+     "min": -40,
+     "max": 40,
+     "step": 1
+    },
+    {
+     "key": "topIconInset",
+     "title": "Top icon inset",
+     "kind": "slider",
+     "default": 0,
+     "min": -40,
+     "max": 40,
+     "step": 1
+    },
+    {
+     "key": "verticalIconSpacing",
+     "title": "Vertical icon spacing",
+     "kind": "slider",
+     "default": 0,
+     "min": -20,
+     "max": 40,
+     "step": 1
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native BoldersReborn subset (NightwindDev/BoldersReborn, GPLv3)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBFolderBackgroundView\", \"didMoveToWindow\", (self, orig) => { orig(); if (pref(\"enabled\")) self.call(\"setHidden:\", true); });\nhook(\"SBFolderController\", \"_homescreenAndDockShouldFade\", (self, orig) => pref(\"enabled\") ? true : orig());\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => pref(\"enabled\") ? 0 : orig());\nhook(\"SBFloatyFolderView\", \"_frameForScalingView\", (self, orig) => {\n  if (!pref(\"enabled\")) return orig();\n  try {\n    const f = orig(); const sw = Number(cls(\"UIScreen\").call(\"mainScreen\").call(\"bounds\")[2]);\n    const pad = Number(pref(\"horizontalIconInset\")) || 0, off = Number(pref(\"horizontalOffset\")) || 0, top = Number(pref(\"topIconInset\")) || 0, vs = Number(pref(\"verticalIconSpacing\")) || 0;\n    return [f[0] - 36 + pad + off, f[1] + top, sw - 18 - pad * 2, f[3] + vs];\n  } catch (e) { return orig(); }\n});\nhook(\"SBIconListFlowLayout\", \"maximumIconCount\", (self, orig) => {\n  if (pref(\"enabled\")) { try { const cfg = self.call(\"layoutConfiguration\"); if (cfg && responds(cfg, \"isOldFolder\") && cfg.call(\"isOldFolder\")) { let r = Number(pref(\"rows\")) || 4, c = Number(pref(\"columns\")) || 4; if (r < 1) r = 4; if (c < 1) c = 4; return Math.round(r * c); } } catch (e) { } }\n  return orig();\n});\nhook(\"SBFolderTitleTextField\", \"setFont:\", (self, orig, font) => {\n  if (pref(\"enabled\")) {\n    try { let s = Number(pref(\"titleScale\")); if (!(s > 0)) s = 0.64; const F = cls(\"UIFont\"); const f = F.call(\"systemFontOfSize:weight:\", 50.0 * s, 0.3); if (f) return orig(f); } catch (e) { }\n  }\n  return orig(font);\n});\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.classicfolders3",
+   "name": "ClassicFolders 3 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Light rounded panel behind folder icons, stock folder background hidden.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Classic folder panel",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "opacity",
+     "title": "Panel opacity",
+     "kind": "slider",
+     "default": 0.88,
+     "min": 0.3,
+     "max": 1.0,
+     "step": 0.02
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native ClassicFolders 3 lite (Cypwn xyz.cypwn.classicfolders3)."
+    }
+   ],
+   "script": "\nconst TAG = 0x434C4633;\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nhook(\"SBFolderView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"enabled\")) return;\n  try {\n    const b = self.call(\"bounds\"); if (!b || b.length < 4) return;\n    let panel = null; for (const sv of subs(self)) if (Number(sv.call(\"tag\")) === TAG) { panel = sv; break; }\n    if (!panel) {\n      const U = cls(\"UIView\"); if (!U) return;\n      panel = U.call(\"alloc\").call(\"init\"); panel.call(\"setTag:\", TAG); panel.call(\"setUserInteractionEnabled:\", false); self.call(\"insertSubview:atIndex:\", panel, 0);\n      const l = panel.call(\"layer\"); l.call(\"setCornerRadius:\", 28); try { if (panel.call(\"layer\").call(\"respondsToSelector:\", \"setCornerCurve:\")) l.call(\"setCornerCurve:\", \"continuous\"); } catch (e) { } l.call(\"setMasksToBounds:\", true);\n    }\n    let op = Number(pref(\"opacity\")); if (!(op > 0 && op <= 1)) op = 0.88;\n    panel.call(\"setFrame:\", [8, 70, b[2] - 16, b[3] - 130]);\n    panel.call(\"setBackgroundColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.93, op));\n  } catch (e) { log(\"panel: \" + e); }\n});\nhook(\"SBFolderBackgroundView\", \"setHidden:\", (self, orig, h) => orig(pref(\"enabled\") ? true : h));\nlog(\"started\");\n"
+  },
+  {
    "id": "com.34306.cleardock",
    "name": "ClearDock",
    "version": "1.0",
@@ -333,6 +576,137 @@
    "script": "// Dodo - a compact, Dodo-style Lock Screen (JavaScript port of Ginsu's Dodo).\n//\n// What this port does (the subset that is reliable from a script):\n//   * a custom time + date (formatted by prefs) in the bottom-left corner of the Lock Screen, added as a transparent,\n//     non-interactive overlay on CSCombinedListViewController's view, so it moves and fades with the cover sheet;\n//   * the stock clock (SBFLockScreenDateView), quick actions (CSQuickActionsView), lock icon (SBUIProudLockIconView),\n//     \"swipe up\" label (SBUICallToActionLabel), page dots (CSPageControl), home bar (CSHomeAffordanceView) and the\n//     Control Centre tutorial (CSTeachableMomentsContainerView) are hidden while the tweak is on. Hiding is done in\n//     didMoveToWindow / setHidden: hooks on those classes, plus one scan when the tweak switches on / pref changes;\n//   * notifications are moved up above the clock, as in Dodo's LayoutHooks / NotificationsLayoutHooks:\n//     NCNotificationMasterList -isCollapsibleNotificationListSupported and NCNotificationListView -layoutFromBottom\n//     return NO, NCNotificationListView -sizeThatFits: adds a spacer, NCNotificationRootModernList\n//     -targetContentHeightForNotificationList: takes that spacer back off, CSCoverSheetViewController -listMinY puts\n//     the list under the status bar and CSCombinedListViewController -_listViewDefaultContentInsets reserves room at\n//     the bottom for the clock.\n// Not ported: Dodo's own media player, favourite apps, status items row, weather, DualClock, always-on timeline timing\n// and the gradient crop mask. The stock media player, Live Activities and notifications are left in place.\n// Date names are English; the time/date come from the device's current time zone.\n\nconst C = {};\nconst warned = {};\nfunction K(name) {\n  if (C[name]) return C[name];\n  const c = cls(name);\n  if (c) C[name] = c;\n  return c;\n}\nfunction warn(key, msg) {\n  if (warned[key]) return;\n  warned[key] = true;\n  try { log(msg); } catch (e) {}\n}\nfunction has(obj, sel) {\n  if (!obj) return false;\n  try { return !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; }\n}\n\n// ---------------- settings ----------------\nconst P = {\n  replaceClock: true,\n  timeFormat: \"h:mm\",\n  dateFormat: \"EEEE, MMMM d\",\n  timeSize: 50,\n  dateSize: 15,\n  bottomOffset: 44,\n  hideQuickActions: true,\n  hideChrome: true,\n  notificationsUp: true\n};\nfunction readPrefs() {\n  P.replaceClock = !!pref(\"replaceClock\");\n  const tf = pref(\"timeFormat\");\n  P.timeFormat = (typeof tf === \"string\" && tf.length) ? tf : \"h:mm\";\n  const df = pref(\"dateFormat\");\n  P.dateFormat = (typeof df === \"string\" && df.length) ? df : \"EEEE, MMMM d\";\n  let ts = Number(pref(\"timeSize\"));\n  if (!(ts >= 16 && ts <= 140)) ts = 50;\n  P.timeSize = ts;\n  let ds = Number(pref(\"dateSize\"));\n  if (!(ds >= 6 && ds <= 60)) ds = 15;\n  P.dateSize = ds;\n  let bo = Number(pref(\"bottomOffset\"));\n  if (!(bo >= 0 && bo <= 400)) bo = 44;\n  P.bottomOffset = bo;\n  P.hideQuickActions = !!pref(\"hideQuickActions\");\n  P.hideChrome = !!pref(\"hideChrome\");\n  P.notificationsUp = !!pref(\"notificationsUp\");\n}\n\nlet on = true;\n\n// ---------------- date formatting (Unicode-pattern subset) ----------------\nconst WEEKDAYS = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"];\nconst MONTHS = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"];\nfunction pad2(n) { return n < 10 ? \"0\" + n : String(n); }\nfunction formatPattern(pattern, d) {\n  if (typeof pattern !== \"string\" || !pattern.length) return \"\";\n  const H = d.getHours();\n  const h12 = (H % 12) === 0 ? 12 : (H % 12);\n  const mi = d.getMinutes(), se = d.getSeconds();\n  const wd = d.getDay(), day = d.getDate(), mon = d.getMonth(), yr = d.getFullYear();\n  return pattern.replace(/'([^']*)'|(yyyy|yy|MMMM|MMM|MM|M|EEEE|EEE|EE|E|dd|d|HH|H|hh|h|mm|m|ss|s|a)/g, function (all, lit, tok) {\n    if (lit !== undefined) return lit;\n    switch (tok) {\n      case \"yyyy\": return String(yr);\n      case \"yy\": return pad2(yr % 100);\n      case \"MMMM\": return MONTHS[mon];\n      case \"MMM\": return MONTHS[mon].slice(0, 3);\n      case \"MM\": return pad2(mon + 1);\n      case \"M\": return String(mon + 1);\n      case \"EEEE\": return WEEKDAYS[wd];\n      case \"EEE\": case \"EE\": case \"E\": return WEEKDAYS[wd].slice(0, 3);\n      case \"dd\": return pad2(day);\n      case \"d\": return String(day);\n      case \"HH\": return pad2(H);\n      case \"H\": return String(H);\n      case \"hh\": return pad2(h12);\n      case \"h\": return String(h12);\n      case \"mm\": return pad2(mi);\n      case \"m\": return String(mi);\n      case \"ss\": return pad2(se);\n      case \"s\": return String(se);\n      case \"a\": return H < 12 ? \"AM\" : \"PM\";\n    }\n    return all;\n  });\n}\n\n// ---------------- stock Lock Screen views that are hidden ----------------\n// group \"clock\": hidden while the Dodo clock replaces the stock one.\n// group \"quick\": flashlight / camera buttons.\n// group \"chrome\": lock icon, swipe-up hint, page dots, home bar, Control Centre tutorial.\nconst STOCK = [\n  { cls: \"SBFLockScreenDateView\", group: \"clock\" },\n  { cls: \"CSQuickActionsView\", group: \"quick\" },\n  { cls: \"SBUIProudLockIconView\", group: \"chrome\" },\n  { cls: \"SBUICallToActionLabel\", group: \"chrome\" },\n  { cls: \"CSPageControl\", group: \"chrome\" },\n  { cls: \"CSHomeAffordanceView\", group: \"chrome\" },\n  { cls: \"CSTeachableMomentsContainerView\", group: \"chrome\" }\n];\nconst stockRecs = new Map();                           // remote hash -> { view, group }\n\nfunction stockWanted(group) {\n  if (!on) return false;\n  if (group === \"clock\") return P.replaceClock;\n  if (group === \"quick\") return P.hideQuickActions;\n  return P.hideChrome;\n}\n\nfunction noteStock(view, group) {\n  if (!view) return;\n  let key = 0;\n  try { key = view.hash(); } catch (e) { return; }\n  if (stockRecs.has(key)) { stockRecs.get(key).group = group; return; }\n  stockRecs.set(key, { view: view, group: group });\n  // SpringBoard puts it back to visible when this app is gone (a hidden view is harmless if it was already hidden).\n  try { whenGone(view, \"setHidden:\", 0); } catch (e) {}\n}\n\n// Hides a stock view that is currently visible and remembers it for cleanup.\nfunction hideStockView(view, group) {\n  try {\n    if (!view.isHidden()) {\n      noteStock(view, group);\n      view.setHidden_(true);                            // also passes through the class's setHidden: hook\n    }\n  } catch (e) { warn(\"hide-stock\", \"hiding \" + group + \" view: \" + e); }\n}\n\nfunction scanStock(group) {\n  for (const it of STOCK) {\n    if (group && it.group !== group) continue;\n    if (!stockWanted(it.group)) continue;\n    let arr = [];\n    try { arr = views(it.cls); } catch (e) { continue; }\n    for (const v of arr) hideStockView(v, it.group);\n  }\n}\n\nfunction restoreGroup(group) {\n  const drop = [];\n  for (const [key, rec] of stockRecs) {\n    if (group && rec.group !== group) continue;\n    try { rec.view.setHidden_(false); } catch (e) {}\n    drop.push(key);\n  }\n  for (const k of drop) stockRecs.delete(k);\n}\n\n// ---------------- overlay clock ----------------\nlet hostVC = null, hostView = null, overlay = null, timeLabel = null, dateLabel = null;\nlet overlaySig = \"\";\nlet lastTime = \"\", lastDate = \"\";\nlet tickCount = 0;\n\nfunction metrics() {\n  const timeH = Math.ceil(P.timeSize * 1.2);\n  const dateH = Math.ceil(P.dateSize * 1.35);\n  return { timeH: timeH, dateH: dateH, gap: 2 };\n}\n// Height the notification list should keep clear at the bottom for the clock.\nfunction panelInset() {\n  const m = metrics();\n  return Math.ceil(P.bottomOffset + m.timeH + m.gap + m.dateH + 16);\n}\n\nfunction styleLabels() {\n  if (!timeLabel || !dateLabel) return;\n  try {\n    const F = K(\"UIFont\");\n    if (!F) return;\n    let ft = null, fd = null;\n    try { ft = F.call(\"systemFontOfSize:weight:\", P.timeSize, 0.3); } catch (e) { ft = null; }\n    if (!ft) ft = F.systemFontOfSize_(P.timeSize);\n    try { fd = F.call(\"systemFontOfSize:weight:\", P.dateSize, 0); } catch (e) { fd = null; }\n    if (!fd) fd = F.systemFontOfSize_(P.dateSize);\n    if (ft) timeLabel.setFont_(ft);\n    if (fd) dateLabel.setFont_(fd);\n  } catch (e) { warn(\"font\", \"setting clock fonts: \" + e); }\n}\n\nfunction buildOverlay() {\n  try {\n    const U = K(\"UIView\"), L = K(\"UILabel\"), Col = K(\"UIColor\");\n    if (!U || !L || !Col) { warn(\"noclasses\", \"overlay: UIView, UILabel or UIColor is missing\"); return false; }\n    overlay = U.alloc().init();\n    overlay.setBackgroundColor_(Col.clearColor());\n    overlay.setUserInteractionEnabled_(false);\n    try { overlay.call(\"setAutoresizingMask:\", 63); } catch (e) {}\n    overlaySig = \"\";\n    timeLabel = L.alloc().init();\n    dateLabel = L.alloc().init();\n    const labs = [timeLabel, dateLabel];\n    for (let i = 0; i < labs.length; i++) {\n      const lab = labs[i];\n      lab.setBackgroundColor_(Col.clearColor());\n      lab.setTextColor_(Col.whiteColor());\n      lab.setNumberOfLines_(1);\n      lab.setTextAlignment_(0);\n      lab.setUserInteractionEnabled_(false);\n      try { lab.call(\"setAutoresizingMask:\", 6); } catch (e) {}\n      try {\n        lab.setShadowColor_(Col.call(\"colorWithWhite:alpha:\", 0, 0.35));\n        lab.call(\"setShadowOffset:\", [0, 1]);\n      } catch (e) {}\n      overlay.addSubview_(lab);\n    }\n    try { timeLabel.setAdjustsFontSizeToFitWidth_(true); } catch (e) {}\n    try { timeLabel.setMinimumScaleFactor_(0.5); } catch (e) {}\n    whenGone(overlay, \"removeFromSuperview\", 0);\n    styleLabels();\n    return true;\n  } catch (e) { warn(\"build-overlay\", \"building the clock overlay: \" + e); return false; }\n}\n\nfunction layoutOverlay(force) {\n  if (!overlay || !hostView) return;\n  try {\n    const b = hostView.bounds();\n    if (!b) return;\n    const W = b[2], H = b[3];\n    if (!(W > 0 && H > 0)) return;\n    const m = metrics();\n    const sig = [W, H, P.timeSize, P.dateSize, P.bottomOffset, m.timeH, m.dateH].join(\",\");\n    if (!force && sig === overlaySig) return;\n    overlaySig = sig;\n    overlay.setFrame_([0, 0, W, H]);\n    const dateY = H - P.bottomOffset - m.dateH;\n    const timeY = dateY - m.gap - m.timeH;\n    const x = 24, w = Math.max(40, W - 48);\n    timeLabel.setFrame_([x, timeY, w, m.timeH]);\n    dateLabel.setFrame_([x, dateY, w, m.dateH]);\n  } catch (e) { warn(\"layout\", \"laying out the clock: \" + e); }\n}\n\nfunction detachOverlay() {\n  if (overlay) { try { overlay.removeFromSuperview(); } catch (e) {} }\n  overlaySig = \"\";\n}\n\nfunction ensureOverlayAttached(bringToFront) {\n  if (!hostView || !overlay) return false;\n  try {\n    const sup = overlay.superview();\n    let same = false;\n    if (sup) {\n      try { same = !!sup.isEqual_(hostView); } catch (e) { same = false; }\n      // (isEqual: on two UIViews is identity)\n    }\n    if (!same) {\n      try { overlay.removeFromSuperview(); } catch (e) {}\n      hostView.addSubview_(overlay);\n      overlaySig = \"\";\n      layoutOverlay(true);\n    } else if (bringToFront) {\n      try { hostView.bringSubviewToFront_(overlay); } catch (e) {}\n    }\n    return true;\n  } catch (e) { warn(\"attach\", \"attaching the clock overlay: \" + e); return false; }\n}\n\nfunction refreshClock(force) {\n  if (!timeLabel || !dateLabel) return;\n  try {\n    const now = new Date();\n    const t = formatPattern(P.timeFormat, now);\n    const d = formatPattern(P.dateFormat, now);\n    if (force || t !== lastTime) { lastTime = t; timeLabel.setText_(t); }\n    if (force || d !== lastDate) { lastDate = d; dateLabel.setText_(d); }\n  } catch (e) { warn(\"clock\", \"clock text: \" + e); }\n}\n\nfunction attachTo(vc) {\n  if (!vc) return;\n  let v = null;\n  try { v = vc.view(); } catch (e) { return; }\n  if (!v) return;\n  if (hostView) {\n    let same = false;\n    try { same = !!v.isEqual_(hostView); } catch (e) { same = false; }\n    if (!same) {\n      // A new combined-list controller: take the overlay out of the old view before moving it.\n      if (overlay) { try { overlay.removeFromSuperview(); } catch (e) {} }\n      overlaySig = \"\";\n    }\n  }\n  hostVC = vc;\n  hostView = v;\n  if (!on || !P.replaceClock) { detachOverlay(); return; }\n  if (!overlay) buildOverlay();\n  if (!overlay) return;\n  ensureOverlayAttached(true);\n  layoutOverlay(true);\n  refreshClock(true);\n}\n\nfunction findHost() {\n  try {\n    const vcs = views(\"CSCombinedListViewController\");\n    for (const vc of vcs) {\n      try {\n        const v = vc.view();\n        if (v) { attachTo(vc); return; }\n      } catch (e) {}\n    }\n  } catch (e) { warn(\"findhost\", \"looking for CSCombinedListViewController: \" + e); }\n}\n\nfunction requestInsetUpdate() {\n  if (!hostVC) return;\n  try { if (has(hostVC, \"_updateListViewContentInset\")) hostVC._updateListViewContentInset(); }\n  catch (e) { warn(\"inset-update\", \"_updateListViewContentInset: \" + e); }\n}\n\nlet insetScheduled = false;\nfunction scheduleInsetUpdate() {\n  if (insetScheduled) return;\n  insetScheduled = true;\n  after(0.05, () => {\n    insetScheduled = false;\n    if (on) requestInsetUpdate();\n  });\n}\n\n// ---------------- hooks ----------------\nconst hookState = {};\nconst hookTries = {};\nlet hooksSettled = false;\n\nfunction hookSafe(key, clsName, sel, fn) {\n  const st = hookState[key];\n  if (st === true || st === false) return st;\n  const tries = hookTries[key] || 0;\n  if (tries >= 4) { hookState[key] = false; return false; }\n  hookTries[key] = tries + 1;\n  if (!K(clsName)) return false;                        // class not loaded (yet): try again later\n  let ok = false;\n  try { ok = !!hook(clsName, sel, fn); }\n  catch (e) { warn(\"hook:\" + key, \"hook \" + clsName + \" \" + sel + \": \" + e); ok = false; }\n  hookState[key] = ok;\n  if (!ok) warn(\"hookfail:\" + key, \"hook not installed: \" + clsName + \" \" + sel);\n  return ok;\n}\n\nfunction hooksAreSettled() {\n  for (const k in hookTries) {\n    if (hookState[k] === undefined && hookTries[k] < 4) return false;\n  }\n  return true;\n}\n\nfunction makeDidMoveToWindow(group, clsName) {\n  return function (self, orig) {\n    orig();\n    if (!stockWanted(group)) return;\n    try {\n      if (!self.isHidden()) {\n        noteStock(self, group);\n        self.setHidden_(true);\n      }\n    } catch (e) { warn(\"dmw:\" + clsName, clsName + \" didMoveToWindow: \" + e); }\n  };\n}\n\nfunction makeSetHidden(group, clsName) {\n  return function (self, orig, hidden) {\n    if (stockWanted(group)) {\n      try { noteStock(self, group); } catch (e) {}\n      return orig(true);\n    }\n    return orig(hidden);\n  };\n}\n\nfunction installStockHooks() {\n  for (const it of STOCK) {\n    hookSafe(\"dmw:\" + it.cls, it.cls, \"didMoveToWindow\", makeDidMoveToWindow(it.group, it.cls));\n    hookSafe(\"sh:\" + it.cls, it.cls, \"setHidden:\", makeSetHidden(it.group, it.cls));\n  }\n}\n\nfunction installCombinedHooks() {\n  hookSafe(\"combDidLoad\", \"CSCombinedListViewController\", \"viewDidLoad\", (self, orig) => {\n    orig();\n    if (!on) return;\n    try {\n      if (self.view()) { attachTo(self); scheduleInsetUpdate(); }\n    } catch (e) { warn(\"combDidLoad\", \"viewDidLoad hook: \" + e); }\n  });\n  hookSafe(\"combWillAppear\", \"CSCombinedListViewController\", \"viewWillAppear:\", (self, orig, animated) => {\n    orig(animated);\n    if (!on) return;\n    try {\n      if (self.view()) { attachTo(self); scheduleInsetUpdate(); }\n    } catch (e) { warn(\"combWillAppear\", \"viewWillAppear: hook: \" + e); }\n  });\n  hookSafe(\"combLayout\", \"CSCombinedListViewController\", \"viewDidLayoutSubviews\", (self, orig) => {\n    orig();\n    if (!on || !P.replaceClock) return;\n    try { if (hostView) layoutOverlay(false); } catch (e) { warn(\"combLayout\", \"viewDidLayoutSubviews hook: \" + e); }\n  });\n  hookSafe(\"combInsets\", \"CSCombinedListViewController\", \"_listViewDefaultContentInsets\", (self, orig) => {\n    const base = orig();\n    if (!on || !P.replaceClock || !P.notificationsUp || !Array.isArray(base)) return base;\n    try { return [base[0], base[1], panelInset(), base[3]]; }\n    catch (e) { warn(\"combInsets\", \"insets hook: \" + e); return base; }\n  });\n}\n\nfunction restingGap() {\n  try {\n    const D = K(\"NCUNUIKitPrototypeDomain\");\n    if (D) {\n      const settings = has(D, \"rootSettings\") ? D.rootSettings() : null;\n      const anim = settings && has(settings, \"listAnimationSettings\") ? settings.listAnimationSettings() : null;\n      if (anim && has(anim, \"viewSpacing\")) {\n        const v = anim.viewSpacing();\n        if (typeof v === \"number\") return v;\n      }\n    }\n  } catch (e) { warn(\"gap\", \"resting gap: \" + e); }\n  return 10;                                            // iOS 18-25's fixed gap\n}\n\nfunction onNotificationSize(self, orig, size) {\n  const fit = orig(size);\n  if (!on || !P.replaceClock || !P.notificationsUp) return fit;\n  try {\n    if (!Array.isArray(fit) || !Array.isArray(size) || fit.length < 2 || size.length < 2) return fit;\n    const secCls = K(\"NCNotificationListSupplementaryViewsSection\");\n    const rootCls = K(\"NCNotificationRootModernList\");\n    if (!secCls || !rootCls) return fit;\n    const ds = self.dataSource();\n    if (!ds || !ds.isKindOfClass_(secCls)) return fit;\n    const root = ds.delegate();\n    if (!root || !root.isKindOfClass_(rootCls)) return fit;\n    const secs = root.notificationListSections();\n    if (!Array.isArray(secs) || secs.length < 1) return fit;\n    let same = false;\n    try { same = !!(secs[0] && secs[0].isEqual_(ds)); } catch (e) { same = false; }\n    if (!same) return fit;\n    const rlv = root.rootListView();\n    if (!rlv) return fit;\n    const rb = rlv.bounds();\n    if (!rb || rb.length < 4) return fit;\n    // Only the scroll distance is measured at full width; the visible layout uses the inset width.\n    if (Math.abs(size[0] - rb[2]) > 0.5) return fit;\n    const extra = Math.max(0, rb[3] - restingGap() - fit[1]);\n    return [fit[0], fit[1] + extra];\n  } catch (e) { warn(\"ncSize\", \"NCNotificationListView sizeThatFits:: \" + e); return fit; }\n}\n\nfunction onTargetContentHeight(self, orig, listView) {\n  const contentHeight = orig(listView);\n  if (!on || !P.replaceClock || !P.notificationsUp) return contentHeight;\n  try {\n    const secCls = K(\"NCNotificationListSupplementaryViewsSection\");\n    if (!secCls) return contentHeight;\n    const secs = self.notificationListSections();\n    if (!Array.isArray(secs) || secs.length < 1) return contentHeight;\n    const section = secs[0];\n    if (!section || !section.isKindOfClass_(secCls)) return contentHeight;\n    const lv = section.listView();\n    if (!lv) return contentHeight;\n    const cs = lv.contentSize();\n    const lb = listView.bounds();\n    if (!cs || !lb || cs.length < 2 || lb.length < 4) return contentHeight;\n    const spacerHeight = cs[1];\n    const extra = Math.max(0, lb[3] - restingGap() - spacerHeight);\n    return Math.max(spacerHeight, contentHeight - extra);\n  } catch (e) { warn(\"ncHeight\", \"targetContentHeightForNotificationList:: \" + e); return contentHeight; }\n}\n\nfunction installNotificationHooks() {\n  hookSafe(\"ncCollapse\", \"NCNotificationMasterList\", \"isCollapsibleNotificationListSupported\", (self, orig) => {\n    if (on && P.replaceClock && P.notificationsUp) return false;\n    return orig();\n  });\n  hookSafe(\"ncBottom\", \"NCNotificationListView\", \"layoutFromBottom\", (self, orig) => {\n    if (on && P.replaceClock && P.notificationsUp) return false;\n    return orig();\n  });\n  hookSafe(\"ncSize\", \"NCNotificationListView\", \"sizeThatFits:\", onNotificationSize);\n  hookSafe(\"ncHeight\", \"NCNotificationRootModernList\", \"targetContentHeightForNotificationList:\", onTargetContentHeight);\n  hookSafe(\"csMinY\", \"CSCoverSheetViewController\", \"listMinY\", (self, orig) => {\n    if (on && P.replaceClock && P.notificationsUp) {\n      try {\n        const v = self.view();\n        const ins = v ? v.safeAreaInsets() : null;\n        if (ins && ins.length >= 1) return ins[0] + 20;\n      } catch (e) { warn(\"csMinY\", \"listMinY: \" + e); }\n    }\n    return orig();\n  });\n}\n\nfunction installAllHooks() {\n  installStockHooks();\n  installCombinedHooks();\n  installNotificationHooks();\n}\n\n// ---------------- tick, preferences, switch ----------------\nfunction tick() {\n  tickCount++;\n  if (!on) return;\n  if (!hooksSettled && (tickCount % 3 === 1)) {\n    installAllHooks();\n    if (hooksAreSettled()) hooksSettled = true;\n  }\n  if (!P.replaceClock) return;\n  if (!hostView) {\n    if (tickCount <= 2 || tickCount % 15 === 0) findHost();  // (viewDidLoad / viewWillAppear hooks usually get here first)\n    if (!hostView) return;\n  }\n  if (!overlay) buildOverlay();\n  if (!overlay) return;\n  if (!ensureOverlayAttached()) return;\n  layoutOverlay(false);\n  refreshClock(false);\n}\n\nonPrefs(() => {\n  const prev = { replaceClock: P.replaceClock, hideQuickActions: P.hideQuickActions, hideChrome: P.hideChrome };\n  readPrefs();\n  if (!on) return;\n  if (P.replaceClock && !prev.replaceClock) { scanStock(\"clock\"); findHost(); }\n  if (P.hideQuickActions && !prev.hideQuickActions) scanStock(\"quick\");\n  if (P.hideChrome && !prev.hideChrome) scanStock(\"chrome\");\n  if (!P.replaceClock && prev.replaceClock) restoreGroup(\"clock\");\n  if (!P.hideQuickActions && prev.hideQuickActions) restoreGroup(\"quick\");\n  if (!P.hideChrome && prev.hideChrome) restoreGroup(\"chrome\");\n  if (P.replaceClock) {\n    if (!overlay && hostView) buildOverlay();\n    styleLabels();\n    if (hostView) {\n      if (overlay) ensureOverlayAttached();\n      overlaySig = \"\";\n      layoutOverlay(true);\n      refreshClock(true);\n    } else {\n      findHost();\n    }\n  } else {\n    detachOverlay();\n  }\n  scheduleInsetUpdate();\n});\n\nonSwitch(state => {\n  on = !!state;\n  if (!on) {\n    detachOverlay();\n    restoreGroup(null);\n    requestInsetUpdate();                               // (after() does not run once the tweak is switched off)\n    return;\n  }\n  readPrefs();\n  installAllHooks();\n  scanStock(null);\n  findHost();\n  if (P.replaceClock) {\n    if (hostView && !overlay) buildOverlay();\n    styleLabels();\n    if (hostView && overlay) {\n      overlaySig = \"\";\n      ensureOverlayAttached();\n      layoutOverlay(true);\n      refreshClock(true);\n    }\n  }\n  scheduleInsetUpdate();\n});\n\n// ---------------- start ----------------\nreadPrefs();\ninstallAllHooks();\nif (hooksAreSettled()) hooksSettled = true;\nscanStock(null);\nfindHost();\nif (hostView) {\n  if (P.replaceClock) {\n    if (!overlay) buildOverlay();\n    styleLabels();\n    if (overlay) { ensureOverlayAttached(); layoutOverlay(true); refreshClock(true); }\n  }\n}\nevery(1, tick);\nscheduleInsetUpdate();\n"
   },
   {
+   "id": "com.jbjfnb666.dualclock",
+   "name": "DualClock (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Shows a small second time-zone pill under the Lock Screen clock.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Second time zone under the Lock Screen clock",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "offset",
+     "title": "Second clock UTC offset (hours)",
+     "kind": "slider",
+     "default": 0,
+     "min": -12,
+     "max": 14,
+     "step": 1
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native DualClock (Cypwn xyz.cypwn.dualclock)."
+    }
+   ],
+   "script": "\nconst TAG = 0x4455414C;\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nfunction fmt() {\n  let off = Number(pref(\"offset\")); if (!(off >= -12)) off = off < -12 ? -12 : 0; if (off > 14) off = 14; off = Math.round(off);\n  const d = new Date(Date.now() + off * 3600000);\n  const p = n => (n < 10 ? \"0\" + n : \"\" + n);\n  return p(d.getUTCHours()) + \":\" + p(d.getUTCMinutes()) + \" UTC\" + (off >= 0 ? \"+\" : \"\") + off;\n}\nfunction apply(clock) {\n  if (!clock) return;\n  try {\n    const sup = clock.call(\"superview\"); if (!sup) return;\n    let lab = null; for (const sv of subs(sup)) { if (Number(sv.call(\"tag\")) === TAG) { lab = sv; break; } }\n    if (!pref(\"enabled\")) { if (lab) lab.call(\"removeFromSuperview\"); return; }\n    const sf = sup.call(\"bounds\"); if (!sf || sf.length < 4) return;\n    if (!lab) {\n      const U = cls(\"UILabel\"); if (!U) return;\n      lab = U.call(\"alloc\").call(\"init\");\n      lab.call(\"setTag:\", TAG); lab.call(\"setTextAlignment:\", 1); lab.call(\"setTextColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 1.0, 0.92));\n      const bgc = cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.0, 0.32); lab.call(\"setBackgroundColor:\", bgc);\n      try { const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 13.0, 0.3); if (f) lab.call(\"setFont:\", f); } catch (e) { }\n      try { const l = lab.call(\"layer\"); l.call(\"setCornerRadius:\", 9); l.call(\"setMasksToBounds:\", true); } catch (e) { }\n      sup.call(\"addSubview:\", lab);\n    }\n    const w = 156, sw = sf[2];\n    lab.call(\"setFrame:\", [(sw - w) / 2, sf[3] - 24, w, 20]);\n    lab.call(\"setText:\", fmt());\n  } catch (e) { log(\"apply: \" + e); }\n}\nhook(\"CSProminentTimeView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"CSProminentTimeView\", \"setDate:\", (self, orig, d) => { orig(d); apply(self); });\nevery(1, () => { if (pref(\"enabled\")) for (const c of views(\"CSProminentTimeView\")) apply(c); });\nonPrefs(() => { for (const c of views(\"CSProminentTimeView\")) apply(c); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.ersatz",
+   "name": "Ersatz (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Replaces text in SpringBoard labels and button titles using old=>new rules (one per line).",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Text replacements",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "rules",
+     "title": "Rules (old=>new, one per line)",
+     "kind": "text",
+     "default": ""
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Ersatz (Cypwn xyz.cypwn.ersatz)."
+    }
+   ],
+   "script": "\nfunction applyRules(s) {\n  if (typeof s !== \"string\" || !pref(\"enabled\")) return s;\n  const rules = String(pref(\"rules\") || \"\"); if (!rules.length) return s;\n  for (const line of rules.split(/\\r?\\n/)) {\n    const i = line.indexOf(\"=>\"); if (i < 0) continue;\n    const a = line.slice(0, i), b = line.slice(i + 2);\n    if (a.length && s.indexOf(a) >= 0) s = s.split(a).join(b);\n  }\n  return s;\n}\nhook(\"UILabel\", \"setText:\", (self, orig, text) => orig(applyRules(text)));\nhook(\"UIButton\", \"setTitle:forState:\", (self, orig, title, state) => orig(applyRules(title), state));\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.events",
+   "name": "Events (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Today pill under the Lock Screen date.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Today pill under the Lock Screen date",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Events lite (Cypwn xyz.cypwn.events)."
+    }
+   ],
+   "script": "function responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nconst WEEK = [\"周日\", \"周一\", \"周二\", \"周三\", \"周四\", \"周五\", \"周六\"];\nfunction text() { const d = new Date(); return \"今日日程 · \" + (d.getMonth() + 1) + \"月\" + d.getDate() + \"日 \" + WEEK[d.getDay()]; }\nfunction apply(dateView) {\n  if (!dateView) return;\n  try {\n    const sup = dateView.call(\"superview\"); if (!sup) return;\n    let pill = null; for (const sv of subs(sup)) { if (Number(sv.call(\"tag\")) === 0x45564E54) { pill = sv; break; } }\n    if (!pref(\"enabled\")) { if (pill) pill.call(\"setHidden:\", true); return; }\n    if (!pill) {\n      const U = cls(\"UIView\"), L = cls(\"UILabel\"); if (!U || !L) return;\n      pill = U.call(\"alloc\").call(\"init\"); pill.call(\"setTag:\", 0x45564E54); pill.call(\"setUserInteractionEnabled:\", false);\n      pill.call(\"setBackgroundColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.0, 0.35));\n      const pl = pill.call(\"layer\"); pl.call(\"setCornerRadius:\", 12); pl.call(\"setMasksToBounds:\", true);\n      const lab = L.call(\"alloc\").call(\"init\"); lab.call(\"setTag:\", 0x45564E55); lab.call(\"setTextAlignment:\", 1); lab.call(\"setTextColor:\", cls(\"UIColor\").call(\"whiteColor\"));\n      try { const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 12.0, 0.3); if (f) lab.call(\"setFont:\", f); } catch (e) { }\n      pill.call(\"addSubview:\", lab); sup.call(\"addSubview:\", pill);\n    }\n    pill.call(\"setHidden:\", false);\n    const sb = sup.call(\"bounds\"); if (!sb || sb.length < 4) return;\n    const w = 220; pill.call(\"setFrame:\", [(sb[2] - w) / 2, sb[3] - 26, w, 24]);\n    for (const sv of subs(pill)) if (Number(sv.call(\"tag\")) === 0x45564E55) { sv.call(\"setFrame:\", [0, 0, w, 24]); sv.call(\"setText:\", text()); }\n  } catch (e) { log(\"apply: \" + e); }\n}\nhook(\"CSProminentSubtitleDateView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nonPrefs(() => { for (const c of views(\"CSProminentSubtitleDateView\")) apply(c); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.exacttime",
+   "name": "ExactTime (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Notification headers show the exact arrival time instead of a relative date.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Exact notification time",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "format",
+     "title": "Time format",
+     "kind": "choice",
+     "default": "HH:mm",
+     "options": [
+      "HH:mm",
+      "HH:mm:ss",
+      "MM/dd HH:mm"
+     ]
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native ExactTime lite (Cypwn xyz.cypwn.exacttime)."
+    }
+   ],
+   "script": "function responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nfunction two(n) { return n < 10 ? \"0\" + n : \"\" + n; }\nfunction fmt(t) {\n  const ch = String(pref(\"format\") || \"HH:mm\"); const d = new Date(t * 1000);\n  if (ch === \"HH:mm:ss\") return two(d.getHours()) + \":\" + two(d.getMinutes()) + \":\" + two(d.getSeconds());\n  if (ch === \"MM/dd HH:mm\") return two(d.getMonth() + 1) + \"/\" + two(d.getDate()) + \" \" + two(d.getHours()) + \":\" + two(d.getMinutes());\n  return two(d.getHours()) + \":\" + two(d.getMinutes());\n}\nfunction apply(h) {\n  if (!h || !pref(\"enabled\") || !responds(h, \"dateLabel\")) return;\n  try {\n    const lab = h.call(\"dateLabel\"); if (!lab || !responds(lab, \"setText:\")) return;\n    let t = Number(lab.call(\"tag\")); if (!(t > 1000000000)) { t = Math.floor(Date.now() / 1000); lab.call(\"setTag:\", t); }\n    lab.call(\"setText:\", fmt(t));\n  } catch (e) { }\n}\nhook(\"PLPlatterHeaderContentView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"PLPlatterHeaderContentView\", \"dateLabelDidChange:\", (self, orig, label) => { orig(label); apply(self); });\nhook(\"NCLookHeaderContentView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.exsto15",
+   "name": "Exsto15 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Roomier folders (5 x 4 slots) with rounded corners.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Exsto folders (5 x 4, rounded)",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Exsto15 lite (Cypwn xyz.cypwn.exsto15)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBIconListFlowLayout\", \"maximumIconCount\", (self, orig) => {\n  if (pref(\"enabled\")) { try { const cfg = self.call(\"layoutConfiguration\"); if (cfg && responds(cfg, \"isOldFolder\") && cfg.call(\"isOldFolder\")) return 20; } catch (e) { } }\n  return orig();\n});\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => pref(\"enabled\") ? 34 : orig());\nlog(\"started\");\n"
+  },
+  {
    "id": "com.34306.fbpluslite",
    "name": "Facebook Plus Lite",
    "version": "1.1",
@@ -378,6 +752,158 @@
     }
    ],
    "script": "// Facebook Plus Lite - an example of a tweak that runs in an app (\"app\" in package.json).\n// The places it hooks are the ones Facebook Plus found (https://github.com/shajon-dev/Facebook-Plus, S. SHAJON, GPL-3.0).\n\n// Methods that only have to do nothing, or to say yes or no: always(class, selector, 0 or 1). Works on every thread.\nconst groups = {\n  anonymous: [\n    [\"FBSnacksBucketsSeenStateManager\", \"_markThreadAsSeen:bucket:session:shouldMarkThreadSeenStateUpdates:skipSeenMutationForLastUnseenThread:\", 0],\n    [\"FBSnacksUnifiedSeenStateMutator\", \"markUnifiedThreadsAsSeenForBucket:bucket:idempotenceToken:\", 0],\n    [\"FBSnacksUnifiedSeenStateMutator\", \"markUnifiedThreadsAsSeenForViewerSession:idempotenceToken:bucketToStoryCardIdFilters:\", 0]],\n  stay: [[\"FBSnacksBucketViewController\", \"mediaViewDidPlayToEnd:\", 0]],\n  noads: [\n    // the feed and Reels ask for more ads on their own: not asked, and not taken in\n    [\"FBFeedAsyncAdsController\", \"_shouldSendAsyncAdsQuery\", 0],\n    [\"FBSurfaceAsyncAdsController\", \"didReceiveModels:isCursorReturned:endCursor:hasNextPage:requestType:loadID:adRequestReason:currentResponsePositionRange:\", 0],\n    // stories\n    [\"FBSnacksAdsPaginatingFetcher\", \"startFetch:organicConsumption:\", 0],\n    [\"FBSnacksAdsPaginatingFetcher\", \"fetchAdsForStoryWithRequestPayload:\", 0],\n    [\"FBSnacksAdsPaginatingFetcher\", \"fetchAdsForStoryWithRequestPayloadAsync:\", 0],\n    // between and inside the videos of the Watch feed\n    [\"FBVideoFeedAdsPool\", \"queryControllerDidReceiveAdItems:queryReason:contextualAdsData:\", 0],\n    [\"FBInstreamAdController\", \"startTrackingIfNeeded\", 0],\n    [\"FBInstreamAdController\", \"shouldShowAdPod\", 0]],\n  // cards that sell something on ordinary posts and reels (\"+\" = class method)\n  nocards: [\n    [\"+FBFeedStoryMessengerCTARenderingComponent\", \"newWithAttachment:options:toolbox:\", 0],\n    [\"+FBFeedStoryAlbumMessageCTARenderingComponent\", \"newWithAttachment:options:toolbox:\", 0],\n    [\"+FBCommentMessageInfoAttachmentComponent\", \"canRenderAttachment:\", 0],\n    [\"FBCommentStreamRootComponentModel\", \"stickyFooterController\", 0],\n    [\"FBCommentStreamRootComponentModel\", \"stickyFooterStory\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isAffiliateCTARenderingWithSocketFragment:toolbox:playerOrigin:\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isRecPillRenderingWithSocketFragment:awareness:toolbox:\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isShopNowOnPauseEnabledWithToolbox:\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isProductTagOnPauseEnabledWithToolbox:\", 0],\n    [\"FBVideoFeedShoppableVideoCustomization\", \"shouldHideShoppableVideoCTA\", 1],\n    [\"FBShortsOverlayLegacyMetadataPropsValues\", \"shouldHideShoppableCTAForLongPressFeedback\", 1]],\n};\nconst switches = {};\nfor (const key in groups) switches[key] = groups[key].map(([c, sel, value]) => always(c, sel, value));\n\n// A method that needs a decision: hook(). It runs when the app calls the method on its main thread.\nconst nameOf = item => { try { return String(item.displayName()); } catch (e) { return \"\"; } };\nhook(\"FBTabBarViewController\", \"setMenuItems:\", (self, orig, items) => {\n  const hidden = String(pref(\"hidden\") || \"\").toLowerCase().split(\",\").map(s => s.trim()).filter(s => s);\n  log(\"tabs: \" + items.map(nameOf).join(\", \"));\n  const kept = items.filter(i => !hidden.includes(nameOf(i).toLowerCase()));\n  orig(kept.length ? kept : items);\n});\n\n// Lists that carry ads among the posts: filter(class, selector, number of the argument, condition for what stays).\n// Facebook builds them on its background threads, where hook() is not called; a filter works there too. A condition\n// that asks an object for something it does not have ends the app, so the kind of object is checked first.\nconst story = path => `(NOT (${path}.description BEGINSWITH \"<FBMemStory:\") OR ${path}.sponsoredData == nil)`;\nconst post = `NOT (SELF.description BEGINSWITH \"<FBMemNewsFeedEdge:\") OR (SELF.category != \"SPONSORED\" AND ${story(\"SELF.node\")})`;\nconst feed = [\"FBNewsFeedPaginableListContentSectionComponentController\", \"shouldUpdateUIWithEdges:preRenders:loadID:didBootstrap:shouldAnimateInsertion:\"];\nconst reels = \"initWithWrappedModels:status:hasPrevious:hasNext:fetchHeadBlock:fetchTailBlock:prefetchWithTriggerBlock:fetchHeadWithTriggerBlock:fetchTailWithTriggerBlock:enterViewPortBlock:exitViewPortBlock:headLoadingState:tailLoadingState:paginationKey:loadID:loadUUID:ttrcQueryContext:emitterID:vendDate:productContext:uiUpdateType:insertNewEdgeBlock:insertNewEdgesBlock:removeEdgesBlock:updateEdgesBlock:updateQueryBuilderFactoryBlock:reRankEdgesBlock:clearUIBlock:session:\";\nswitches.noads.push(\n  filter(feed[0], feed[1], 0, post), filter(feed[0], feed[1], 1, post),\n  filter(\"FBSurfaceCSRPaginableList\", reels, 0, story(\"SELF.model.node\")));\n\n// The bar was built before the tweak came in: Facebook is asked to build it again. Also after a change of the settings.\nfunction apply() {\n  for (const key in switches) for (const turn of switches[key]) turn(!!pref(key));\n  for (const bar of views(\"FBFloatingTabBar\")) { const owner = bar.delegate(); if (owner) owner.appSectionManagerDidUpdateEnabledTabs_(null); }\n}\napply();\nonPrefs(apply);\n"
+  },
+  {
+   "id": "com.jbjfnb666.foldercontroller14",
+   "name": "FolderController14 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Custom folder corner radius and transparent folder background.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Folder corner radius / background",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "radius",
+     "title": "Folder corner radius",
+     "kind": "slider",
+     "default": 30,
+     "min": 0,
+     "max": 60,
+     "step": 2
+    },
+    {
+     "key": "hideBackground",
+     "title": "Transparent folder background",
+     "kind": "switch",
+     "default": true
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native FolderController14 lite (Cypwn xyz.cypwn.foldercontroller14)."
+    }
+   ],
+   "script": "\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => {\n  if (pref(\"enabled\")) { const r = Number(pref(\"radius\")); return (r >= 0 && r <= 60) ? r : 30; }\n  return orig();\n});\nhook(\"SBFolderBackgroundView\", \"didMoveToWindow\", (self, orig) => { orig(); if (pref(\"enabled\") && pref(\"hideBackground\")) self.call(\"setHidden:\", true); });\nhook(\"SBFolderBackgroundView\", \"setHidden:\", (self, orig, h) => orig((pref(\"enabled\") && pref(\"hideBackground\")) ? true : h));\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.folderplus",
+   "name": "FolderPlus (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Folder icon rows (4 columns) and optional hidden folder title.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "FolderPlus (rows + hidden title)",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "rows",
+     "title": "Folder icon rows (4 columns)",
+     "kind": "slider",
+     "default": 5,
+     "min": 2,
+     "max": 8,
+     "step": 1
+    },
+    {
+     "key": "hideTitle",
+     "title": "Hide folder title",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native FolderPlus lite (Cypwn xyz.cypwn.folderplus)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBIconListFlowLayout\", \"maximumIconCount\", (self, orig) => {\n  if (pref(\"enabled\")) {\n    try {\n      const cfg = self.call(\"layoutConfiguration\");\n      if (cfg && responds(cfg, \"isOldFolder\") && cfg.call(\"isOldFolder\")) { let r = Number(pref(\"rows\")); if (!(r >= 2)) r = 5; if (r > 8) r = 8; return r * 4; }\n    } catch (e) { }\n  }\n  return orig();\n});\nhook(\"SBFolderTitleTextField\", \"setHidden:\", (self, orig, h) => orig((pref(\"enabled\") && pref(\"hideTitle\")) ? true : h));\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.glow",
+   "name": "Glow (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Soft coloured halo around the Lock Screen clock.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Glow around Lock Screen clock",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "glowColor",
+     "title": "Glow colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#FFFFFF"
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Glow (Cypwn xyz.cypwn.glow)."
+    }
+   ],
+   "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nfunction apply(clock) {\n  if (!clock) return;\n  try {\n    const sup = clock.call(\"superview\"); if (!sup) return;\n    for (const sv of subs(sup)) { const t = Number(sv.call(\"tag\")); if (t === 0x474C4F57 || t === 0x474C4F58) sv.call(\"removeFromSuperview\"); }\n    if (!pref(\"enabled\")) return;\n    let f = null; try { f = clock.call(\"frame\"); } catch (e) { }\n    if (!f || f.length < 4) { const sb = sup.call(\"bounds\"); f = [0, (sb[3] - 156) / 2, sb[2], 156]; }\n    for (let k = 0; k < 2; k++) {\n      const ex = k === 0 ? 14 : 30;\n      const c = hexColor(String(pref(\"glowColor\") || \"#FFFFFF\"), k === 0 ? 0.30 : 0.14); if (!c) continue;\n      const U = cls(\"UIView\"); if (!U) return;\n      const h = U.call(\"alloc\").call(\"init\");\n      h.call(\"setFrame:\", [f[0] - ex, f[1] - ex, f[2] + 2 * ex, f[3] + 2 * ex]);\n      h.call(\"setTag:\", 0x474C4F57 + k); h.call(\"setUserInteractionEnabled:\", false); h.call(\"setBackgroundColor:\", c);\n      const l = h.call(\"layer\"); l.call(\"setCornerRadius:\", (f[3] + 2 * ex) / 2); try { if (responds(l,\"setCornerCurve:\")) l.call(\"setCornerCurve:\", \"continuous\"); } catch (e) { } l.call(\"setMasksToBounds:\", true);\n      sup.call(\"insertSubview:atIndex:\", h, 0);\n    }\n  } catch (e) { log(\"apply: \" + e); }\n}\nhook(\"CSProminentTimeView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nonPrefs(() => { for (const c of views(\"CSProminentTimeView\")) apply(c); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.hapticalert",
+   "name": "HapticAlert (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Plays a haptic tap when a SpringBoard-hosted UIAlertController appears.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Haptic tap when an alert appears",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "style",
+     "title": "Haptic strength",
+     "kind": "choice",
+     "default": "Medium",
+     "options": [
+      "Light",
+      "Medium",
+      "Heavy"
+     ]
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native HapticAlert (Cypwn xyz.cypwn.hapticalert)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nconst STYLES = [\"Light\", \"Medium\", \"Heavy\"];\nhook(\"UIAlertController\", \"viewWillAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  try {\n    let st = STYLES.indexOf(String(pref(\"style\"))); if (st < 0) st = 1;\n    const G = cls(\"UIImpactFeedbackGenerator\"); if (!G) return;\n    const gen = G.call(\"alloc\").call(\"initWithStyle:\", st);\n    if (gen && responds(gen, \"impactOccurred\")) gen.call(\"impactOccurred\");\n  } catch (e) { log(\"haptic: \" + e); }\n});\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.killbackground13",
+   "name": "KillBackground13 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Removes every app layout when SpringBoard's App Switcher appears.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Kill all apps when the App Switcher appears",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native KillBackground13 lite (Cypwn xyz.cypwn.killbackground13); see also KillControl."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBFluidSwitcherViewController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  after(0.6, () => {\n    try {\n      const C = cls(\"SBMainSwitcherControllerCoordinator\"); if (!C || !responds(C, \"sharedInstance\")) return;\n      const coord = C.call(\"sharedInstance\"); if (!coord) return;\n      let layouts = null;\n      if (responds(coord, \"recentAppLayouts\")) layouts = coord.call(\"recentAppLayouts\"); else if (responds(coord, \"_recentAppLayouts\")) layouts = coord.call(\"_recentAppLayouts\");\n      if (!layouts || !layouts.length) return;\n      let n = 0;\n      if (responds(coord, \"_removeAppLayout:forReason:\")) { for (const l of layouts) { try { coord.call(\"_removeAppLayout:forReason:\", l, 0); n++; } catch (e) { } } }\n      log(\"removed \" + n);\n    } catch (e) { log(\"kill: \" + e); }\n  });\n});\nlog(\"started\");\n"
   },
   {
    "id": "com.ginsu.killcontrol",
@@ -465,6 +991,54 @@
    "iconData": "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"
   },
   {
+   "id": "com.jbjfnb666.legibilly",
+   "name": "LegiBilly14 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Custom colour for Lock Screen date labels.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Colour Lock Screen date labels",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "labelColor",
+     "title": "Date label colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#FFFFFF"
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native LegiBilly14 lite (Cypwn xyz.cypwn.legibilly14)."
+    }
+   ],
+   "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nfunction walk(v, c, depth, n) {\n  if (!v || depth > 6 || n.count > 30) return;\n  if (responds(v, \"setTextColor:\") && responds(v, \"text\") && responds(v, \"setText:\")) { try { v.call(\"setTextColor:\", c); n.count++; } catch (e) { } return; }\n  for (const sv of subs(v)) walk(sv, c, depth + 1, n);\n}\nfunction apply(root) {\n  if (!root || !pref(\"enabled\")) return;\n  const hex = String(pref(\"labelColor\") || \"\").trim(); if (!hex.length) return;\n  const c = hexColor(hex, 1); if (c) walk(root, c, 0, { count: 0 });\n}\nhook(\"SBFLockScreenDateView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"CSProminentSubtitleDateView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.lower",
+   "name": "Lower (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Shows text set on SpringBoard labels and button titles in lowercase.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Lowercase SpringBoard text",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Lower (Cypwn xyz.cypwn.lower)."
+    }
+   ],
+   "script": "\nhook(\"UILabel\", \"setText:\", (self, orig, text) => {\n  try { if (pref(\"enabled\") && typeof text === \"string\") text = text.toLowerCase(); } catch (e) { }\n  return orig(text);\n});\nhook(\"UIButton\", \"setTitle:forState:\", (self, orig, title, state) => {\n  try { if (pref(\"enabled\") && typeof title === \"string\") title = title.toLowerCase(); } catch (e) { }\n  return orig(title, state);\n});\nlog(\"started\");\n"
+  },
+  {
    "id": "com.34306.nopagedots",
    "name": "NoPageDots",
    "version": "1.0",
@@ -474,6 +1048,66 @@
    "prefs": [],
    "script": "// NoPageDots\nfunction apply(hide) {\n  for (const dots of views(\"SBIconListPageControl\")) {\n    whenGone(dots, \"setHidden:\", 0);\n    if (dots.isHidden() !== hide) dots.setHidden_(hide);\n  }\n}\nlet on = true;\napply(on);\nonSwitch(state => { on = state; apply(on); });\nevery(5, () => apply(on));\n",
    "iconData": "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"
+  },
+  {
+   "id": "com.jbjfnb666.speedster",
+   "name": "Speedster (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Scales the Core Animation time base (layer.speed) of SpringBoard windows: 1.0 stock, 2.0 twice as fast.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Faster animations",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "speed",
+     "title": "Animation speed",
+     "kind": "slider",
+     "default": 1.5,
+     "min": 0.5,
+     "max": 3.0,
+     "step": 0.1
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Speedster (Cypwn xyz.cypwn.speedster)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nlet last = -1;\nfunction apply() {\n  try {\n    let sp = 1;\n    if (pref(\"enabled\")) { sp = Number(pref(\"speed\")); if (!(sp >= 0.3)) sp = 1.5; if (sp > 4) sp = 4; }\n    const app = cls(\"UIApplication\").call(\"sharedApplication\"); if (!app) return;\n    const wins = app.call(\"windows\") || [];\n    for (const w of wins) { try { const l = w.call(\"layer\"); if (responds(l, \"setSpeed:\")) l.call(\"setSpeed:\", sp); } catch (e) { } }\n    if (sp !== last) { last = sp; log(\"window layer speed \" + sp); }\n  } catch (e) { }\n}\nevery(3, apply);\nonPrefs(apply);\napply();\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.switchshades",
+   "name": "SwitchShades (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Translucent colour overlay on App Switcher cards (hue from the card's hash).",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Colour App Switcher cards",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "opacity",
+     "title": "Shade opacity",
+     "kind": "slider",
+     "default": 0.22,
+     "min": 0.05,
+     "max": 0.6,
+     "step": 0.01
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native SwitchShades lite (Cypwn xyz.cypwn.switchshades)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nconst TAG = 0x53574844;\nhook(\"SBFluidSwitcherItemContainer\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  try {\n    let ov = null; for (const sv of subs(self)) { if (Number(sv.call(\"tag\")) === TAG) { ov = sv; break; } }\n    if (!pref(\"enabled\")) { if (ov) ov.call(\"setHidden:\", true); return; }\n    let alpha = Number(pref(\"opacity\")); if (!(alpha > 0 && alpha <= 0.6)) alpha = 0.22;\n    const b = self.call(\"bounds\"); if (!b || b.length < 4) return;\n    const h = ((Number(self.call(\"hash\")) % 360) + 360) % 360;\n    const U = cls(\"UIView\"), C = cls(\"UIColor\"); if (!U || !C) return;\n    const col = C.call(\"colorWithHue:saturation:brightness:alpha:\", h / 360, 0.55, 0.95, alpha);\n    if (!ov) {\n      ov = U.call(\"alloc\").call(\"init\"); ov.call(\"setTag:\", TAG); ov.call(\"setUserInteractionEnabled:\", false);\n      self.call(\"insertSubview:atIndex:\", ov, 0);\n      const l = ov.call(\"layer\"); l.call(\"setCornerRadius:\", 22); try { if (responds(l,\"setCornerCurve:\")) l.call(\"setCornerCurve:\", \"continuous\"); } catch (e) { } l.call(\"setMasksToBounds:\", true);\n    }\n    ov.call(\"setHidden:\", false); ov.call(\"setFrame:\", [0, 0, b[2], b[3]]); ov.call(\"setBackgroundColor:\", col);\n  } catch (e) { }\n});\nlog(\"started\");\n"
   },
   {
    "id": "com.34306.tiktoklite",
@@ -492,6 +1126,201 @@
     }
    ],
    "script": "// TikTok Lite - runs in the TikTok app (\"app\" in package.json).\n\n// Every answer of the server for the For You feed comes through here, with its list of videos. An ad is a video whose\n// isAds is set (BHTikTok by BandarHL uses the same mark).\nhook(\"AWEHotListDataController\", \"handleResponseModel:pullType:pullSuccess:\", (self, orig, answer, type, ok) => {\n  try {\n    const videos = pref(\"noads\") && answer ? answer.awemeList() : null;\n    if (videos) {\n      const kept = videos.filter(v => !v.isAds());\n      if (kept.length && kept.length < videos.length) { answer.setAwemeList_(kept); log((videos.length - kept.length) + \" ads left out\"); }\n    }\n  } catch (e) { log(\"list not read: \" + e); }\n  orig(answer, type, ok);\n});\n"
+  },
+  {
+   "id": "com.jbjfnb666.tingelite",
+   "name": "TingeLite (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Colours Home Screen notification badges (SBIconBadgeView overrideBadgeBackgroundColor).",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Colour Home Screen badges",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "badgeColor",
+     "title": "Badge colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#FF3B30"
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native TingeLite (Tinge 26 badge colour subset)."
+    }
+   ],
+   "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\n\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction apply(badge) {\n  if (!badge || !pref(\"enabled\") || !responds(badge, \"setOverrideBadgeBackgroundColor:\")) return;\n  try { const c = hexColor(String(pref(\"badgeColor\") || \"#FF3B30\"), 1); if (c) badge.call(\"setOverrideBadgeBackgroundColor:\", c); } catch (e) { }\n}\nhook(\"SBIconBadgeView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"SBIconBadgeView\", \"configureForIcon:infoProvider:\", (self, orig, icon, provider) => { orig(icon, provider); apply(self); });\nhook(\"SBIconBadgeView\", \"configureAnimatedForIcon:infoProvider:animator:\", (self, orig, icon, provider, animator) => { orig(icon, provider, animator); apply(self); });\nonPrefs(() => { for (const b of views(\"SBIconBadgeView\")) apply(b); });\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.vaon",
+   "name": "Vaon (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Battery percentage pill on App Switcher cards.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Battery pill in App Switcher",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Vaon lite (Cypwn xyz.cypwn.vaon): device battery pill."
+    }
+   ],
+   "script": "function responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nconst TAG = 0x56414F4E;\nhook(\"SBFluidSwitcherItemContainer\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  try {\n    let pill = null; for (const sv of subs(self)) if (Number(sv.call(\"tag\")) === TAG) { pill = sv; break; }\n    if (!pref(\"enabled\")) { if (pill) pill.call(\"setHidden:\", true); return; }\n    const b = self.call(\"bounds\"); if (!b || b.length < 4) return;\n    if (!pill) {\n      const U = cls(\"UIView\"), L = cls(\"UILabel\"); if (!U || !L) return;\n      pill = U.call(\"alloc\").call(\"init\"); pill.call(\"setTag:\", TAG); pill.call(\"setUserInteractionEnabled:\", false);\n      pill.call(\"setBackgroundColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.0, 0.55));\n      const pl = pill.call(\"layer\"); pl.call(\"setCornerRadius:\", 11); pl.call(\"setMasksToBounds:\", true);\n      const lab = L.call(\"alloc\").call(\"init\"); lab.call(\"setTag:\", TAG + 1); lab.call(\"setTextAlignment:\", 1); lab.call(\"setTextColor:\", cls(\"UIColor\").call(\"whiteColor\"));\n      try { const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 11.0, 0.3); if (f) lab.call(\"setFont:\", f); } catch (e) { }\n      pill.call(\"addSubview:\", lab); self.call(\"addSubview:\", pill);\n    }\n    pill.call(\"setHidden:\", false); pill.call(\"setFrame:\", [b[2] - 86, 10, 76, 22]);\n    let pct = 0; try { const dev = cls(\"UIDevice\").call(\"currentDevice\"); const lv = Number(dev.call(\"batteryLevel\")); if (lv > 0) pct = Math.min(100, Math.max(0, Math.round(lv * 100))); } catch (e) { }\n    for (const sv of subs(pill)) if (Number(sv.call(\"tag\")) === TAG + 1) sv.call(\"setText:\", \"BT \" + pct + \"%\");\n  } catch (e) { }\n});\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.velvet2",
+   "name": "Velvet 2 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port of the Velvet 2 lite native tweak)",
+   "description": "Notification banner / Notification Centre styling as a jinsb script tweak: rounded replacement background, hidden native material, border, outer glow halos and label text colour. Colours are #RRGGBB text fields.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Velvet notifications (script)",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "bgEnabled",
+     "title": "Custom banner background",
+     "kind": "switch",
+     "default": true
+    },
+    {
+     "key": "bgColor",
+     "title": "Background colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#1C1C1E"
+    },
+    {
+     "key": "bgAlpha",
+     "title": "Background opacity (%)",
+     "kind": "slider",
+     "default": 92,
+     "min": 0,
+     "max": 100,
+     "step": 1
+    },
+    {
+     "key": "hideNative",
+     "title": "Hide native banner background",
+     "kind": "switch",
+     "default": true
+    },
+    {
+     "key": "radiusEnabled",
+     "title": "Custom corner radius",
+     "kind": "switch",
+     "default": true
+    },
+    {
+     "key": "radius",
+     "title": "Corner radius",
+     "kind": "slider",
+     "default": 26,
+     "min": 0,
+     "max": 44,
+     "step": 1
+    },
+    {
+     "key": "borderEnabled",
+     "title": "Banner border",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "borderColor",
+     "title": "Border colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#FFFFFF"
+    },
+    {
+     "key": "borderWidth",
+     "title": "Border width",
+     "kind": "slider",
+     "default": 1.5,
+     "min": 0,
+     "max": 6,
+     "step": 0.5
+    },
+    {
+     "key": "textColor",
+     "title": "Notification text colour (#RRGGBB, empty = stock)",
+     "kind": "text",
+     "default": "#FFFFFF"
+    },
+    {
+     "key": "shadowEnabled",
+     "title": "Outer glow",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "shadowColor",
+     "title": "Glow colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#FFFFFF"
+    },
+    {
+     "key": "shadowRadius",
+     "title": "Glow radius",
+     "kind": "slider",
+     "default": 8,
+     "min": 0,
+     "max": 24,
+     "step": 1
+    },
+    {
+     "key": "shadowOpacity",
+     "title": "Glow opacity (%)",
+     "kind": "slider",
+     "default": 55,
+     "min": 0,
+     "max": 100,
+     "step": 5
+    },
+    {
+     "kind": "note",
+     "title": "Script version of the Velvet 2 lite native tweak. Works on SpringBoard-hosted notification banners and Notification Centre rows."
+    }
+   ],
+   "script": "// Velvet 2 (script port) - notification styling for SpringBoard via the jinsb script API.\nconst T_DECO = 0x56454C56, T_FILL = 0x56454C5A, T_GLOW = 0x56454C57;\nlet busy = false;\nfunction responds(o, sel) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", sel); } catch (e) { return false; } }\nfunction color(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\nfunction isTag(t) { return t === T_DECO || t === T_FILL || (t >= T_GLOW && t <= T_GLOW + 2); }\nfunction subviews(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nfunction findByTag(parent, tag) { for (const sv of subviews(parent)) { try { if (Number(sv.call(\"tag\")) === tag) return sv; } catch (e) { } } return null; }\nfunction findLink(v, depth) {\n  if (!v || depth > 6) return null;\n  if (responds(v, \"primaryTextLabel\") || responds(v, \"dateLabel\") || responds(v, \"summaryTitleLabel\") || responds(v, \"summaryLabel\")) return v;\n  for (const sv of subviews(v)) { const r = findLink(sv, depth + 1); if (r) return r; }\n  return null;\n}\nfunction colorLabels(v, c, depth, n) {\n  if (!v || depth > 8 || n.count > 40) return;\n  if (isTag(Number((() => { try { return v.call(\"tag\"); } catch (e) { return 0; } })()))) return;\n  if (responds(v, \"setTextColor:\") && !responds(v, \"setText:\")) { try { v.call(\"setTextColor:\", c); n.count++; } catch (e) { } return; }\n  if (responds(v, \"setText:\") && responds(v, \"setTextColor:\") && responds(v, \"text\")) { try { v.call(\"setTextColor:\", c); n.count++; } catch (e) { } return; }\n  for (const sv of subviews(v)) colorLabels(sv, c, depth + 1, n);\n}\nfunction clean(root) {\n  try {\n    function walk(v, d) {\n      if (!v || d > 4) return;\n      for (const sv of subviews(v)) { let t = 0; try { t = Number(sv.call(\"tag\")); } catch (e) { } if (isTag(t)) { try { sv.call(\"removeFromSuperview\"); } catch (e) { } } else walk(sv, d + 1); }\n    }\n    walk(root, 0);\n    if (responds(root, \"backgroundMaterialView\")) { const m = root.call(\"backgroundMaterialView\"); if (m && responds(m, \"setHidden:\")) m.call(\"setHidden:\", false); }\n  } catch (e) { }\n}\nfunction applyInner(root) {\n  if (!root || !responds(root, \"bounds\")) return;\n  const b = root.call(\"bounds\"); if (!b || b.length < 4 || b[2] < 40 || b[3] < 20) return;\n  const content = findLink(root, 0);\n  let host = root;\n  if (content) { try { const sup = content.call(\"superview\"); if (sup) host = sup; } catch (e) { } }\n  let hb = null; try { hb = host.call(\"bounds\"); } catch (e) { }\n  if (!hb || hb.length < 4 || hb[2] < 40 || hb[3] < 20) { host = root; hb = b; }\n  const w = hb[2], h = hb[3];\n  const bgOn = !!pref(\"bgEnabled\"), borderOn = !!pref(\"borderEnabled\"), shadowOn = !!pref(\"shadowEnabled\"), radOn = !!pref(\"radiusEnabled\");\n  let rad = Number(pref(\"radius\")); if (!(rad >= 0 && rad <= 60)) rad = radOn ? 26 : 24;\n  let alpha = Number(pref(\"bgAlpha\")); if (!(alpha > 0)) alpha = 100; if (alpha > 100) alpha = 100;\n  const bg = bgOn ? color(String(pref(\"bgColor\") || \"#1C1C1E\"), alpha / 100) : null;\n  let bw = Number(pref(\"borderWidth\")); if (!(bw >= 0)) bw = 1.5;\n  const bc = borderOn ? color(String(pref(\"borderColor\") || \"#FFFFFF\"), 1) : null;\n  const bwEff = (bc && bw > 0) ? bw : 0;\n  let deco = findByTag(host, T_DECO);\n  if (!bgOn && !borderOn && !shadowOn) { if (deco) { try { deco.call(\"removeFromSuperview\"); } catch (e) { } } return; }\n  if (!deco) {\n    try {\n      deco = cls(\"UIView\").call(\"alloc\").call(\"init\");\n      deco.call(\"setTag:\", T_DECO); deco.call(\"setUserInteractionEnabled:\", false);\n      host.call(\"insertSubview:atIndex:\", deco, 0);\n    } catch (e) { return; }\n  }\n  try {\n    deco.call(\"setFrame:\", [0, 0, w, h]);\n    const layer = deco.call(\"layer\");\n    layer.call(\"setCornerRadius:\", rad); if (responds(layer, \"setCornerCurve:\")) layer.call(\"setCornerCurve:\", \"continuous\"); layer.call(\"setMasksToBounds:\", true);\n    deco.call(\"setBackgroundColor:\", bwEff > 0 ? bc : bg);\n    let fill = findByTag(deco, T_FILL);\n    if (bwEff > 0) {\n      if (!fill) { fill = cls(\"UIView\").call(\"alloc\").call(\"init\"); fill.call(\"setTag:\", T_FILL); fill.call(\"setUserInteractionEnabled:\", false); deco.call(\"insertSubview:atIndex:\", fill, 0); }\n      fill.call(\"setFrame:\", [bwEff, bwEff, w - 2 * bwEff, h - 2 * bwEff]);\n      const fl = fill.call(\"layer\"); fl.call(\"setCornerRadius:\", Math.max(0, rad - bwEff)); if (responds(fl, \"setCornerCurve:\")) fl.call(\"setCornerCurve:\", \"continuous\"); fl.call(\"setMasksToBounds:\", true);\n      fill.call(\"setBackgroundColor:\", bg);\n    } else if (fill) { try { fill.call(\"removeFromSuperview\"); } catch (e) { } }\n    if (pref(\"hideNative\") && responds(root, \"backgroundMaterialView\")) {\n      const mat = root.call(\"backgroundMaterialView\"); if (mat && responds(mat, \"setHidden:\")) mat.call(\"setHidden:\", true);\n    }\n    const so = Math.max(0, Math.min(100, Number(pref(\"shadowOpacity\")) || 0));\n    const sr = Math.max(0, Number(pref(\"shadowRadius\")) || 8);\n    const glowOn = shadowOn && so > 0 && !!color(String(pref(\"shadowColor\") || \"#FFFFFF\"), 1);\n    for (let k = 0; k < 3; k++) {\n      const tag = T_GLOW + k; let halo = findByTag(host, tag);\n      if (!glowOn) { if (halo) { try { halo.call(\"removeFromSuperview\"); } catch (e) { } } continue; }\n      const inset = 2 + k * 2 + sr * (0.25 + 0.25 * k);\n      const fac = k === 0 ? 0.40 : (k === 1 ? 0.24 : 0.12);\n      if (!halo) { halo = cls(\"UIView\").call(\"alloc\").call(\"init\"); halo.call(\"setTag:\", tag); halo.call(\"setUserInteractionEnabled:\", false); host.call(\"insertSubview:atIndex:\", halo, 0); }\n      halo.call(\"setFrame:\", [-inset, -inset, w + 2 * inset, h + 2 * inset]);\n      const hl = halo.call(\"layer\"); hl.call(\"setCornerRadius:\", rad + inset); if (responds(hl, \"setCornerCurve:\")) hl.call(\"setCornerCurve:\", \"continuous\"); hl.call(\"setMasksToBounds:\", true);\n      halo.call(\"setBackgroundColor:\", color(String(pref(\"shadowColor\") || \"#FFFFFF\"), (so * fac) / 100));\n    }\n    const th = String(pref(\"textColor\") || \"\").trim();\n    if (th.length) { const tc = color(th, 1); if (tc) colorLabels(content || root, tc, 0, { count: 0 }); }\n  } catch (e) { log(\"apply: \" + e); }\n}\nfunction apply(root) { if (busy || !root || !pref(\"enabled\")) return; busy = true; try { applyInner(root); } catch (e) { log(\"apply: \" + e); } busy = false; }\nfunction owner(ctrl) {\n  if (!ctrl || !pref(\"enabled\")) return;\n  try {\n    if (responds(ctrl, \"_notificationShortLookViewIfLoaded\")) { const slv = ctrl.call(\"_notificationShortLookViewIfLoaded\"); if (slv) { apply(slv); return; } }\n    let v = null; if (responds(ctrl, \"view\")) v = ctrl.call(\"view\");\n    for (let i = 0; i < 6 && v; i++) { if (responds(v, \"backgroundMaterialView\")) { apply(v); return; } v = v.call(\"superview\"); }\n  } catch (e) { }\n}\nfunction scan() { for (const v of views(\"NCNotificationShortLookView\")) { if (pref(\"enabled\")) apply(v); else clean(v); } }\nhook(\"NCNotificationShortLookView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"NCNotificationShortLookView\", \"setBackgroundAlpha:\", (self, orig, a) => { orig(a); apply(self); });\nhook(\"NCNotificationShortLookViewController\", \"viewDidLayoutSubviews\", (self, orig) => { orig(); owner(self); });\nhook(\"NCNotificationShortLookViewController\", \"viewDidAppear:\", (self, orig, a) => { orig(a); owner(self); });\nhook(\"NCNotificationShortLookViewController\", \"_updateWithProvidedStaticContent\", (self, orig) => { orig(); owner(self); });\nhook(\"NCNotificationSummaryPlatterView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"NCNotificationSeamlessContentView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  let v = self;\n  for (let i = 0; i < 8 && v; i++) { if (responds(v, \"backgroundMaterialView\")) { apply(v); break; } try { v = v.call(\"superview\"); } catch (e) { v = null; } }\n});\nonPrefs(() => { scan(); });\ntry { scan(); } catch (e) { }\nlog(\"started\");\n"
+  },
+  {
+   "id": "com.jbjfnb666.vivy2",
+   "name": "Vivy 2 (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666 (script port)",
+   "description": "Tints the status bar battery with a chosen colour.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Battery tint colour",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "batteryColor",
+     "title": "Battery colour (#RRGGBB)",
+     "kind": "text",
+     "default": "#34C759"
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native Vivy 2 lite (Cypwn xyz.cypwn.vivy2)."
+    }
+   ],
+   "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\n\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"_UIBatteryView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"enabled\")) return;\n  try { const c = hexColor(String(pref(\"batteryColor\") || \"#34C759\"), 1); if (c && responds(self, \"setTintColor:\")) self.call(\"setTintColor:\", c); } catch (e) { }\n});\nlog(\"started\");\n"
   },
   {
    "id": "com.34306.xlite",
@@ -534,6 +1363,33 @@
     }
    ],
    "script": "// YouTube Lite - runs in the YouTube app (\"app\" in package.json).\n// The places it hooks are the ones YouTube-X (https://github.com/PoomSmart/YouTube-X) and YouMod\n// (https://github.com/Tonwalter888/YouMod) found.\n\nconst groups = {\n  noads: [\n    [\"YTLocalPlaybackController\", \"createAdsPlaybackCoordinator\", 0],\n    [\"YTIPlayerResponse\", \"playerAdsArray\", 0],\n    [\"YTIPlayerResponse\", \"adSlotsArray\", 0],\n    [\"YTAdElementsCellExternallyManagedSlotAdapterImpl\", \"isValidSlotType:\", 0],\n    [\"YTAdsInnerTubeContextDecoratorImpl\", \"decorateContext:serviceType:\", 0],\n    [\"YTAccountScopedAdsInnerTubeContextDecoratorImpl\", \"decorateContext:serviceType:\", 0],\n    [\"MDXSessionImpl\", \"adPlaying:\", 0]],\n  background: [\n    [\"YTIPlayabilityStatus\", \"isPlayableInBackground\", 1],\n    [\"MLVideo\", \"playableInBackground\", 1]],\n};\nconst switches = {};\nfor (const key in groups) switches[key] = groups[key].map(([c, sel, value]) => always(c, sel, value));\n\n// Ads among the videos are known by the name of their layout, which is in the description of the item.\nconst layouts = [\"brand_promo\", \"brand_video_shelf\", \"brand_video_singleton\", \"carousel_footered_layout\", \"carousel_headered_layout\",\n  \"feed_ad_metadata\", \"full_width_portrait_image_layout\", \"full_width_square_image_layout\", \"grid_ads_image_layout\",\n  \"landscape_image_wide_button_layout\", \"product_carousel\", \"shopping_carousel\", \"shopping_item_card_list\", \"statement_banner\",\n  \"square_image_layout\", \"text_image_button_layout\", \"text_search_ad\", \"video_display_full_layout\", \"video_display_full_buttoned_layout\"];\nconst noAd = `NOT (SELF.description MATCHES \"(?s).*(${layouts.join(\"|\")}).*\")`;\nswitches.noads.push(\n  filter(\"YTInnerTubeCollectionViewController\", \"addSectionsFromArray:\", 0, noAd),\n  filter(\"YTArraySectionViewModel\", \"initWithEntries:\", 0, noAd),\n  filter(\"YTArraySectionViewModel\", \"insertEntries:atIndex:\", 0, noAd));\n\n// Shorts: the list is an ordered set, which filter() cannot take.\nhook(\"YTReelDataSource\", \"setReels:\", (self, orig, reels) => {\n  if (pref(\"noads\") && reels) {\n    const ads = reels.array().filter(r => { try { return r.isAdVideo(); } catch (e) { return false; } });\n    for (const ad of ads) reels.removeObject_(ad);\n    if (ads.length) log(\"Shorts: \" + ads.length + \" ads left out\");\n  }\n  orig(reels);\n});\n\nfunction apply() { for (const key in switches) for (const turn of switches[key]) turn(!!pref(key)); }\napply();\nonPrefs(apply);\n"
+  },
+  {
+   "id": "com.jbjfnb666.yourdismissed",
+   "name": "YourDismissedTY (script port)",
+   "version": "1.0",
+   "author": "jbjfnb666",
+   "description": "Adds a Cancel action to alerts (and optionally action sheets) that have no cancel action yet.",
+   "section": "Tweaks",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Add Cancel to alerts without one",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "key": "sheets",
+     "title": "Also action sheets",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Script port of the native YourDismissedTY (Cypwn xyz.cypwn.yourdismissedty)."
+    }
+   ],
+   "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nlet busy = false;\nhook(\"UIAlertController\", \"viewWillAppear:\", (self, orig, animated) => {\n  if (pref(\"enabled\") && !busy) {\n    busy = true;\n    try {\n      const ps = responds(self, \"preferredStyle\") ? Number(self.call(\"preferredStyle\")) : 1;\n      const want = ps === 1 || (ps === 0 && pref(\"sheets\"));\n      if (want && responds(self, \"actions\")) {\n        const acts = self.call(\"actions\") || [];\n        let hasCancel = false;\n        for (const a of acts) { try { if (Number(a.call(\"style\")) === 1) { hasCancel = true; break; } } catch (e) { } }\n        if (!hasCancel) {\n          const AA = cls(\"UIAlertAction\");\n          if (AA) { const c = AA.call(\"actionWithTitle:style:handler:\", \"Cancel\", 1, null); if (c) { self.call(\"addAction:\", c); log(\"added Cancel\"); } }\n        }\n      }\n    } catch (e) { log(\"cancel: \" + e); }\n    busy = false;\n  }\n  orig(animated);\n});\nlog(\"started\");\n"
   }
  ],
  "iconData": "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAARGVYSWZNTQAqAAAACAABh2kABAAAAAEAAAAaAAAAAAADoAEAAwAAAAEAAQAAoAIABAAAAAEAAAC0oAMABAAAAAEAAAC0AAAAAFbVlnkAAAGfaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA2LjAuMCI+CiAgIDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICAgICAgICAgIHhtbG5zOmV4aWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vZXhpZi8xLjAvIj4KICAgICAgICAgPGV4aWY6UGl4ZWxYRGltZW5zaW9uPjEwMjQ8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpQaXhlbFlEaW1lbnNpb24+MTAyNDwvZXhpZjpQaXhlbFlEaW1lbnNpb24+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgpVgmNYAABAAElEQVR4Ae29B3xcWXn3/8xoZiSNepcly71719s7LNsX2LDAQkJNCCWQkISEfxJ4k0/yvm/+6f2fBAIJCYTQQyhLWWCXBbb34t4ty7LV26hM0Yw0/+/vjEYey2pWsbXWnF15Zm4599xzf/c5T388SZplW3YGLpIZ8F4k95G9jewMuBnIAjoLhItqBrKAvqgeZ/ZmsoDOYuCimoEsoC+qx5m9Gd/FOAVS3MSHh62vt9fa2tvdLeZ4vbZu/XrLDwYvxlvO3tPYDCxJCj0yMmJD/aE5P6T+vl4bjcdsJBG3r37hC/atr3/dhqNRi/OXiMen7Xegt5vzEtMek925dGfAsxT10I17nrfWAy/alte80cqras5p9mKANjLYb6UVFWYej/V0dllefp4FC4ttOBK2KJS7uKR00j572lvs4GPfsbrt19nqrVdMekx249KegSVHoUdGEtbXfMg8IxE7ue95E7U+lxaNRKywqNiSo6NmoyO8EJWAuYDvCQvk5fI5aolJKLAo9/FdT1oyEbWepgNZKn0uk76Ejl1ygI4MDlgiNmSjSY+dOrTLOpsOzXq6BNQRgOnL8QHopDkbKKDmR6oPNgSD+RYZGjqrz9Zj++zEob02wqHxyKCFofLZ9sqbgSUH6OjQAIR1xPyBXAvBR5/Y/YyF+/tmNbORcNhyc3N5GdJgTtpwbNT6+0YcwNWJz+83LwJipsVf12za+7yFAXpubh7Hjlg41Dura2YPWlozsOQAHQsPmAeK6vflWH5+gR07csiO7356VqyHqHOOL8CxSUANdwGVHwonrat7xPoAtSPZgN3n846zHWI1ju18wk4cOWhFxcXmB/AenlEEkGfbK28GlhygfVBPUVCBr6qy3MLRYWs9vAd++rkzqOpkUy12W6wG/6b+pw+BU3/h8GgK6Oz3enLoy+Mo+Ym9z1kL/Q/zElRVVrpzc3I0Bp2Vba+0GVh6gPYHoKCoxz1eK0BnXL+ixoYiUes9vs+a978wLahj8aQNDcEEC8/iofnLz/fSnwfWI2mRSIoVGRkFzOxrBswDJw9yTtTqVtRaPkKjh/+8aEdcJ6+0p5kdry05QPvzg5aTk1r2RaUrysssATXV995ju+wEmg/xyJO1/LyADfQnpMhwxwu0Xg99lOWwbRRAi4QbGoxRO7H/Retr2gfoRy2OJFhWUuzOEZSl+svx5012iey2JT4DSw7QgbwC1Gv5GdOWtFgslgIxQO45ttu6m4+6/QJ2DN1yb0eLtTXut76W/eigexDuoLOOykKJYSVgi620NMf6Q8OO1RhGtTfUesSp9RICOgBOoi7Ui5PMK7KCuk3mzy+0oQE0LpOo+DIGl/26xGZgyZm+A8FC8xWUmEfCIaCUNiICyzE8nLBgfq7B/dqRFx5hW9gsMWSRnna0IL1YAmMWi6O2y11peYW1HOVFRedsK45iFxXlwFrAemAoDPd32ehwBI2Hz6KDYRuE5fCXrbSGzVdYYVkFhhj01TaCVXHE9ZvIibMt8yVbYk8xO5zxGVhygJZA6AfQ3u4WcQeOp43DIoShooWF+RYHtCeOHrYh1GqlpSVQ0iIrrd9sBeV1lpNXiPBnFurtA8QlfEdTAqjzcqHSvBylpX7r7x+xJvTNAQwto/DS3oIqu/0td9ga/Dxy0H7oBRK19iAUipf3BfzOL2QQFWKwoNC8OTnjk5f9svRmYMkBWlNUWFRig2gaEvC2otIFwSILDQxZTXWZtXe0u+3V67bbinVbrbSm3qnaYuG4hQf6LeiHmnsHrKfjJOArsNLKNQDVZ4FA0ujSOjsGLFBQbP29TVZWWWabLr/dyssrYE3ijp8Gzo7X9uZ4oMpMD2+VPxBwguJgKGT5RUXuekvvUWZHpBlYkr4cA4Dx5MuPWB8AykPzcKJlyGL4CwV9GF08frv01ffY2q3bHUvQ09Jk3ScOWair1fzeUUCLqg7JbgSBMByBvwiUW7C03gKF1Zb0VVhxca41rC60lqZGGxjw2poN9RaV/0eEVWBoBH4dIZEVgYmxzdtKxkEt3Z+Ezf6+kBWXlmYp9RJ9f5YkhfYVlMIHl9pgS7t19MRtJBkEpFDYYMBuf/O7LLewyNpPHLOuo7stEup0/LRUbj6MKmkroB8KWwZljUQHLNz+kiUHgpbIKbc8//XW1prPC1JhkVgYUOOVp5UAnru0NOBWhASCZHyYF2IwCaBTjI8otReTegHX7u7stqra6iX6SJf3sJYkoPPhVXNr1psHK2EiPgigRwF4kb3qDW91puujzz5qAx2N5k2OOANISXGRU73leFP8rSi0uG+IrDOFy/oXxyKYn9Nnw62P2fDgeusLl9vK1bVWUuSFX0YN4s7gLBlU+F/uH848LhWgftPZA/d/x/bv2+so+q/9xm9YRVWVOy/7z9KZgSWntktPTd36LVa5/jK0ED2Wk+y1G+9+LeD228EnfmCRjsOGrQSgw1H4c6DCMeeQlD7XpLceazKuiP3IzQXUCb7HIxbv3GnJ/ufwue6z3j7PuAVRjknSXescrQg+f6bPh8eB+dixY9bS2mqPP/Zo+hLZzyU0A0uSQmt+ZAjp72xBWBu1LVffbMGiKjv89PctGekxL34e0g/n44gUjUYcy5CTYaqWYCeLn5pM2PEoPh5Q4QBquhh6OxlgCpKD1n70ZxhQXgf1zYfd4FhAnETzkTI3payJrlu2ezD2rF+/zo4C6BysmAcPHOS6IxiBLqzWQ/PU0wNbherRrSjurpfePz6eWUlpodNULeboliygOzGe+OMh23rZlbb+shut6eVHbSTcbYUlJTaAYKZQqlFALeocANhpnbWMLfk48yeIWElgkBELob+UHjsAqP0QcK+VVVdb7ORJHJO+Y+suewPwDxpdwyenpxtwy9AC/wKenQfgxk2b7cUXML8DIjlQyfe6oLAwfcJ5/Xz26X32nfufsOee3W+tLd3IESnj0+m16bwOZ9qLMX3O2aykpMA2bGqwO+68yu75uRutuqZs2vPmsnNJajlEafY+8l2Lh9pt5WWvxoKXY627H7MiIk1qG+rt4O49zlQ9ODiIJ12X1dQQ1SKGGQCOQp0btl1uA93tFupoY04Q8OCfh4YiVoI3XQBBMcFT33jJdmvcs9da29rMU7bFalZdbQUFReiaveitxTZjJvfQWxILIio9bQnk5TmKnOLRYXdwNT3fbd/e4/aXf/YFe/jHLzgQ+1FJetFH6oVOj+t8j2k219Pj0WqSSIy4z1WrauyDv3qvfeBD9/JMFo6uLlxPs7mrWR4j3nZ4sNe8AQAULLXWnY/D/yasrrbWujo6YB+8+HhUOHB1dnVZLr7TYSwqHrav3LzdcgFmjN8+XzcTCIuBla8vNOCAH4tF4Jv7baCnzyoqKh3L0jd4khjETXbk5ScJzyqBvSmysvpVaDgC8N5oNggKkC76Qrdv/s8j9vsf+7R1dUmdGcASmucMTcOwUQLMUm9i/wReaaLa23rsD//gM/bYo7vsHz/xWwtGrZckoEPooUcR3vJLV2PdDjnVXFFxCU5Fw9bZ1g4lLQRsueaP5AK4fKcTDhZgRKmoslyMMOHW4zbU14cRBANNbxeUucRa27udxkPWwL5Qv7U2nbAGqH0OqrhSIrR8HoDvi1lu+BAsdIkVFayxQiyRS6V97SsP20c/8k9OaM3n3mUxVdu2fY1dd/12ItrreHEv/Es32Xxpxe3qDNmunUftGViljo7e8RfyRz98xt7z7j+1L3z5j6yyavJYz8n6nGrbkgT0YDdsAHxufnG5deMRJ3Mz3Kx1EPCqJuEtFhu23p5egFfgHm6AQNiqDTssOtTvKGrFqo0WZXmL7nzG4kSgiKp3dfdYJd57omZRKHVPT49zehJP7BvptIqV623o1C5eoF5rbzxohVfcONW8ndft4pM//nufcuOWcBXFR3zrttX2e//rnXbX3dc6cJzXAc3jYk3H2+wz//od+8/P/sAJ81plnnlqn33sdz5l//bZj7Gqjgsxc7rKklPbSXuRkGMSlLOn9bhjPXLxpxgmWnsINkIraxgBSGD0wDOLd4wNYxyBTw417bd+eOe8tVcAZsPwstfx1tKU+H1+3EJjLk+HKIb+wuGIWGzYY7QmQ11Q+KLUy0OfzUcJlD3HAN05PYEZThJ4/88f/ocNDUZYTbwOzHfdfY198zt/bve+8VWvKDDrVlevqbU//YsP2qc+87uwTLkpUBfk2f3ffsy+8fWfzTAbM+9echRaIVijw2FHUZNQVW8gaN4RaStybBiKK8DLgBLqH0DjUWpxXDxdDOBQmJQF7S7ypJjUBwNoSaLiqwHnMNTcix46ByoeJfh1GPAL0KNQbj967ARSYpzrDkcInkU9l0xGrb+nE21Kj2NjZp7GxTvige89Zc8+vd/x8+KVr7p6M2D4PTQy8EnzbGJbpCHRXMym6bgg4KvGp2a+7Q333oQ1NmG//qt/z/Vh+aDM//KJb9kb3niTkw3m2v+SA/QwwBJApUlOBiqton69dTc+Z75k2AFQD7WoADM2VDeIU/6QIrg5XiCVjlmtZd/LvPm4kkJhnVkbYUSec34AHQPQPijdECo9FNIO8NJh65q9OD5FRNphQUbiUfxD2i8ooAWg//7qT6RgcaCTICjqthBgPna0xT7y4X+wffua3BzoGjM2xhNgtfzAB3/OPvq7b3PC3YznTHPAfW99jT380PP2Ne5R97Z/33F78vHddsdd10xz1vS7lhzLERsadPxyd1cPFDNhPScPW86KSyyC8UPqN73OAqcHvlo6aT10edPpqYvXTgBisSfO4sc+7Ze6SFqK0vJyjsEllONFnfUSiFcXFfdC9eUX0nqqyb0ISfpRYMGFbNIE7Hz5iNMMDMfiduvtV9o1125ZkCH93d981R59dKeTRaKwYlHYuBn/YH/6egfsb/7qK/byS0cWZBwf/LU3OtZDz0kqvZ/99OV59bv0AA2IRFnDuNeVV9UC3LgNdh+3aPUm6x+MORD245SfwDwtPbAX3lgAHZFgN2a1E2ilvchhn2ORAXtxWZkzwCTwpBuAH+VwG+QzziRKjaS/EfKBCMgdqAaTcubAZ/pCtsbGVqLVBxGCvU54vfu11y3YcLo6+mC3IAy8zOfylwNrIFalF2AvRNt+yVrbvAVtFs9BVtcD+5vm1e2SA/RAT4ejwt0kWvz+D79r3fFCG/SQxitQaAX1G52lT5KcJuDYocOActCxGgImqGQyRG1FrQmOlVWQLQPw153tHdZ09Kij4NJXSw2oflwDMGJx8nKld/Y7ih4aCJM+4RnHdqQOOv//St8s8LDOuCV50+aGBRvEu99zt+tTwmY4HJ3dH+b1QeblplddumArhXjnDbjwKs5Tz62np98927ne6JLioYdlqkYAhGTYyZ6wVZZ47OCLjyKn5dqm1TU4+ffb6roVLmdGSVmprdm+zTraOsiwdMixFiMCNcAUcRX1UbxgH0YUmb63XXG5BbH0nTqM7zRGFqUH6+zsdJB2VJxjROnFssh8vnnTBhsI9Vk7mZtKKs8tv95cH8bE8xQCpqVYTdRLETsL1SR8rairsOefO8A1NGszN81LKf4Yr7vnevzK5y+Upq9YWJTv7lMrRcqSOEZo0gecw+eSAnRkoJuYwWGLAirRzOb2kA0l+sA3UduYnzfUY/AoR7MxHMUQws3Db5cWE3ZVUW4F8IGK1vaSBkFqPAUG6HdxEZQd8OYB2DhxiPj/8zvfAviCSEuiR+keJv2Jj04ibEorEg4PIXwVY15GtXeRtquv2WL6u5jakgG0dMWJwS4bBkgS4i7fsMLKEOI6+4aIJ4y7sCcJgU8+/bJ19YQcW7J+bZutW7XC6lavQv/cC0WGQnOuNCBRqH0OgmAVfRTzEhzad9BOYqE6joVQvHVtVYVt3brBRsiQJMogmuASzEAJtcSfIrhAMYsFkb3WsWaTVa9cczE994v2XpYMoIeJHokNdKEuGwZg4n8D5NMoserKCvjagOPxHnv6JesMDVpPVL7QhXb01FErtOfs3rtusstfdQOsSc4YL+aFigNoeGgPwuMT3/uh/ezFIzZoBdYPH1hSRNwh6r44FsGtl2x2PiCOSoNqee4pYlzOSUWKH4QtHwr1mGUB/Yp4CZYMoMN9HdbVcsrJaVK5iZ8VOyCNh/jagQHgCBtxy+vvscMtZn1Dpdbf3mpbthdaX+OLFsYMXkz2I58PBpqWq9weUNvuxiZeAq9dfvuH7WTTSdu2Y4WVBIeswBu3Fx79CXk98BmBt04S/aLrKaeevktAEY9dDq/eTmbSotIKq6xf7frO/rN0Z2BJaDl6209a59FdFsIDTuo2oTqIol1WwTgO9zFvPvGAeba6ocHWbb0Us1KpRdh+xbUbObbU6q54jeXjo+F0cZprSTniIXgRiqurrOGGOy2nstouu2aThTr7oe4lLsi2AQEzh5VALIcMMBJ6fFL1uYiVVDeKL+xrbbI2QK3W2d6W0oe7X0vnHwlTU/3p3mZqadfOqfqY6Xztn+pcbVf/56NdcArdS9b8lp2PWg+OQ2IRwJL5C0krgGqtYN2l1ptbY+1Y7MJD3Xb1xlUWC3XbpdtrrKaTB4j5Nzc3aiuqSRQTQHjTyVBZEDoGagwqOL+sWYlFkOPx6reVZcVWXxS3KEaUNZs32PHjTVaKii8eTgDmHITJPMevuxRhqMw8Xp9T5bU0HrK4J2A/fuRp+8CHf83KysrPx/OZ8Rqh0JDt3aMIdhKSTNGk5VmxQjLDanePmYdpNTx08ISdPNnBS635m7zJiWg7nn3lFaRMm9C6US/uw8oXDk9tiJJ8snJllW3avMqtfhO6WLCfFxTQEQTA4y89irai3/owmqysxlmFOa1efa15cANt8xbZySN7rbRrl1UGJOzhexEPW4lnxAZhbqNQ8MLihJXlAVZUXDh5MDFjYBZTrOcDKCvyYtZfkGODUIpg/oiV4ibq5buyLYXRY3trq5wuW4AWD11KPFZvb4+VIxQOwHP7inItQBDjXoJz4yOAnmNaTjbbivqVjrov2NM4x44UhfMsnnghjC8CzFRNC9aBvia3+9JL151x2JHDJ233bsLKYM9EB6ZqMkINYtC65dYrcFNVZqlUkw77mWdIwYalUWzaVE1jcNdhjjduXDnVYfPePvUszLvr6TuIokI79PRDgLnHWroHobAIcMyohwiRU0deAGgJ63rmfitpfdrWrChx1HuA7EVkJzA/2pCGnA7b4Omwtbn4ciBIOiDrklJCo6RPUWv9BueJmK0vGLSNSSJgYi3mHegFoF7M3M1EuGCFk2bECaOo7ui/iLCqhpUrbWVdDdbHpIV4mDLGhDE/q33yH//ZvvyFL6LeO02RBvq6US2eX8tiX98AySmHHNV1c6f5m+RPQNPLKkekiexHS0uXexl0zGTnprfphRF4ZezJbPqt7dqfPnayT/WvY1pOpVyAM/tYyO8XBNDytTjw1IMW72u1jt4hKO2oVRTnOQwKXP48YgIHO60uGLWyIszbgCwEr9xE4vLkyDBO/EGiSgrweyYbfwZZkbpNlECJY85sKV1zAQ7wQRyb5Ds9EovaqRAsRfFKYg8BLP3IiKHlWT4hheiuxcOvqCq31p4he/iFI7bnWJv1we9v2bzefun9H0DwTIVghbrabPcj34ctGjzzsov8ayI4Z7qc7i9tqNGx+i6WY5wYzNQB+ydeU78zHsEMPSjwGGKjSy5SO+8shzLmH3nupxbvOWXdqODa+2K2trbYAXNU1JXW3XbEKqJtaDXIGArwRgmjSuRWW2O81nqgSBXolh1yNZNCu/vUB+8n/wfg98ZnWRGuOibJDvfwuADUtpdA2/6yK60mr48XQMablEZFGZPY7QQ/+YfkQdlq8ZPu6MfLj37rq4qtwhOyrsMvWrSLBOnovnvI3BQdUD69RXxSbmay/8w0Azy689cEkIPP/pSMSIets7ffmnpGrKqswIqx3EUBrsAkNV2xkiuy1AsgsvHLyw77n+VUbbVTsSJ4DqIaoKLwA3wK1NwDH+kmCpvaMLZP+8Vjwmaw9rrzjw6R5qtyjZV6B13ePJ0jF1LVd1F0i6vzwjkhgms3NFTZtVvrbBRNi/hWLyxMb/NB623chf7wlI2QyTSHbE8FVN/Ktgs7A3rU56017nyavMyHrY/Ei90jJVaBlmJFeYETvIRHEVotYT5nICE7KBRbS1QMEPkp81YQyLFjQ0UusttZPIRbB2huQ9TZaTj4PGMV5SCRXGWm0V/ASxqwhO3uIw90oteSUSg148nF90PX0kskE7icncQ3q07LAAJrbTl8NexHTrDcevEFUfR4FP/rk8Q4njjVap5col10A9l2QWdAKDgvrXHvi9Z9bKd194Ys5KvF5yLPVpYDCuSsSByDBgAZATwu4ygkV1Q5zdMOY/UbHUXVBshaE6W2s5mTZMIDeOOUGDCLuivxjHhp+WA4FmYcYzo+BeyDnWa9w3lWOrTPWjvI9UEUhtR0epmkSdEboXdC2xTx3TMcBOCY49eXW9mKtdbnX2EtOEWFYFtOnmqzQEmNbd5xlXsBzstkZi8y5QycF0CfIj5PPGcXroGxIgGizlbkDQFbooGjeWgVSMbId6UckE+zUhYITKDYbZcDuuL+ZPiIJXz2bHupNZ5C8BNY01QRBIpVEOXUZpV3U3Egh0zdvu6UHYebw/Z0d42t9jSZL9prg/FAKgKGa6l/jUHaCrHdYonxksYB3W9tw4VwOh6rSJIcsmCNeUpW8tKNuNosV776TqtZuUpXybYLPAOLDuiWYwetbe9T1gPPnF+31foqrrOS2EnyOFNYc4h4wVy0Dh75/Cq7EYCG3VBEt4AqnlvL+BDBrPJv1jFObMTw8khrmT13JOKWfYe+sYmUM7yQK4f9cTRz7hDRL0/si9pP20ldgGm7FqejU4lyKyL1gfLYOQqN6k4vk1gcNVceDv+/Is+AxXwl1kEC9VIs6t6hNovU3mB51Wssgedfq+6vo9Wdk/3nws7AogL6FEaRphcetk78LCo2XmVtxVfZSF+zrczrZxnPs4HgGqvwwscC2nicJR+0Kv3WCMKZ4v7Ez6aoJgAjekQm6fJCnxXmcnxuue2KrrFHjvis8WQPdJSTHYg1oZBW8QxQ+wR8+MnmDnv4wIgdSa7FhJ5vNb3P2OBI0CKVV1iRDw0K7IRYjSGMA358ryPom6X1iKFe1Kdekhpvt3Xkb7XhZK6t9HVYD3ryoerrzF+xyjpbW+zI0w9aXxfBCeexaWWTfjlTFTfV5cVOFRWpIJPYtFTTvRUjx8jTcaama4hIlEzwg9ZvbZ/tGHQ9rZSL1RYN0CeP7LMjaDRC0aRtuu5Oaw9ssNBwwFYOH4R7wNIW3AGYO5HTEL4AzCAR2qWl5MzgTjU56c9E0mfDHpLJiDoz7wpoFdADODaXEQbfnVMDkKjPfaIFI0M/CdE5k4emlGDKgRc6fsK8/VGLEXCbmxe0qsF9lhs5ZV2sFEESNlocPTgUWc5Q6XhD1W9JenzWG4HhUHkK+ssbHbLCgMda/eutCMGyJkztxFiJ5TZcZdVbr8Xg0GMHn/wh1zx/FWjlGK8QJhksBFj9pQTb05/p7SUlhRwLqzQBTDKHV1QWu/MmO1/9absMIzq2rBwtU0aTKXzLllXuxZ/ufPVTWVnCsaszzl74r4uihz5JIctDTz1k/tIVdtNr7ramrmEefoFVDjxvRd4ha0xusxI/Jutwu3lI9zVIiJQosyJ/+wCEH4chaRmIhrKIFythWSVR2oCuMCU0inqXoaNWXKEX8Jdiiq3yJmyQOLl+NBCjTL4yjsqBLg9VW5xE6H5WgOF+LIXR/dYRXG/DhfVW2ny/47vL8cvQw9A4BgaHiF0M8+AqzFtzqQ327bbSIuIT8TOpjOy3E6U3o3JstxqDl8bquLO71u695HIrwk/k0LM/sX2Pfc923PYmyycd2flo69fXk+KsfFpfDskWAqKieCa2AgTiV998GUl7qPjlBOKJR6R+67ipolS2bltj9fVVsIYTDVqn+9JKUs4YMleI03sX7tvZdzjPvuU5d+iZn1EabbNdcfMdrsLUC81kBPWGrSJywNpHys1Tu8Vqu37sHO2lmRhS5An+E51kxlcqghUrVvCABpymI5JXi8qOpOeMS5RItLcYCslXAO2xQk/MQjlldnKgw6qh2I1tCcslTCiXalpos82KSTAzRI2V9hH8nw8SZAsbseZqC0a7rAz7o7KYyt/60JFGhNMCcj+3cS0S25BL+tJLN9mBF3vgkyl3gZCZ5xm2uvgx6yy/2vwt37fyoUN2qniDPXmoy954wxYXhb7rJ/fb3sd/aJfd+kanuZnndM7qdIVmzSc8S2Crqp5fGi6xEo6dmNWIF++gBWU5BnGEP4gDz0jZOrvyNXc5jcOeEwM2Eiiz0tA+Z2KO1d9iVYlm840i6KF2kyCot1ZMRpREL1ralMdZ2g5lHR2Fko6gKx6htoqPfYW5OY7tyEOoLA1SdgJK39jpsW8+P2BPHYvY/+wmoUzlemqqNLDErYHvxoQNuyJ/msKhYzYYWGHefI1nL9cQ75ykMhZJZvDLkKlbFDqnsMapFRtqS2zTpVdirUyxQR7eovyhE/CiJRYq2m4Bvhdi0exJFFtza6/V1tXZ5XfeR2GjXmuiPvls+MrFe7TLs+cFA3Qcf4hDLzxunf61duWrbnPLm4DS3B+w/BE0HKH9NlT7Kisgm6e/Zw/kFiqIrnkYb7jYCDwgLEYUNZgiVcLUJYxDSRO5FZbMLbNCnPZzcNjPx9KXi+oMLgP1HbpqdM1JdNQ7dzfbgYPP28PP4+hPIEATRYYi6K37BohojsIuQK1LS6DqibDFKSIUh/UIRpsAMFQbEEunLCrdjfCKWQcnfxhNH55/uIuu37DKSmtX4f8EZRcnP0q8Yv8hC6y7zcI+tCT9e+CxA3a4FfdVBNBqUvuuv+lNdvhYi7UqFVm2ndcZWBCWQ5So+fBu6xytsprVm7AAptwLTyKsRT0FVhd6wmJ51earu8J8Rx8wL2DzYFhRqi5vAdSyNGixbgAG+yGAhQmPUiKYWE6xU6f5ERwjsAF+8jXHoeh5UHAlZcxPhOyZF09aRwsU3/qtmYiUPNw8vv49j9196ya7ZgsFPKHsPaG4PfXkEVuXRC2IK6p3oBGdckoYlSPTAC6khYBeqQu8CIcV+bxklmdUiiOaxWsbdlxte352CqOk1IaEh/UdtGThRkuuvtX8jd+zgrIOa0VrIotjMfVeNq6ttrbeV9mJQ88QMV5nBaWL5zutl7udzKohYi/5OmkTq1ZDcvGpeGClMmglqY1e8KmaNCTyqdYKOrFJSG9t7YJNnDqgWJFAtZwvXnwx24IAur/jFEkQyRlXdIWtq4FvlV4GatWNZ2cw2myenqNmm99m4VN7rHLouEs47uNJaLn3eQlkrVtpR06SxpbJkgCj9AMSEgtyR+GRj5O2oB9XzohV1/eio07Yzhees/17O6xqzbX2+kv8drI0bpGBlbazYzWqtyHqDybt6NEO27IqYC/vP2WdhHY173/YAtUe27IGAZGaLV60GHo0SnOg2uJ9OD2NjOrBV7pxbV4LCMNdliwiZKuikhx7+QiOlL/gnOQwZeaOPWq5299k0fwGK+h61oaq7qRiVwrQssavWVVrB0Or7cSBl2zzNbc4D76FfpAC865dR00+zTOxN8o3cu21W62m9syXq6e73556aq/zZ55pfGtItHjlVZvPALW0Fy88f9CamtpnOt2CBBJcf8MlTjic8eA5HjBvlkPBqKeO7rO+4BYrD6KawdlIzSVIEeU79TMbrb4aEPst0fws9E0WuTGelESMAm91/SpqCAZhO5SIUXrflGquoTrPatD5igXYsApNxECzPffIA1Yy3GOXr623HSX9tqlw0HYEvbaWJM9vrk/Y/377q+0jtwRtTX6v/ehHe22Ntdmv3Vpi12yutvCofK4RFaEW0sHKp2QoQtoE6hlKPViDr4b8tMsqKmzdxrVWmKPE6FwfDYc/WOJ4bOfRx/35Bpss3NlogTU3W4JKA8UYi6LDeplTraYYqaBim7X3e6xrrDZ5et9CfYbwVlSOOumBJdhN9yenqgMHTpwF/IOATM75052b3ifQdnX1nTH8TvI+nzjRMavzFdGi6JjFbPOm0KH2JuuNUe+kpNrKCkkPJXMzbRg1WbSF+oB+ilTWXm7hppcsN94J9aM4PU5G0u8WltdYcVW97X3yIbb58WxL++cCGJbJA7t3O/dNZdQ/eOyUPf38brvvDbcCPEK08MEI4QPS9NJRyyGqpIwahj78LqKArywZs/uuKrARCZfoavt5mLWotkYpESemQaS5NxTGrwTX1FEfS/WoVVWUUPi+Fxahyq6+6TqZCVEbYrWMkB6BmoZ5RcQxdjW5QARKGMIAxWywba/Fq9dbbv2N5ml7zsJlt2KkoKwzcZH5UMSKIEEKwXUAeh+5p9EXE6+4kE1AVMqylFV0+p61+ik1r9STAqiaqHqEF3o256d6VwpiJOSMJud+esrYMvVXXUdjdodreVyENi9Ai8/tOHXSBkbhjyG7FSXB8SH2dZ6ycF+blV7yduscCFmsdZcVUulV50id1tU3bEXJPpbvKEU0j+J0XwrY5cFGIpgCBD+xHfDLEQTHU/DAvUfa7W1vvosyEqTwAmyj5KrriVPr+7VbOQYrGIAeCNM/GpHiHKIw8tCKjLmZBpj0gtJiK+jBQINmpaN72CJhgJzMY4WIwT97YGtC/Da77IodyIMAj2urySd7qL8DNqbaeo6i9+ZBaGxK72uhYxbpa7H8qm2W7GDZbt+LQaZhfA6K8katDbVjT9c+6z51nNCyjeP7sl8WZwbmxXKEUdOFEAR48VxIU7r4i4S7/c8/bnmlG9AqUO8kxLLY34RpWtQQxyEop/LIdSI0Hjt0HBbEi+qM0B6iu1FwOKuVEsX4qTzfGfOSQanb3vnWu1NgluBCJ5EE7MMQxYCU/pYaKzFANqiM/IC3i31JKaphK3q6ekl3tZeXphPCnI9RBM/qBMG1RLxccs12u+amHRhgyLwZJ39csMBOHD9JnukeLpGiOhIEA1gJVUpOFkOxKmKZYP/hsQm7Gmi1MA5NBSuuxrBzIJVjeuxZFePU5IOCRkYLretk4+I8wWyvZ8zAvCh020m0C4RL5VJCzY8pWj4RWozbmo4RqtRutVfchel7wIoizRaCxZAAIZDJySjgG7Frbrvd+jrbbTDURT3uWqR1cjI3HyIYcxirYQ5UnFooXRF7x1vuttIyLG+o+By/wL/56J8LlU+DPM4JpLAYdVPqiqCssBXlxTmOkorkBgm3qqoqI2F4oe3dexx30TZ78xtfY2vW1jpVnVJ/RbAQnjzZhU8zxYW4tup5l5WMWfroA2JPJQGSzYw1rTLSWRuCpR+NSbhkNYLOKgh2np04uMc2X3mDO1JxiznOB0V5RUhsg7zh5+XLtsWbgXkB+lRzq63essNaTzQ7U3N0OEXwxUL4ClaaFx1afj/C0iDCCNoMqeTytK7TROEq0Nlu2Lbd/Vai8bKjx+2Ub9Damk9ZFXx2CL3Z9VdsJmC1BrOg9AtqOp+gTyJaCv2Dtv8oFLxzwG67inJsOZRuK4QVSPNnHCpz+uata6HiVKE9coiA3BaMOVHLlaUF3loU99obrrLLcVH1w2o4oY9tYmtSjU7wNakuz7cW0veKZxUfGlPArIf64nje+aLtligqt2DFZju+f6dtuOxaZywS15IzPGh5Abz4PEXW39vNPdeN9Zv9WIwZmBfLgbnD1Q6Uc0tiECEtJLAlrbe7zwqxFpLXC6eeLktEB9mK7lgMsjuCBV2WP3ws0s2LjjlIjo2bbrnEKjF9t3XEyLdRZdsvR6DEwQnZhXM4WmAba0EKy/egfzUEtwJAUxSkUiyEcyg6yl8SvGrFoImawovXIUzecsNlaDZgb7RLfUmwgk0JwALJrwmpbgzM+jHWWFmKSUu2bus2tCEYdAC07sXLS6rj8+ClkR7JrtRgg/2k9yXIQC0SYwzkEamsrXbBuSFqKmbb4s7AvCh0kPJqwzy8NRvWwS7st3CoGl3ssLP2+fJRwpOSYDgCnwnwc0ShVYgeyudwiVAlI0a6KWJFZcn88Kk7rt5kLQ2r7GTjMTt4sMW2X0ERINRpYWL3Cvy8JFgbFdkSg7++egtR4vmVNuovtu4wyWlwL/VjFhdLEIUSt6ENCecUOKNMdV29rcsrhN0JWJL9HqhsEmC6YAIG4sEXxDHIblAapaizImFGLdRLyYvCdRbcXmfV8CDNe1601oOkouXevLAVBQGFjJU7wTZOfGQSfjyK1mYk0k4yyavtGEXv5eCUbYs7A6cRNYfr1K1aaR0Ucl9Rf5lt39FgB/Y08Rv1VC7uiNQU9BuqMdRjgeIVlisHoxH4SCilgwrUW87xxDi5K7ttULtutB8lhDlVry20Hddebr0uD0TSKmsqnCpQNVJi4UF8NXByggUIyv0UHjoXkBWh1fABZrWALH04JY0C0iAgHlQimoYKG+jaa5Ve0hZwzGg3mUeJFfQGfBbBUjaSIMUu6Xlh9l0fYsR7B0esJZxndbBHBXjutYROwar4bMvt9+IEhUVw/3Ok6k0ll1RBoiBlmYtIw9vZNUpOvGNWVx90q1g/lHstFH4h22Tec1P1L05PFsNMFZ3YLanwUkaZ1LxNdX56u/xsMpsbQ8Zilrlv4nddx6kMZ3epiafP6ve8WI76VQ0IVlBLhLXyqmrbfEkZaqxGHH1K4FMHrLIiD80BOmqMFsU1m+F7C/CmY4lnaB6omqhuujlT94jPgdnlu8BMLe1JBcUYI7AQfaQ7iMoWjX9FoLjOBiN5VCOFukIhy0oBdlCGBXrTk+PPCXuREXTWBOOWUg0WfmI0CYuw4hqLB1fDl6TYAo9UdDzUXDzWIiRdiagIkXRzXLuzb8SOkxRytLieHHs4UsHPiBKXDbxkXUdetsr126xi1SbSJqxFx43OGrarCgelxCi+HXuPIUx22GXXXWvdHZ2WRz3FYvy9F7KVIShXUZFKRiytIhK65ax/xh/b0vvWrMUxS/eW0dayTZxX+pgzzh3rS/sUblZGGrWJxTGr8dKTa6r2uz4mXl+/x8ag62gMi9nOfN3O8UoK/V+3GZ8GB1GBrxodcoEd3nfMjmEREkhXbdpku55+wQpIi2u5AJ06JqLSsgiGparD7K02yPfq+nooLAATKNX4UBhWsEDpdNFqYBFsbWqyhg2kwAWgK+qCaC8QAh2IU6e4f5m4aJRojAJKWXBeCC1MfglGlwGcoaDNcRybRlWcqBydtt4azlfZNz+BB40nwrZpYy5qPK+1EaIVKMOIw30INGLiR3zosn0RK/f3Qr0jVrNuGypHfFaGWnix+6xy3QZ79tHnSJaeY9suv4Hu0WPzkuy4+uqMAS7MV1FcmbMPH0aLJFlikqaZlDtBfX2lqb72xNawqhpDEHUZsfZJ3ZpKyTPxKDwVMVBt2tiAAexMyMggdv0N2+3wIewRyjB19qkOH6LMqxpqWLHIZbKI7czRzeFCCkrNbNLlXnr1pVa/ps6ayTRUWlVEabZ1ADNpNRtfbT2NT5DkpYPcz6Wo7FqNfLgO4FLmnQFmdSrKgXZD+TKqq0mbS5al/OJKWAyCYf0jzj11HPzpQXBOeAh+Ni5dNI5OsDa5gDmJWiWHl0NpD+JYFr0VmOjTPLNIB60vlguLQo1Dcu4NAPqcQiJodA5NDngSaT144Q0FLqPknN/yYUEqoewl+SWwIjhUgSm9mJu2rbRqBFs1vWsrScieudS7HQv0j3w0Lrlk3bx6k3O+/ubalMjxsss3zPX0BT1v3oCeajTlUOSi4mJnKg74g3aqiQqxaDb8m261tgMPQKkpQNOtjJfyoIPfBiBnNcAQ4IFFsACG+tAiAMzSsiDAlskXYQxwji0O46eCfevqhdWohMpKLUcqsRyX8gA9OXyEBxdS8iZBcqozBEAtubiv0t3ajVU4TFVYMznY5H/tUuvyZgW4FsSelcFrVTgwDRJ9XupHi4E2JYhJOyfRj/C6A/UegQUIw5Eh+TxgEyVGMQfPwmw7PzOwaIDW8NMgra3HsYikLq0t6KGLq2315e+wvhMPW6K/k3jANvS/+fDiKf+Cs287yT554fnpA+ABkmCBPOVgFSY2ABkiX11JifTFxB1CVmGtXZhWSyjiAN1+oo0wsDIqzhLF4h3TNXNelJCthq3rnXujcu/l4Iwk8hpA311PCJZHeaoHecMocj/Mdh9RM3FGk48MIf+GDasI9YoeRntHgADJ1L2cJz3gcDTAynANQuv5CcmaOCXL7feiAjo9maJq9avLsAC2WDd+FMEi8mJccjeWvlY0FkNY56JWW11uk9rQwIUfI8sgYSOysvkAaQ+qwZoaqB77xhugjEj3DOUu1l1xjk+5PACqAmdjymgDu0C2OutMYpVEU9JQRJCslNuwFWiVKTAEiGl+pEsfrMpoIGl18Ogx2JUOZMgIKsoo5ebClaWWA4id7IDFs7QCT8LwESuvhqrDK44iPHox6Oj1i47WsMosLpj18ur+0rKMu4mMf8TuiDWZrilySKvlVE3nT8c2SZhMV/KdrA/x++K3F7udF0DrJgTqlWuqYB/gNeMRi1EZtqyiAcGuwA42YZTB5FxAxaozUArWBNocTMh5OB9JmIxGczBn5zpV3TigRWEjpL0dGCG2LmCjHJ+AXRDN13mj6JurEShDspnUV/BSDZBfuoT0uEOOjU7Cp3tzC51ai1NcBqQSgOwhRKs3xgvE+bFeClUC1LWVZUSlcH2OixN3qAcdpXpXdOA4FkH07VxHPh86INyP8Sh3HfeuXhenKZ3tbnyih5ALpmpSz8nBf8dlhKZNAJWc+veQH1ppdeWoP1WTjWD79rXOSX/iMUrTu3dvozM2TdyX/i3tivh0Rak71V16xwJ/njdAa9wBlmkfQqTYi1jEY93txA3KpdSbh5mbIFrUcrn4cKS5CbEYzIMsz+4cKSSIzHKGEzcP7BPPHIJnjkOZg4AwjKTtIwImzZBIGB2Fb0b5YiPkqOv3U9INEMYxW3ePFJHKIOSMNH4EwMxWjF67k+Q0IdRREdRupYECKmGRCqwcPcBY59K09LYTAePtsPI6/EBa+8jzgZyQi5tkDxVxbYcFi/O1ADhNiYRbeenp4U5H7TLHMd33GEYh1RkUmFP9TQZIvU1JU1VaxW5eceXGM7o8dLAZLcnJMZCljj3jAPcDdouX/3kc+ZXwPDMgdxDntOefxykLeWWmMRw61OxeqK3bVp99iQXacl4BLT0uU2Or1hRaS3MfTkl+qGXU8laVkqYgbscaQ1ZHREVuEN4VvllLqdxng7iTihr7MZwQcphq/IZgWzelJjxQ5GA5Zm/UZ0Xw48NhUM9L44eqJHhR8mALcjC4+IlN9EBVFUCQg6l9iBCv4Tg1VxIYGIgUz2wKtWpHFaY+V5G+t7AArQY2IAdm4YYv/Z1H2NaKvwisDi9LOEZwbXiL5eAX4kO9F4+OWG/nHh60MuwzJvjvUeInR5MVVlJ+KZRbAJp768PBP51sPNXLVP2lDCidnb2OrdDyr6b5bW+nFAhAPz2WyfvQOcpopUqvmYDupsSe/FpOU93Jz+fm3XV0vYsG0BEo8Jp10h3n2rpN1eTQ6EeIo4wauuckGpG2xmbzdJFEEUd9D77T8odPAMCAswDyBMbmSlS5P0TNbngIMolZsCofb7YouuFcy4WHzcNvZBiXzgiTn59HFAwrQyw8Ym39FKjnIQ7As5eRIGUkiS0TloLHTWqEMzl4Lc2lCHf+Mi+VsFCKoFcODyo0jGEA5jAegjk5TagRGST8Y4Ag3OLhSsq4SF0HN8sghyNPAVzV6hYLwuD5i+MfmxjZkgEgQWtubToWYbIeNXaBOLNN+Jm5a9LvE6+p3+fyXrrrO4Iwaffz3nheKXRldXHGzfOAieXzwuOWI3yVohYrXlNpBw6dsjiBpbXFhGQRGiI5pasTbxBGKpuL/IyQ16DOSqKIc36JnKHgvz3k16COipqoKAs72gU5RJGQHINKaCTXwgC46Xi3C8pNPQSvdcN3V5UVpt+VjAklMSMvmVxJvS6gFit9EWMew4NUcy6AQBsY+/AQq4AvFX6mZI99HYeg3ESRI3eSlIS0CAwKkMeGVyAUL661LOMmlt3X8wroiW+ydL9dsBSDOC4F2OlDX5tLvrZ9bWFrww9jXVkAo4VYD4A8jAl3WHnvWN6RyMsrkqjnpMqDV4X3aIc3iWIiD8BHS94fZHlM8BbEEgFUdAEXO9gmn2ecmMoxqihnnvjzQTIzNUxiktYSWoLOu6SMzE4U6HRtDMyQX9iZKliOQiyQg7AW+FSH6wmmXQXlpmJXaL/lFYaFc0KO0KvAUyeJqunvAdi5MrKcxlmaQk6cm9NHZL+dywycV0BPHFgZjkChgXbYBbQI0FQ91AAm1nUHf2atjx21F697m5VQ8HIbKro8KJz8qb0EEuQXsMyBxk4CUPvDaBmgxGTFJeczDk9kKpX2IQGAIghN0imrtk+SaBifr4xkg34ETCUXFKcAqJ06Kc2Ynx5hSnBjQFB6L5E2cV4Q+UunKbTM/j7/KnLq7UQgbSB3xzaMKcQfRvcQP4j/AqyMVpOewTrSkK3lmlSmpapWBFfV3s5jCMfw1MQ+JgkBk05d+UCChZuRERauQP3pu1k+3y4IoEfgb2ODOOyU1FneyACxiNVQTABCMsSTzYNW1HnY4s0v2QBZi4KbVltjX9jWlwJoeNpiHGF6Cb1q6QxTTZZEMmgilLk0jrCVxPghZyUPAtkIfsvJUeoTot324X8gaswW+OHULYtKDvRFrUJkdAbymE9VrDBxkSX4TKcRrYq1xZXlbCeDaQHjh6+XE06gAG8RLKI5gD+HF6ekOID5H7MyQqgYocGeRliO4/D+gBghOcfpq7EsRla6FWr5QG9x7vS8AjqBk1Bve6MlWZKTaBeiFZdaoq/d8mpXwh8zFFAXgPJ1U4Qzhn4UPFBk3of6LGat8KgBgnBbSJ3b3UNSxSEoICD2kh7XI14chHrRdugzeeQJCxx7xkZXbDHvtjuBcYq9KC/zo75L3fJwDA++ziHbtu1M7cZk06w0BgobG8FBKQdWxDUovBfrZSEupGJBILCopMqtvbnWqgNdYFcxjiRd96101x9hpYhiDo8PN6KHR9tDgG6OXhDuOTqUT78beRG0ImTbfGZgUQGdGA6ndLBY41T9KkmiFlnNvLXXUBD+uEUInM3DNVNF5yWVuWhqMhj1Va/Bj3oY6yLLOHGFSZbmMIhJoA4LklAxWFyGcKUQfCJHRKGJTJHPhVRtw22HzPPE5ylTT5462IFASYmVXHWrwcmgbpLKjOmC3+jswO8aY2MRzkWzaQWFRc7dtUD+0uJX1I+avo8BUYAsKV9PLg/5RRfAR2+2AL7YsaEBKPkeNCKDVlFNjqdOzOeJfFxKWVGQI8KRFVgZUdecY7sQL8DEd27i71ndwiK+twsOaMXcJYiGjvc3ArgB8/JQ88m4L8o5AgvgRaOhchGFZXVQq35M2mQjkqVOFizAIXxU3Pd+82KYkFddeyt9ICzW1BY5J/602qkAHHpQpY2iuXAOcVx3hKDVUF+fdbHcj6Jx8GOqLvKGrKEeayFaEZ0LEccbL4n6LGar10IhnWJ55segiJohHPhVHcsZEPRQBOozHg78vbN2bnZBDhq3ADsYOmAVK6SHZtCMIQ+HqeGR7ejYWV3oQzJBP4JnARFAzuNw5uG4I4pJzyX1ooRkN6ZpzpNZuxRd+2l9McMBjUpx292NJgc5YbomgqFz1UdmKy1NpcjV3M70gkkJUF6+uJXCMuTtzGHO/XuEYprh5se5OTQU9dfC81KNFXZCutt83DWLyPguS52HSJMADjulpNmSt12EnMwCtgCSQ4hUKTeu44oxajSQNSk/nwkHtOKSxQ+nwa/vCpj1gVTsKFa6egM5NGqx2BGOVVljlZdeBXMLasYmXDccHaLQJ/nrqqg/eC4tSM7niEzMIksTwazf7m8UUONjjN+IGy8vciBYy3mMnxcOHomVJIgKMA+rYx5aFHTnRK8rlW8YSq4aL7NtQfLEyW1TpYoFKP6f9E/9yRH/kkvXntX1FpKY19WlfJSn7kOGLp9dumM9mqWJgC5k+zrHMk53vi4s0/eWravOGsNCbpj+tZzDlXykqg0XXEISxjVY7EgFVpjK1OPTA3ZPPN2pQAE4QaRiE0eJYJElSlRZJLegACpOfKAMFJooNQUFuKbf+irylvqS2g4F8FevtLK3/4ZFmg6S+24TdV1IM4a6QecKh7DxloQ6r1khR6dzu33VAY9xrgRAjXv8dtxYUkNIgXpsfG5sRKeXNFCDhVhLHy87/LLXv8V5GOpF05gQG2hewr+KWAUw08PezERxx65mDQ3VgJU550VLzVJ6T/oTMZmXSoTEjTm9eexTUfE33nQJ1Q/CzsE/NZ8TDuKnXhr5c0zWlHRdL4WyME3eIDjcpMag+13Mdm5PdDYjwSqWg5N8mMqqFdUsRxKi3EyPTTcf4n+FBxlL3CQDTKnB8rEQeqnY6g+T6OWF5214zXbLJYWWS9+Vee3JZsVtw5gCtQ7UN1gJ4WHK4K9oE6n40i2Bb3UhKrQKltq5tAAAiJELLx8nqNOIzujp9KXGN3pQNRaXrbDeDgJ8C1fi1w2/nH4px4/SXODrwgs9ztZk7JvuqxykZvKmm+58sQrzTVaeAvyZ1tbprrlY+xYU0KKkCjcSgKtqyWnHA3IPLnP0PHC5gMqkPRzWMsnbKz8LF9w6Fg8Hda3sOkEUNxlBobgK+0lT6cyuxgigkEAqggHUujjpFJegc0YrQSYktXGeiuuOcs0RVGVVqO7mmmdOVDqawJd07P08YzxT/eAe5fNdXktcJaLCWXNyxnlatcZHfcae7I+ZZ2BBAa0s+OKDK8hU5AQEUSHXQFMG5crxsQwC6lxyLwuoWsJ1qP6UcksAHaH2yigeXkOke63EYUmcSEZvKUyoT44d7W63ghO75bBsg/DlOZcSywdypK7TITpPBFwUO0AtljKsf3Nt7r7oS/fptDPuHtmgC6Wb28aPsZUkijZG95nH/bo2tt19Tx871oESPaqCbbbNbQYWDNB6YBJoyitKx8CsAY095fTDTiMyY7uERbEeqYYeGgEyWb/WWpsOkcEfFZ0SZNO3POSETAdOHTzWp7Qq0aN7rCYf0qdA2DaCVfs6zV+D/leOIJmN38UUHproE5x5yGy+i0rHeXkdoNMD4UTNgVydUm/P6Z4CGIz6+7FcEoWem4fMQHJId5w7JD05p48/l29R5Ib/OdVou/pPpyrLPF/vSx7s3OuYjxsrzg6S1bG9vQN26iRuvBLKp2hF+NasXl3L6uoY/jOOSqBBampqw+J7Oor/jAP4Ib8XCYWKVF/MNg6l+V4kgaNyXh6GBEk4mkU1YZCvacFdmogUcUo9RAmCo0rKwqc7HP47GSKpYukKy7/5zWwHgNQCn9jfGLbVfYoG80a0dXZSzBMdLw+lhEBdaUN0QJoYahwenIZKKcfsdrgrzu0fyQVx5ABFaYyzB/QvN1TnIyIBNKNrUfXCIiydyEzSnUvNWJTh6OQOdScwagRF92KkB57Rz8SvqsH40V1P2xebj+A3knnFM4/UvX+m8YD9yxU32X11a87Y2d7ea8+Q8FylQabsgvOlKGond8l1129HTjm9gugleOaZfQQIdKe0T1MMQ2NQLmtFiEuIXay2YIDWgFMPly9jNyUH/TB8srDlfIZDIRQTmKnhjeO9ZArFnDzKdzWZpdWU2T9Z3G6BGtQ7leSRcLOc2ucO0D/qP70J8ORuutJih1+ybhLXBC+9jAQwitbmAAmDnK8uQ4ImXQAAHBpJREFUEvDUClCfL3VOj8GHu+kIBh0vfttuMFwuxR+7Vyl1GNsEXv1psdAc5WBqj5EizE+AbR7UWk2Zw8RlyIP1TFYt1c1U/+4i++s3Wo5TgwY16FQHjW2Pwdf9y9H9dm/tKnTxpwGp7P8qoTcZ5c3sUnS5tbWHSmV9VptRBUC/2wC6fNVnavKQ1PWWPKBFUUStRtCxOkrBbxffBxXz8QCDJFCM93fbwMvPO+AK1NK4SZU2PpFjTwT22nLDeLc1Un6i7bjFV26iWmvVGODZmX5y+pRRhAeVT5RLYPMOQIETOdce6cX0TFalUSh+AtWhB4OIlxxzhfX1HFM/07zPar+c4lVCeRRw6kVxNJnhqbkhuvHpHlPb4IxJfQCI8TcRuEeJUxTF1suglZ68Ou7EUfZPTSpTfaX/7WB1E5VW7ORMzcdc9aKzVNrhNKD13OSc716imTpw+6lUhsNXZkv9HrvxzB2TfNd1XJJLHe4maZKD5rlp3hRa1h85GynCWxEkchTSA5HWIsCfqKM85PwYJXzF5eYlnjBFhVI3NfG+dK9hpSalFfCUR0/uh18dpKxFg1vqpIJTKWUPD8OI5fO0nTBvBNDqN9ult9ZLkUTHPIzJ3cegyGSH4RzBTI7UC9R0D+KhtQqRDAq12YSOU7dwxkaBXtjjvce5G2d/Xngt39hUXHM8LGzZOBtzxtln/9DcTZy/s486veVcjj191ivr27wArbISoswyCwu4Eu6EK7lNqrklWF/Y5iV2KofqrB6o50QpXudmNizBUBKoBxulGMghg/6wzOh0KB49joull7zQfkpIOP9oLIv42KHBoKN0X/Th0qvjACTuw6XJIhxLSRzP1aCSObbM7wJ1KtAlxWakL515zFnfGYua2BDNVcbq7wSnYfy+Z8tDp3qa5F8NZOw6k+y9qDfNCdBShzkzNVOTzr2RniWBUwY48azj6HJPmvz51C+JRUn0Mv7kRbPObuKn3RLNpx46zx4nUDQdWpdZDXKg8k4hh25XYEWJ4JzpETkzOtMo9VsOpeznT0aW6PEjVMNaQX68VMqCjBPO+Wta8zKe8Cbz8rPoTQKkowQZx+plmxOgNan6Q8/ukm8Tgb4c2xwALTCnInynWhrT1BosjWPaAUvaB7JzeshM6qCcwlvGMSmqpdPUxuleRj+OmvNbrKmen24gfbzOOatl7FS9WmVv857FH5x11uw2pAejo3UvUzThViBV0yn6qpXFFficcE5qTqfpLPN4HQaLAt9i1kGsV0s/AZaoL+t5WbUv494zT7uYv58joBX+hEEBvk9JCKebMSfdM6OyCqabQvh9ZdQB7O9zueKUBiA16aljWGwRclLPQr2nKbnYiQQo0J+W+TSY0/3q9/gTdIjR79MUWr/U3PNVRqSMROupPXP7V2NRkKju1d3B2K0KsAKw2BwlsnHX5VMyrKtaxXEpFebYCXO7PCsW5+9pN89+hOAi1rDLV5jVSM+rAcyx01f4abMCtB6QVDtx2AhRlhwisvNROU3m7KL50HNMA0x1V6Sq0sNXC5BeVw81iYivLWnQav41mIkDSj8XLxEojuHk3Bz9cbIuI42B+kj3w6bxlrpi6qfugToU5s9LXX/8oHl80T2d/jvdkXunuB5iI7hKvYTpbcrJJ4I6l5b212gh7953vv24/c8PniS2ET/z2zearaOgpm5yTKCerP/0XE6272LZNhE/7r7E27lwdWZAfKjmSZVdRVV0gqjPCBM3keVwy+rYrKWEnTEgs019CmACgKpbjSJB6lA9cFHY0+DTt7FOxr7pV46zKKJKUD+JqDtelFuQmb6JQnKMVIpIcKmjxwwgQtk828Q5SHfngO6Am3mNMYtn+qBz+BTx+NlPX7a/+auv2KOPvGzXX7PV3vU7b7Y/SDSh2WH+IBzTNan3ShDMAxlSqMZ42k8mc5xT9YTOH0eozDbxd+a+id+FD2cHmM2lJp48y9+TAhoYOh3xmX1kjkLfzwaSJkhIc0dqt/uS+lSf3I9r0lR48QFWc2DL6Mqdon/Yps3jxMz1zQ4ts6SxnS0W1YeurRPUrWuzPTl9/Cw/e3oGcP+MkN6sgpd/fOTjZ7v5Gf8185d0hn6dJ5Xex3/3U/bqm3fYv/37x+zGV13qOnj0hbh9HdO3f5p7EtT9EIQPriEINwPQ6mD9hnqqw5I9iv6nG5/Yp9raCiqKlbrrpv+RkUR/Mq5M9XLrWIFZc6LrLWabHNDjT366S89w0CS7z5jzsR8psE1yHc6fpIvURjGjs2yT9jHLc2d72O5dx+wLn/+hPfjDZ0lIGbENG1faH/3fX7abxkA3237Sx4XINf2zn75kn/v376PPT2k9tO8Tn/qo/cLbb0sf5j4/cdmNdn15te3GaphBF844Jo/V6fW1DXZ7dd0Z2/VDBelf9eodBCeT8FwWnjMe0tjhgFGF75V9f+KLqt/XXb/NpRqTT/VU58uXo2FltVVUzl+7dNZNZGyYFNAZ+7Nfp5gBUZwnHtttn/vsA/bwQ887B/lUJI7Hnn92v/3Ke//KHnjwbxwI0l3ogX/3O0/YN77+M7vltivsN3/rreldjoK9/NIR+/Y3H7UfPvA0xZKa3b4iwqxEHWWZvOrqzePHp78UoOb70Not6Z9z+qwEZPqbaxMbsXnzqrmevqDnZQF9jtMpU++PoMSf/9wP7Okn96D1STi+Ml/pCMTHIq0q1Vlra7d9Fgr7//7ZB9xy/PWv/cS+8qUfU7y92YH3aRyCbr3tSjKZltkPv/+0ffMbj9qLLxxMlZZgWbkGHnnDpnq7/5uPwf6nViRXFuMcx7vcDs8CepZPXC6W3wZcX/yvH9munUfdWaJMebAERLwStEfm/s1V5jnajU54CMejgKPG4iu/9c1HqGHS6QQwbVdT0OqHP/R3puydcr0UvyDBeeOmlfaBD73BfvGX7rZHHtlpX//aT3H/TJ3jTsz+M+0MZAE97fSYK6bz1a88bP/91Z/g/njK8ZBOshc1xntMRozkLWstedMakogUWXJ/h3n/9CeUqKCsW1uvfeKfvuH44KDquWQ06fJFrdXAMcV0Kuw9732d/fL7Xj8ueCld7myaKHeEWEf1M1FmEF+tmMIC0jVMxh6n+xfvr5ds4vnp/XnEE07nqTiMk5MyVU12vsag0DKNYbFbFtBTzPDePY2OGt//rccdyyD1Vj7+3s41TsrvDRXof9db8uoGAgvQ2AjcxBraxkpLXllHbpAmUjOQCXWMIk92GYFasXjvhhq//4M/5wJeJztuum1KVC6hNELOkgw9TsYpgpPH8chXXknQ8IQXS0B86aXDLq2uU7tOAklt10u8bfsa5+Sf0bn72nS8zfbtOz6N515KF19TU+7yU0/3Ykzs+1x/ZwE9YcaefHy3/Sf88UM/eo5Uv2Id/CRSZ8mXFyGzlbwcTcEdGy25o5ZQaDbgTOT8JzL6Sd6+wTzPpqhvxuazvkrXX1JSYL/zsbfj8H/uiWYilMV46UXquhAtL9bGqUDPuoo2JF2Gfr2U11AGLrMdOHDCTpxod2U4UljWC3B2U0T3zpePuIgTaTzSTXP0MttF3aUrT70U6b2nP3Wvuo5WKqVDWKyWBTQzKx/dhx58zv4TjcVTj++xKAARZQ2KuoryFmKQuaEeirzBbBM5LOQ/oe0x/iY2bd9abUn+PLvhjadxfBeFbjzWat9CIPylX37txJ5m/B3qJyH7GJhnOljqNenJpZpLq94EPiWZkQZlEsJ8RpcCq1ib3t5Bp8JL75RsIQ9G10d64ySfYnd0TFcX/iaL2JY1oPv6Bp0JWTpkUR/xoI61kMe+BL0KzOQ3rLbkrevMVilsiANEqbVvuibAQ8XlZzFVE8USGMVySNMxlzYVNTyXvnTP59ImXnPi75n74oK65mTM9swnz3jEsgS0AkK/hpD3tS8/bEeOUF8EyuH4OifoAdj6YkvejKD3qjUpZ5+0ADjjdI4dAJWWo5BnLf4VjQSvCuBjTUuzVgSl4LrvrTfbe99/z6T65fTx2c9zm4FlBej9+5vsi5//kd3/rcdcUOcZgp5Aux5B7zYEvWtXugjyFFsxFq1wLvMqCkRlAvXl+QxqvIxWRUquN7/lZnvXu++yTZsbMvZkvy7EDCwLQD/15F4MIQ9gmkbQg82QRU+l4RxgmYHkZbhd3rGBTwQ+CXpiK+QoP58mKn1dg3m+t9/5Ksex9l19zRb73H/9wZxZjPkMZ7mce9ECWha8H2OS/jyC3uOP7XLBnRL0BOYEwo1X6qvr1lgSIBsGkWkFvbmgAR7ZSqkx/hrqFH71ZcLTvBR4byY/x1AW0HOZz1mes6QBLYFjOg+wye5RaqTv3v84zkI/spdRaY3iNhlAyJOTj1RPDauqbcfWNfbo6hwbvmczuTqgxrMR9Ca72EzbYGOSN602zw8OUO4t7rzavvzFh+x///F7Zzozu3+OM7AkAf3E47tQof3AqbRef8/19pu//VYHyOnuUQYGmYm/ir/E4UMnnf+DeGQ1OfesWlVj73jXHfa2d9yOVa7S3v/UT+2b3ScpUIXKajEaKjmVZzbKXrgwHK4hi93+fU0LdrVUzpJz624igZjOejhZzxOvObG/yc7J3OaOXyQNh66z5AD9lS89ZB/9yD87naf0tM89s5/0YsXOJJw5MenvBzEMfOkLDzpd7ikiOQRimWnTLa2W+sdP/pbdcOMl6c32/vVb7Pvdp8Z/L9gXaTTQ2dpJkuo82mieR46l+HHpcdEBr1o9eTquuVxfuZrlCCUDi+ZqqqY5kP5ZHnWZxwlc8m+WP7SH/ArTgVNEQZqgsglZWyvI462SHdJFz+QPrZQXE/2ppxrzXLcvKUBLN/v5z/0QqxPJYyS00TTJ8lqTH3AwiIl5rD0L0MUf/xDPt14MBjLNTvSX0KGiQLFowrl6ZgL6epKh30h9lEf6OqjlMjUY0teb9lMURw794puPkCvkJ0fN81wzNZuhzhhWFJOg6lf1rAzvff/rp+3qXHbqxb3qqs2u1ncYULumsWQ2hqQ5VNCB6mxPbJu3rHJqRHkHav4n1Q+zWXOrWt8TLZrKeSeT+t59jcwzpv+J19cFOV+GGa2Si63ZWVKAFvhKS5XL7vS0i/fdt/e4PYgp+o1vepVzohc78tijO51DTi55NyYD8ukewBR9iPK/7wP3OGqvfaIm71u9yR7tndr4kdnHpN81YBXUlKHl5Rbz/PiIeXa1ktsLDQnbRwGzjCcF1M94w7032e9+/B1ksF89aVdz3aii9JW4oU6ZwUhggnqnCcTE62hu5Gct5yblWJkUkJykeU5bGCf2sbKhiqL25e5eJ+5zvxmDVgatJovdlhigPfb2d91pD//4xTPuW5Px6U9827EVP/j+U46SiCJP9ZDOOJkf0jAcb2zD5/gR+8AH3zC++44VK23HkTLbHe5zIUrjO2b6IpZCJm3qe3uegm15GCAfIvJaumy2j+ATrUz/lSznb3vHbZi1X3dW0fiZLnEu+zU/BcrSOo8227mc6hICu+qbX+i2pACtybj7tde6WiCiyqIeavp8+WU0Fi/AxwHkuTSFAH3x8w86g0ba4yyPaI/3NGyw397/LDicBduhY8Qjd4cBcpN5fnrU7EQfw0lR6jhpGVSpq4Gl9a0/f4u989132rr16Laz7bzNwJIDtCjFL73ntfa7/88nxwGt2XDLnfjUOTa9FHv2HCPa5Bl70303j/fypoa19s+N++zEcIRcIQBzspYW9Ejk4nkEQe/x4+SWJbGLco4wpmHy543CZmzdthoQ32VvAcwq0pNt538GlhygNQVvwjT8yX/+pkvCPV7ocgHmRsLR5/7jAcfPpvstIYvSO+rX2Z8c3QU2M6ZD2NYLJBXBsR4EPdgKuYRKDQe1Twa8TpjSi3btdduct9w9P3fDeXFiX4CpuGi7mMU6e/7vXVnefwF9cYz6ewvZpHZ65ul99gQ+z5ntHZSCW+GnnLKkUVHpdF64na3m+YfHzfvHPzbPg4dJiwolBsyRMZfN177+OvvSV/+3fft7f+G0MOcjIiNz3NnvZ89ABkk6e+eF3PJOjCAK4w+FBqfVb57LGIVV6WM/+x/ft5tvuXz81DrKyr21drV9ou2w5ePj7HnmRErQO9B5WtCD7YhhaaxAJ/7WX7jFhUtNFoU93mn2ywWZgSUL6JXU37sXNd1n/vW7M6rlzmXmpB35CVqUXbuO2o6MyImb+/z2r//whHm6EPjk8jkm6CVYw1R1VuO57+dfg1B5p8u7cS7XzB57/mZgyQJaU6CgUQWnqvTvdFasc5ku9TM0FLH/hJf++3/8zVQQ7Jd/7EzmvhMd5oGlyBT0ZHh4J6rEt0CVM0sxnMs1s8eevxlY0oBWUObNr7ncHvj+k06xv1DTIq87Bb/K5PvSC4dMJnNRbi9/Cr+SXleungqLuucNN55lHVuocWT7WfgZWBBAH8BxXiZruUdeS1qoD//GmylrPD8l+57dSq/1I3v+uf2o7+ame55qukSlo+iLH/jeUynfDwCeDoe66+5r7Zff9zq77Y6rprSMTdVvdvuFn4F5A/rJJ3bbe971Z47aKTupsgq14vn2D//0kXO+O2nI5Gn3eUzbP37oOesPhan9E3B+AOfc2QwnCNTSTUfxP0iHQ4nFmRgVPUM32d1LbAbmDehPf/J+FzmcNr1KNfaNr6dMzJM5w0x2//JDUNqA/ySq5KknSK9FzJ2AnLboTXbOfLZJ06EAgJUrKwmHQtD7xWw41HzmcymdO29AS8DKDGF3QhdZeJT77a//7sPT3qtC4BXfJ5P0rp1EXXO0XojJnFhEvaV2m08TiOWAs5FYvne88w77+bff6rJvzqfP7LlLawbmDei7X3edS/2aeVu5JGdRhnk55jeg7prYlLrVRV1/5WE7eoT0Woq6nsJHQy6Notjp/XphzqUp6kXny+Psiqs2YlZ/HZbCG62YBC8XQ+uhFnoHxS+VM+PcZub83b0IlbI6FRblOwIiAXyx2rwB/RZ0s5/+5LfJttk1TqnlmtnR0WsKN/r4779rfOxyOJKg951vP+aqkrqo6ylcCtPh/hWVxfb2d95ub3zzq+3jv/Mvdpy0U1O5MY5fiC+ZeS9uv/NqBL3XO0EvHcWSeewr8bvuT4LzUfLtaa5eKU3+1DJIzSd973T3Om9AV1SU2M+/7VZKJXwZAwg63LGmt/Dr6JDlg6waz5/99+85Prmvb8ipyKbyYVb5XAWxKvbvPpx8ZMhIZ33/+bfdZn/2J5+fFtDpF6GsrNDexEvwS+99rasvnR7XxfLZeKzFDqFVErs3mxd8qdy3kkI+//wBu+WWK6bN+zfX8c4b0LqwhCql0RogNawiE9Q00YqCuO8Nf0C62HZnzHDptRRtPUmT8URURw7wMnu/9RduPSs6+u1s/4/PfM/6+ijCOSHKJAXkYaurq3TOTe9mTAvtTD/JsC/IJt1rY2Orm4Nz5MAuyHgzLyodv8p2KAZ03bqFd61dEEArTk4RGfJky9RMiN89TLFy3cRkDuTib5VFSOBXgm9RUxkyptJhK4RJVPfTn/o2q8Fph3ZpLdauW+Gc91/3+utdEGzmJF5s3yXcSjN0rvLEUpoH5cVejLZg3nbvgUctgOmfmOtMy+HEiRclVsiPqKwc+r/41T+y+x/4SxeRPRWY0zcv0Cs4VH2km/pPwKqkI7rT2y/ez9P3/kq9x4k4Waj7WDBAX7pjnd1++1WO4k41OC2VCuYMFuS6aI5vfffP7Utf+z92513XzJoPFBtx193XOMte+jpaAY7Cp/8X1spsW94zsGCA1jS+71fucdY36YwnNlFU5XX7CKq8Hzz4t/bP//JR5y8x8bjZ/H4vgqYML5nXkdXvS198kOI9Q7PpInvMRToDCwroG2+6xJX4koCX2aS5UPj6gw//vf3fP3kfdUTml6RQESI33XSp88JLX8ePl5wSzOwcq3+S3p79XF4zsKCAlnD3y5PknZCPRzPZ25VweyGaNCnv/cDrz+DXRxAMpWNWtMvF3iQzpOSSSZbCV8jNT5SrFmrYCwpoDUpCnnw4MkuQafB9ZH6Xym2h2h0YS8R791P7b2go6mL5/tcfvNvVAVmoa1zofhSpnn7wSr4jHa6a3AOk5Vkswep83HcpdoJ0k8ZD96n7kRIhrfpN7z+XzwUHtNRzv/ieu53WIXMgMod/j6KTroRZ5o45ftdD/dd//z148d+2v/jrD9mDP/kH+43fess4AObY7ZI6TdY0yQYyG0tNl66apQe+cWO9S8jzSgO1VKzlpA9TBVs1/T6C+4Nyp0jO0r75GIoWHNAa5H14sK1BL6zBpptUdJ34HHz5Cw+lN837U/4Ycvn81Q+/6aLMf7GWUsSlpagoyaCqJIlKwZBuCgm77IoNjlpLeyQKvrT/yMQKYJXpSS66elHVVG3s4IEmB2KNf77GsAUxrKQnOf2phH5vIxfdX/75F89425ROShlCf4XCksoqlG3Tz0BNbblddvkGl+dargQ/ffhFe+7ZAwBiiztx/fp6Zxnt6emHxSO4d/ruLthecfpiKeRirOSOnjFrsgb0b5+636lyZUUWZb7l1tPBy3MZsIcla1Eki2Y86u685bddgu9MM7UMKp/57MepL/KauYx32Z3zzf95xD74vr92GVWlPbqCxIj//c0/ceXgXumToXv79V/9e2dgU/ZSUecfPPS3Z1iBz/UeF4Xl0CDkNqqo7VQSwdPDEp80QmrWbJvdDLye5DXXXr/VGZIkN7zw/EH7tV/5G8e+za6HpXnUd5Gnfo/sWGoQb8eeKnQv06VhLiNfNEBrMPK0K4EHFKjFTw8OhG3HZetNRduzbXYzoKX4j//0/U6LI15Zv5WJ9b57/8C+Q6WCiQRjdr1euKNUdfYPf//feCn/1rEasvKG0VK98U2vdinU5juyRWM50gP70Q+esf/v77/uWA9FcP/6b77Z5bhI789+zm4GvkYwxEc/8k9OEyBeM60WVWT8dddvd0Jxfkai99n1en6OElfb1RkiKumoy1wlX3m9mOKrw+TNvo7A6i98+Y8WRK5adEBrynRD8hBbzEiF8/NoLuxVxHP+/sc+7QKS04AQsLX6LY4ktLD3K3WjjF+SqWQIU6q3u197nf3jJ37rLFfhuV75vAB6roPLnnf2DCjq5y//7Avk0H7BeSz6SQms8DJRO/GiS7XphVNZC7186Zo3H/zVe+0DH7rXgXyhxp0F9ELN5Hnu51mSTn7n/idQ4+0nbUR3KgM/qFmKmJYazQ+bVILdYAN+PHfceZXd83M3LhhVzpz6LKAzZ+MV+F3UTj4yEqwWSQO7ILMiM7782Gfyd5/vxbKAnu8MZs9fUjOwqGq7JXWn2cEsixnIAnpZPOblc5NZQC+fZ70s7jQL6GXxmJfPTWYBvXye9bK40yygl8VjXj43mQX08nnWy+JOs4BeFo95+dxkFtDL51kvizvNAnpZPOblc5NZQC+fZ70s7jQL6GXxmJfPTWYBvXye9bK40yygl8VjXj43mQX08nnWy+JOs4BeFo95+dxkFtDL51kvizvNAnpZPOblc5NZQC+fZ70s7jQL6GXxmJfPTWYBvXye9bK40yygl8VjXj43mQX08nnWy+JO/3/I/Awb61RvmgAAAABJRU5ErkJggg=="
